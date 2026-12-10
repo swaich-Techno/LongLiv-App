@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ਲੌਂਗਲਿਵ ਅਸਿਸਟ</string>
+    <string name="tagline">ਰੋਜ਼ਾਨਾ ਸਹਾਇਤਾ।</string>
+    <string name="tracking_channel_name">ਸ਼ਿਫਟ ਦੌਰਾਨ ਸਥਾਨ</string>
+    <string name="tracking_notification_title">ਲੌਂਗਲਿਵ ਸ਼ਿਫਟ ਚਾਲੂ ਹੈ</string>
+    <string name="tracking_notification_text">ਸਥਾਨ ਸਾਂਝਾ ਕਰਨਾ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ ਅਤੇ ਸ਼ਿਫਟ ਖਤਮ ਕਰਨ ਨਾਲ ਰੁਕ ਜਾਂਦਾ ਹੈ।</string>
+</resources>

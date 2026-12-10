@@ -1,0 +1,3 @@
+# Use a Windows path such as C\:\\Users\\you\\AppData\\Local\\Android\\Sdk
+# or a Unix path such as /home/you/Android/Sdk.
+sdk.dir=REPLACE_WITH_ANDROID_SDK_PATH

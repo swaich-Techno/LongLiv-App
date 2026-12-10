@@ -1,0 +1,38 @@
+# Android and Gradle
+.gradle/
+build/
+**/build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# IDE and operating system
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Secrets and generated environment files
+.env
+.env.*
+!.env.example
+backend/.vercel/
+demo-portal/.vercel/
+supabase/.branches/
+supabase/.temp/
+
+# Test output
+test-results/
+reports/
+coverage/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+tmp/
+
+# Codex working files are local-only
+work/
+outputs/

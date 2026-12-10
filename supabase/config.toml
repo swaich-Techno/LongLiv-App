@@ -1,0 +1,11 @@
+project_id = "longliv-local"
+
+[api]
+enabled = true
+schemas = ["public"]
+
+[db]
+major_version = 15
+
+[studio]
+enabled = true

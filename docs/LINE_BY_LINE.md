@@ -1,0 +1,11365 @@
+# LongLiv Assist - every code line explained simply
+
+Think of the whole project as a small town. Each file is a building, each class is a room, and each function is a helper with one job. This guide includes every line in the hand-written Kotlin, Gradle, XML, SQL, TypeScript, configuration, and automation source. Generated files, third-party packages, PDFs, and documentation prose are intentionally excluded.
+
+Files explained: **73**.
+
+## `.env.example`
+
+This building contains **8 lines**.
+
+- **L0001** ` # Public identifiers only. Copy to .env and keep real values out of Git. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` LONGLIV_API_BASE_URL=https://example.invalid `
+  - This stores the value on the right under the name or setting on the left.
+- **L0003** ` SUPABASE_URL=https://example.supabase.co `
+  - This stores the value on the right under the name or setting on the left.
+- **L0004** ` SUPABASE_PUBLISHABLE_KEY=replace-with-publishable-key `
+  - This stores the value on the right under the name or setting on the left.
+- **L0005** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0006** ` # Server-only secrets belong in Supabase/Vercel environment settings. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0007** ` SUPABASE_SERVICE_ROLE_KEY=never-put-this-in-an-apk `
+  - This stores the value on the right under the name or setting on the left.
+- **L0008** ` WEBHOOK_SIGNING_SECRET=generate-in-the-provider-dashboard `
+  - This stores the value on the right under the name or setting on the left.
+
+## `.github/workflows/android-ci.yml`
+
+This building contains **74 lines**.
+
+- **L0001** ` name: Android CI `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` on: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0004** `   pull_request: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0005** `   push: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0006** `     branches: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0007** `       - main `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0008** `   workflow_dispatch: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0009** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0010** ` permissions: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0011** `   contents: read `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0012** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0013** ` concurrency: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0014** `   group: android-ci-${{ github.ref }} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0015** `   cancel-in-progress: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0016** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0017** ` jobs: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0018** `   verify-build: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0019** `     name: Verify, test, and build APKs `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0020** `     runs-on: ubuntu-24.04 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0021** `     timeout-minutes: 45 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0022** `     env: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0023** `       CI: "true" `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0024** `       GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx3g `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0025** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0026** `     steps: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0027** `       - name: Check out source `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0028** `         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0029** `         with: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0030** `           persist-credentials: false `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0031** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0032** `       - name: Set up JDK 17 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0033** `         uses: actions/setup-java@7a445ee88d4e23b52c33dfd7b730e84c8c7d2e40 # v4.7.1 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0034** `         with: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0035** `           distribution: temurin `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0036** `           java-version: "17" `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0037** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0038** `       - name: Set up Android SDK `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0039** `         uses: android-actions/setup-android@07976c6290703d34c16d382cb36445f98bb43b1f # v3.2.0 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0040** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0041** `       - name: Install pinned Android SDK packages `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0042** `         shell: bash `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0043** `         run: | `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0044** `           sdkmanager --install \ `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0045** `             "platform-tools" \ `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0046** `             "platforms;android-36" \ `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0047** `             "build-tools;36.0.0" `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0048** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0049** `       - name: Set up Gradle 9.6.0 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0050** `         uses: gradle/actions/setup-gradle@ac638b010cf58a27ee6c972d7336334ccaf61c96 # v4.4.1 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0051** `         with: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0052** `           gradle-version: "9.6.0" `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0053** `           cache-read-only: ${{ github.ref != 'refs/heads/main' }} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0054** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0055** `       - name: Validate repository contract `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0056** `         shell: bash `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0057** `         run: bash scripts/verify-repository.sh `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0058** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0059** `       - name: Run policy contract tests `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0060** `         shell: bash `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0061** `         run: bash tests/run-contract-tests.sh `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0062** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0063** `       - name: Lint, unit test, and assemble both apps `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0064** `         shell: bash `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0065** `         run: bash scripts/build-apks.sh "${RUNNER_TEMP}/longliv-artifacts" `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0066** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0067** `       - name: Upload verified APKs and reports `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0068** `         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0069** `         with: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0070** `           name: longliv-v0.4.0-${{ github.sha }} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0071** `           path: ${{ runner.temp }}/longliv-artifacts/ `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0072** `           if-no-files-found: error `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0073** `           retention-days: 14 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0074** `           compression-level: 0 `
+  - This is one exact configuration setting used by a build tool or service.
+
+## `app-management/build.gradle.kts`
+
+This building contains **77 lines**.
+
+- **L0001** ` @file:Suppress("DEPRECATION", "DEPRECATION_ERROR") `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` plugins { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0004** `     id("com.android.application") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0005** `     id("org.jetbrains.kotlin.android") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0006** `     id("org.jetbrains.kotlin.plugin.compose") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0007** ` } `
+  - This closes the little box that was opened earlier.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` android { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `     namespace = "in.bsocio.longlivmanagement" `
+  - This gives generated Android code a unique family name.
+- **L0011** `     compileSdk = 36 `
+  - This chooses which Android versions may run or compile the app.
+- **L0012** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0013** `     defaultConfig { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0014** `         applicationId = "in.bsocio.longlivmanagement" `
+  - This is the app's unique name on an Android device.
+- **L0015** `         minSdk = 26 `
+  - This chooses which Android versions may run or compile the app.
+- **L0016** `         targetSdk = 36 `
+  - This chooses which Android versions may run or compile the app.
+- **L0017** `         versionCode = 40 `
+  - This labels this app release so Android and people know which version it is.
+- **L0018** `         versionName = "0.4.0" `
+  - This labels this app release so Android and people know which version it is.
+- **L0019** `         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0020** `         vectorDrawables { useSupportLibrary = true } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0021** `         buildConfigField("String", "API_BASE_URL", "\"https://example.invalid\"") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** `     } `
+  - This closes the little box that was opened earlier.
+- **L0023** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0024** `     buildTypes { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0025** `         debug { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0026** `             applicationIdSuffix = ".staging" `
+  - This is the app's unique name on an Android device.
+- **L0027** `             versionNameSuffix = "-staging" `
+  - This labels this app release so Android and people know which version it is.
+- **L0028** `             isMinifyEnabled = false `
+  - This stores the value on the right under the name or setting on the left.
+- **L0029** `         } `
+  - This closes the little box that was opened earlier.
+- **L0030** `         release { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0031** `             isMinifyEnabled = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0032** `             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `         } `
+  - This closes the little box that was opened earlier.
+- **L0034** `     } `
+  - This closes the little box that was opened earlier.
+- **L0035** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0036** `     buildFeatures { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0037** `         compose = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0038** `         buildConfig = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0039** `     } `
+  - This closes the little box that was opened earlier.
+- **L0040** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0041** `     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0042** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0043** `     compileOptions { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0044** `         sourceCompatibility = JavaVersion.VERSION_17 `
+  - This stores the value on the right under the name or setting on the left.
+- **L0045** `         targetCompatibility = JavaVersion.VERSION_17 `
+  - This stores the value on the right under the name or setting on the left.
+- **L0046** `     } `
+  - This closes the little box that was opened earlier.
+- **L0047** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0048** `     kotlinOptions { jvmTarget = "17" } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0049** ` } `
+  - This closes the little box that was opened earlier.
+- **L0050** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0051** ` dependencies { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0052** `     implementation(project(":core:common")) `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0053** `     implementation(project(":core:designsystem")) `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0054** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0055** `     val composeBom = platform("androidx.compose:compose-bom:2026.06.01") `
+  - This gives a name to a value that this code will read later.
+- **L0056** `     implementation(composeBom) `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0057** `     androidTestImplementation(composeBom) `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0058** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0059** `     implementation("androidx.core:core-ktx:1.17.0") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0060** `     implementation("androidx.activity:activity-compose:1.11.0") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0061** `     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0062** `     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0063** `     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0064** `     implementation("androidx.navigation:navigation-compose:2.9.5") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0065** `     implementation("androidx.compose.ui:ui") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0066** `     implementation("androidx.compose.ui:ui-tooling-preview") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0067** `     implementation("androidx.compose.foundation:foundation") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0068** `     implementation("androidx.compose.material3:material3") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0069** `     implementation("androidx.compose.material:material-icons-extended") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0070** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0071** `     testImplementation("junit:junit:4.13.2") `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0072** `     androidTestImplementation("androidx.test.ext:junit:1.3.0") `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0073** `     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0") `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0074** `     androidTestImplementation("androidx.compose.ui:ui-test-junit4") `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0075** `     debugImplementation("androidx.compose.ui:ui-tooling") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0076** `     debugImplementation("androidx.compose.ui:ui-test-manifest") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0077** ` } `
+  - This closes the little box that was opened earlier.
+
+## `app-management/proguard-rules.pro`
+
+This building contains **2 lines**.
+
+- **L0001** ` -keepattributes *Annotation* `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0002** ` -dontwarn java.lang.invoke.StringConcatFactory `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `app-management/src/main/AndroidManifest.xml`
+
+This building contains **23 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <manifest xmlns:android="http://schemas.android.com/apk/res/android"> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     <uses-permission android:name="android.permission.INTERNET" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0004** `     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0005** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0006** `     <application `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0007** `         android:allowBackup="false" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0008** `         android:fullBackupContent="false" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0009** `         android:icon="@drawable/ic_launcher_management" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0010** `         android:label="@string/app_name" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0011** `         android:roundIcon="@drawable/ic_launcher_management" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0012** `         android:supportsRtl="true" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0013** `         android:theme="@style/Theme.LongLiv.Management"> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0014** `         <activity `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0015** `             android:name=".MainActivity" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0016** `             android:exported="true"> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0017** `             <intent-filter> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0018** `                 <action android:name="android.intent.action.MAIN" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0019** `                 <category android:name="android.intent.category.LAUNCHER" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0020** `             </intent-filter> `
+  - This closes the XML label opened above.
+- **L0021** `         </activity> `
+  - This closes the XML label opened above.
+- **L0022** `     </application> `
+  - This closes the XML label opened above.
+- **L0023** ` </manifest> `
+  - This closes the XML label opened above.
+
+## `app-management/src/main/kotlin/in/bsocio/longlivmanagement/MainActivity.kt`
+
+This building contains **469 lines**.
+
+- **L0001** ` package ˋinˋ.bsocio.longlivmanagement `
+  - This tells Android which named drawer this Kotlin file belongs in.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import android.os.Bundle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import androidx.activity.ComponentActivity `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import androidx.activity.compose.setContent `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` import androidx.activity.enableEdgeToEdge `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0007** ` import androidx.compose.foundation.background `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0008** ` import androidx.compose.foundation.layout.Arrangement `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0009** ` import androidx.compose.foundation.layout.Box `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0010** ` import androidx.compose.foundation.layout.Column `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0011** ` import androidx.compose.foundation.layout.PaddingValues `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0012** ` import androidx.compose.foundation.layout.Row `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0013** ` import androidx.compose.foundation.layout.Spacer `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0014** ` import androidx.compose.foundation.layout.WindowInsets `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0015** ` import androidx.compose.foundation.layout.fillMaxSize `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0016** ` import androidx.compose.foundation.layout.fillMaxWidth `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0017** ` import androidx.compose.foundation.layout.height `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0018** ` import androidx.compose.foundation.layout.padding `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0019** ` import androidx.compose.foundation.layout.safeDrawing `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0020** ` import androidx.compose.foundation.layout.size `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0021** ` import androidx.compose.foundation.lazy.LazyColumn `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0022** ` import androidx.compose.material.icons.Icons `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0023** ` import androidx.compose.material.icons.outlined.AdminPanelSettings `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0024** ` import androidx.compose.material.icons.outlined.Approval `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0025** ` import androidx.compose.material.icons.outlined.AutoAwesome `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0026** ` import androidx.compose.material.icons.outlined.CheckCircle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0027** ` import androidx.compose.material.icons.outlined.Dashboard `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0028** ` import androidx.compose.material.icons.outlined.ErrorOutline `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0029** ` import androidx.compose.material.icons.outlined.Groups `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0030** ` import androidx.compose.material.icons.outlined.HealthAndSafety `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0031** ` import androidx.compose.material.icons.outlined.LocationOn `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0032** ` import androidx.compose.material.icons.outlined.Payments `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0033** ` import androidx.compose.material.icons.outlined.Security `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0034** ` import androidx.compose.material.icons.outlined.VerifiedUser `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0035** ` import androidx.compose.material3.Button `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0036** ` import androidx.compose.material3.FilterChip `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0037** ` import androidx.compose.material3.HorizontalDivider `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0038** ` import androidx.compose.material3.Icon `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0039** ` import androidx.compose.material3.MaterialTheme `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0040** ` import androidx.compose.material3.NavigationBar `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0041** ` import androidx.compose.material3.NavigationBarItem `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0042** ` import androidx.compose.material3.OutlinedButton `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0043** ` import androidx.compose.material3.Scaffold `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0044** ` import androidx.compose.material3.Text `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0045** ` import androidx.compose.runtime.Composable `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0046** ` import androidx.compose.runtime.getValue `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0047** ` import androidx.compose.ui.Alignment `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0048** ` import androidx.compose.ui.Modifier `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0049** ` import androidx.compose.ui.graphics.Color `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0050** ` import androidx.compose.ui.graphics.vector.ImageVector `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0051** ` import androidx.compose.ui.text.font.FontWeight `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0052** ` import androidx.compose.ui.unit.dp `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0053** ` import androidx.lifecycle.compose.collectAsStateWithLifecycle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0054** ` import androidx.lifecycle.viewmodel.compose.viewModel `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0055** ` import androidx.navigation.NavGraph.Companion.findStartDestination `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0056** ` import androidx.navigation.compose.NavHost `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0057** ` import androidx.navigation.compose.composable `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0058** ` import androidx.navigation.compose.currentBackStackEntryAsState `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0059** ` import androidx.navigation.compose.rememberNavController `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0060** ` import ˋinˋ.bsocio.longliv.core.common.FinanceRules `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0061** ` import ˋinˋ.bsocio.longliv.core.common.UserRole `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0062** ` import ˋinˋ.bsocio.longliv.core.designsystem.AppHeader `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0063** ` import ˋinˋ.bsocio.longliv.core.designsystem.AssistantPrompt `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0064** ` import ˋinˋ.bsocio.longliv.core.designsystem.Emerald `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0065** ` import ˋinˋ.bsocio.longliv.core.designsystem.Gold `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0066** ` import ˋinˋ.bsocio.longliv.core.designsystem.LongLivTheme `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0067** ` import ˋinˋ.bsocio.longliv.core.designsystem.PremiumCard `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0068** ` import ˋinˋ.bsocio.longliv.core.designsystem.SecureNotice `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0069** ` import ˋinˋ.bsocio.longliv.core.designsystem.SectionTitle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0070** ` import ˋinˋ.bsocio.longliv.core.designsystem.StatusPill `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0071** ` import ˋinˋ.bsocio.longliv.core.designsystem.Teal `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0072** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0073** ` class MainActivity : ComponentActivity() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0074** `     override fun onCreate(savedInstanceState: Bundle?) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0075** `         super.onCreate(savedInstanceState) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0076** `         enableEdgeToEdge() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0077** `         setContent { LongLivTheme { ManagementApp() } } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0078** `     } `
+  - This closes the little box that was opened earlier.
+- **L0079** ` } `
+  - This closes the little box that was opened earlier.
+- **L0080** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0081** ` private data class ManagementDestination( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0082** `     val route: String, `
+  - This gives a name to a value that this code will read later.
+- **L0083** `     val label: String, `
+  - This gives a name to a value that this code will read later.
+- **L0084** `     val icon: ImageVector, `
+  - This gives a name to a value that this code will read later.
+- **L0085** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0086** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0087** ` private val managementDestinations = listOf( `
+  - This gives a name to a value that this code will read later.
+- **L0088** `     ManagementDestination("dashboard", "Overview", Icons.Outlined.Dashboard), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0089** `     ManagementDestination("operations", "Live ops", Icons.Outlined.LocationOn), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0090** `     ManagementDestination("providers", "Providers", Icons.Outlined.Groups), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0091** `     ManagementDestination("finance", "Finance", Icons.Outlined.Payments), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0092** `     ManagementDestination("atlas", "ATLAS", Icons.Outlined.AutoAwesome), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0093** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0094** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0095** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0096** ` private fun ManagementApp(viewModel: ManagementViewModel = viewModel()) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0097** `     val state by viewModel.state.collectAsStateWithLifecycle() `
+  - This gives a name to a value that this code will read later.
+- **L0098** `     val navController = rememberNavController() `
+  - This gives a name to a value that this code will read later.
+- **L0099** `     val backStack by navController.currentBackStackEntryAsState() `
+  - This gives a name to a value that this code will read later.
+- **L0100** `     val currentRoute = backStack?.destination?.route `
+  - This gives a name to a value that this code will read later.
+- **L0101** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0102** `     Scaffold( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0103** `         contentWindowInsets = WindowInsets.safeDrawing, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0104** `         bottomBar = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0105** `             NavigationBar { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0106** `                 managementDestinations.forEach { destination -> `
+  - This repeats the same careful job for every item in a list.
+- **L0107** `                     NavigationBarItem( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0108** `                         selected = currentRoute == destination.route, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0109** `                         onClick = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0110** `                             navController.navigate(destination.route) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0111** `                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0112** `                                 launchSingleTop = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0113** `                                 restoreState = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0114** `                             } `
+  - This closes the little box that was opened earlier.
+- **L0115** `                         }, `
+  - This closes the little box that was opened earlier.
+- **L0116** `                         icon = { Icon(destination.icon, contentDescription = null) }, `
+  - This puts a small meaningful picture on the screen.
+- **L0117** `                         label = { Text(destination.label) }, `
+  - This puts readable words on the screen.
+- **L0118** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0119** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0120** `             } `
+  - This closes the little box that was opened earlier.
+- **L0121** `         }, `
+  - This closes the little box that was opened earlier.
+- **L0122** `     ) { innerPadding -> `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0123** `         NavHost( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0124** `             navController = navController, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0125** `             startDestination = "dashboard", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0126** `             modifier = Modifier.padding(innerPadding), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0127** `         ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0128** `             composable("dashboard") { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0129** `                 DashboardScreen( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0130** `                     state = state, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0131** `                     onRoleChange = viewModel::switchRole, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0132** `                     onOpenAtlas = { navController.navigate("atlas") }, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0133** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0134** `             } `
+  - This closes the little box that was opened earlier.
+- **L0135** `             composable("operations") { OperationsScreen(state) } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0136** `             composable("providers") { ProvidersScreen(state) } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0137** `             composable("finance") { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0138** `                 FinanceScreen( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0139** `                     state = state, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0140** `                     onSelfApprove = viewModel::attemptSelfApproval, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0141** `                     onOtherApprove = viewModel::approveAsOtherPartner, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0142** `                     onRelease = viewModel::releaseSimulation, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0143** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0144** `             } `
+  - This closes the little box that was opened earlier.
+- **L0145** `             composable("atlas") { AtlasScreen(state) } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0146** `         } `
+  - This closes the little box that was opened earlier.
+- **L0147** `     } `
+  - This closes the little box that was opened earlier.
+- **L0148** ` } `
+  - This closes the little box that was opened earlier.
+- **L0149** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0150** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0151** ` private fun ManagementList(content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0152** `     LazyColumn( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0153** `         modifier = Modifier.fillMaxSize(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0154** `         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0155** `         verticalArrangement = Arrangement.spacedBy(16.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0156** `         content = content, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0157** `     ) `
+  - This closes the little box that was opened earlier.
+- **L0158** ` } `
+  - This closes the little box that was opened earlier.
+- **L0159** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0160** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0161** ` private fun DashboardScreen( `
+  - This starts a named job the program can ask to run.
+- **L0162** `     state: ManagementState, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0163** `     onRoleChange: (UserRole) -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0164** `     onOpenAtlas: () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0165** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0166** `     ManagementList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0167** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0168** `             AppHeader( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0169** `                 eyebrow = "Private management workspace", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0170** `                 title = "Operations with accountability", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0171** `                 subtitle = "Synthetic staging snapshot • no real customers, money, or location history.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0172** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0173** `         } `
+  - This closes the little box that was opened earlier.
+- **L0174** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0175** `             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0176** `                 FilterChip( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0177** `                     selected = state.activeRole == UserRole.ADMIN, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0178** `                     onClick = { onRoleChange(UserRole.ADMIN) }, `
+  - This says which job to run when a person taps this control.
+- **L0179** `                     label = { Text("Admin") }, `
+  - This puts readable words on the screen.
+- **L0180** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0181** `                 FilterChip( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0182** `                     selected = state.activeRole == UserRole.SUPER_ADMIN, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0183** `                     onClick = { onRoleChange(UserRole.SUPER_ADMIN) }, `
+  - This says which job to run when a person taps this control.
+- **L0184** `                     label = { Text("Super Admin") }, `
+  - This puts readable words on the screen.
+- **L0185** `                     leadingIcon = { Icon(Icons.Outlined.AdminPanelSettings, contentDescription = null) }, `
+  - This puts a small meaningful picture on the screen.
+- **L0186** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0187** `             } `
+  - This closes the little box that was opened earlier.
+- **L0188** `         } `
+  - This closes the little box that was opened earlier.
+- **L0189** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0190** `             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0191** `                 MetricCard("Active bookings", state.snapshot.activeBookings.toString(), Teal, Modifier.weight(1f)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0192** `                 MetricCard("Available", state.snapshot.availableProviders.toString(), Emerald, Modifier.weight(1f)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0193** `             } `
+  - This closes the little box that was opened earlier.
+- **L0194** `         } `
+  - This closes the little box that was opened earlier.
+- **L0195** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0196** `             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0197** `                 MetricCard("Verify", state.snapshot.pendingVerifications.toString(), Gold, Modifier.weight(1f)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0198** `                 MetricCard("Complaints", state.snapshot.openComplaints.toString(), Color(0xFF6C5B7B), Modifier.weight(1f)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0199** `             } `
+  - This closes the little box that was opened earlier.
+- **L0200** `         } `
+  - This closes the little box that was opened earlier.
+- **L0201** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0202** `             AssistantPrompt( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0203** `                 assistantName = "ATLAS • Read-only", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0204** `                 message = "One payout approval is pending the other partner. No reconciliation mismatch is present in the synthetic fixture.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0205** `                 onOpen = onOpenAtlas, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0206** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0207** `         } `
+  - This closes the little box that was opened earlier.
+- **L0208** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0209** `             SecureNotice("Super Admin adds technical capability, not extra ownership or a bypass around financial approval.") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0210** `         } `
+  - This closes the little box that was opened earlier.
+- **L0211** `     } `
+  - This closes the little box that was opened earlier.
+- **L0212** ` } `
+  - This closes the little box that was opened earlier.
+- **L0213** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0214** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0215** ` private fun MetricCard(label: String, value: String, color: Color, modifier: Modifier = Modifier) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0216** `     PremiumCard(modifier) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0217** `         Box(Modifier.size(10.dp).background(color, MaterialTheme.shapes.small)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0218** `         Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0219** `         Text(value, style = MaterialTheme.typography.headlineLarge) `
+  - This puts readable words on the screen.
+- **L0220** `         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) `
+  - This puts readable words on the screen.
+- **L0221** `     } `
+  - This closes the little box that was opened earlier.
+- **L0222** ` } `
+  - This closes the little box that was opened earlier.
+- **L0223** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0224** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0225** ` private fun OperationsScreen(state: ManagementState) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0226** `     ManagementList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0227** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0228** `             AppHeader( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0229** `                 eyebrow = "Live Operations Centre", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0230** `                 title = "People, not dots", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0231** `                 subtitle = "List fallback is always available. Phone numbers and off-shift history are excluded.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0232** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0233** `         } `
+  - This closes the little box that was opened earlier.
+- **L0234** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0235** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0236** `                 Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0237** `                     modifier = Modifier.fillMaxWidth(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0238** `                     horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0239** `                     verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0240** `                 ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0241** `                     SectionTitle("LL-P-00001", "Day Care Helper • Aman K.") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0242** `                     StatusPill("Available", Teal, Icons.Outlined.LocationOn) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0243** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0244** `                 Spacer(Modifier.height(16.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0245** `                 Text("Last update: just now • accuracy about 18 m") `
+  - This puts readable words on the screen.
+- **L0246** `                 Text( `
+  - This puts readable words on the screen.
+- **L0247** `                     "Visible because an authorised shift is active. Exact location is restricted to operational need.", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0248** `                     style = MaterialTheme.typography.bodyMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0249** `                     color = MaterialTheme.colorScheme.onSurfaceVariant, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0250** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0251** `             } `
+  - This closes the little box that was opened earlier.
+- **L0252** `         } `
+  - This closes the little box that was opened earlier.
+- **L0253** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0254** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0255** `                 SectionTitle("Operational health") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0256** `                 Spacer(Modifier.height(14.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0257** `                 OperationRow("Verified providers", state.snapshot.verifiedProviders.toString(), Teal) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0258** `                 OperationRow("Active bookings", state.snapshot.activeBookings.toString(), Teal) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0259** `                 OperationRow("Stale locations", state.snapshot.staleLocations.toString(), Gold) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0260** `             } `
+  - This closes the little box that was opened earlier.
+- **L0261** `         } `
+  - This closes the little box that was opened earlier.
+- **L0262** `         item { SecureNotice("Managers and ATLAS cannot remotely activate a provider’s tracking service.") } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0263** `     } `
+  - This closes the little box that was opened earlier.
+- **L0264** ` } `
+  - This closes the little box that was opened earlier.
+- **L0265** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0266** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0267** ` private fun OperationRow(label: String, value: String, color: Color) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0268** `     Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0269** `         modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0270** `         horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0271** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0272** `         Text(label) `
+  - This puts readable words on the screen.
+- **L0273** `         Text(value, color = color, fontWeight = FontWeight.Bold) `
+  - This puts readable words on the screen.
+- **L0274** `     } `
+  - This closes the little box that was opened earlier.
+- **L0275** ` } `
+  - This closes the little box that was opened earlier.
+- **L0276** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0277** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0278** ` private fun ProvidersScreen(state: ManagementState) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0279** `     ManagementList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0280** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0281** `             AppHeader( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0282** `                 eyebrow = "Verification centre", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0283** `                 title = "Approve evidence, not assumptions", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0284** `                 subtitle = "Checklist status only • no identity numbers, document images, or residential addresses.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0285** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0286** `         } `
+  - This closes the little box that was opened earlier.
+- **L0287** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0288** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0289** `                 Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0290** `                     modifier = Modifier.fillMaxWidth(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0291** `                     horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0292** `                     verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0293** `                 ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0294** `                     SectionTitle("LL-P-00004", "Physiotherapy • Review pending") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0295** `                     StatusPill("Pending", Gold) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0296** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0297** `                 Spacer(Modifier.height(16.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0298** `                 VerificationRow("Aadhaar Card", true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0299** `                 VerificationRow("PAN Card", true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0300** `                 VerificationRow("Blank cheque status", false) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0301** `                 VerificationRow("Notary-attested affidavit", false) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0302** `                 VerificationRow("Experience letter", true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0303** `                 Spacer(Modifier.height(14.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0304** `                 OutlinedButton(onClick = {}) { Text("Open human review") } `
+  - This says which job to run when a person taps this control.
+- **L0305** `             } `
+  - This closes the little box that was opened earlier.
+- **L0306** `         } `
+  - This closes the little box that was opened earlier.
+- **L0307** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0308** `             SecureNotice("Verification is never automatic. Qualification changes trigger re-verification, and self-verification is denied at the backend.") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0309** `         } `
+  - This closes the little box that was opened earlier.
+- **L0310** `     } `
+  - This closes the little box that was opened earlier.
+- **L0311** ` } `
+  - This closes the little box that was opened earlier.
+- **L0312** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0313** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0314** ` private fun VerificationRow(label: String, complete: Boolean) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0315** `     Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0316** `         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0317** `         horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0318** `         verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0319** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0320** `         Text(label, modifier = Modifier.weight(1f)) `
+  - This puts readable words on the screen.
+- **L0321** `         Icon( `
+  - This puts a small meaningful picture on the screen.
+- **L0322** `             if (complete) Icons.Outlined.CheckCircle else Icons.Outlined.ErrorOutline, `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0323** `             contentDescription = if (complete) "Complete" else "Pending", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0324** `             tint = if (complete) Teal else Gold, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0325** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0326** `     } `
+  - This closes the little box that was opened earlier.
+- **L0327** ` } `
+  - This closes the little box that was opened earlier.
+- **L0328** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0329** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0330** ` private fun FinanceScreen( `
+  - This starts a named job the program can ask to run.
+- **L0331** `     state: ManagementState, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0332** `     onSelfApprove: () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0333** `     onOtherApprove: () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0334** `     onRelease: () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0335** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0336** `     ManagementList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0337** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0338** `             AppHeader( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0339** `                 eyebrow = "Shared finance", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0340** `                 title = "Every rupee has a path", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0341** `                 subtitle = "Simulation mode • append-only records • both partners see the same shared ledger.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0342** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0343** `         } `
+  - This closes the little box that was opened earlier.
+- **L0344** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0345** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0346** `                 SectionTitle("Booking LL-B-DEMO1", "Demonstration amounts in integer paise") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0347** `                 Spacer(Modifier.height(16.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0348** `                 FinanceRow("Provider liability", state.sharedQuote.providerFeePaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0349** `                 FinanceRow("Company charge (20%)", state.sharedQuote.companyChargePaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0350** `                 FinanceRow("Customer total", state.sharedQuote.customerTotalPaise, bold = true) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0351** `                 HorizontalDivider(Modifier.padding(vertical = 12.dp)) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0352** `                 FinanceRow("Partner A gross allocation", state.sharedQuote.partnerAGrossPaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0353** `                 FinanceRow("Partner B gross allocation", state.sharedQuote.partnerBGrossPaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0354** `                 Text( `
+  - This puts readable words on the screen.
+- **L0355** `                     "Gross allocation is not an automatic withdrawal or final net profit.", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0356** `                     style = MaterialTheme.typography.bodyMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0357** `                     color = MaterialTheme.colorScheme.onSurfaceVariant, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0358** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0359** `             } `
+  - This closes the little box that was opened earlier.
+- **L0360** `         } `
+  - This closes the little box that was opened earlier.
+- **L0361** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0362** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0363** `                 Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0364** `                     modifier = Modifier.fillMaxWidth(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0365** `                     horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0366** `                     verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0367** `                 ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0368** `                     SectionTitle("Provider payout", "APR-DEMO-0001") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0369** `                     StatusPill( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0370** `                         when { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0371** `                             state.payout.released -> "Released (simulation)" `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0372** `                             state.payout.approvedByPartnerId != null -> "Approved" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0373** `                             else -> "Awaiting checker" `
+  - This says what to do when the earlier safety question was not true.
+- **L0374** `                         }, `
+  - This closes the little box that was opened earlier.
+- **L0375** `                         if (state.payout.approvedByPartnerId != null) Teal else Gold, `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0376** `                         Icons.Outlined.Approval, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0377** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0378** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0379** `                 Spacer(Modifier.height(14.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0380** `                 FinanceRow("Frozen amount", state.payout.amountPaise, bold = true) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0381** `                 Text("Beneficiary ${state.payout.beneficiaryProviderId} • initiated by Partner A") `
+  - This puts readable words on the screen.
+- **L0382** `                 Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0383** `                 Text(state.message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) `
+  - This puts readable words on the screen.
+- **L0384** `                 Spacer(Modifier.height(14.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0385** `                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0386** `                     OutlinedButton(onClick = onSelfApprove, enabled = state.payout.approvedByPartnerId == null) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0387** `                         Text("Try self-approval") `
+  - This puts readable words on the screen.
+- **L0388** `                     } `
+  - This closes the little box that was opened earlier.
+- **L0389** `                     Button(onClick = onOtherApprove, enabled = state.payout.approvedByPartnerId == null) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0390** `                         Text("Second partner approve") `
+  - This puts readable words on the screen.
+- **L0391** `                     } `
+  - This closes the little box that was opened earlier.
+- **L0392** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0393** `                 if (state.payout.approvedByPartnerId != null && !state.payout.released) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0394** `                     Spacer(Modifier.height(10.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0395** `                     Button(onClick = onRelease) { Text("Release simulation") } `
+  - This says which job to run when a person taps this control.
+- **L0396** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0397** `             } `
+  - This closes the little box that was opened earlier.
+- **L0398** `         } `
+  - This closes the little box that was opened earlier.
+- **L0399** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0400** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0401** `                 SectionTitle("Benipal Laboratory", "Beneficiary-restricted ledger") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0402** `                 Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0403** `                 FinanceRow("Separate 20% lab commission", state.labCommissionPaise, bold = true) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0404** `                 Text("Entire demonstration commission is assigned to Harkirat Singh and excluded from the shared standard pool.") `
+  - This puts readable words on the screen.
+- **L0405** `             } `
+  - This closes the little box that was opened earlier.
+- **L0406** `         } `
+  - This closes the little box that was opened earlier.
+- **L0407** `         item { SecureNotice("App approval cannot replace independent bank or payment-provider maker-checker controls.") } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0408** `     } `
+  - This closes the little box that was opened earlier.
+- **L0409** ` } `
+  - This closes the little box that was opened earlier.
+- **L0410** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0411** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0412** ` private fun FinanceRow(label: String, paise: Long, bold: Boolean = false) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0413** `     Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0414** `         modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0415** `         horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0416** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0417** `         Text(label, modifier = Modifier.weight(1f)) `
+  - This puts readable words on the screen.
+- **L0418** `         Text(FinanceRules.format(paise), fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal) `
+  - This puts readable words on the screen.
+- **L0419** `     } `
+  - This closes the little box that was opened earlier.
+- **L0420** ` } `
+  - This closes the little box that was opened earlier.
+- **L0421** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0422** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0423** ` private fun AtlasScreen(state: ManagementState) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0424** `     ManagementList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0425** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0426** `             AppHeader( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0427** `                 eyebrow = "Administrative Task, Logistics and Analytics System", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0428** `                 title = "ATLAS", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0429** `                 subtitle = "Twenty read-only skills that separate facts, missing data, and recommendations.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0430** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0431** `         } `
+  - This closes the little box that was opened earlier.
+- **L0432** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0433** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0434** `                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0435** `                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Gold) `
+  - This puts a small meaningful picture on the screen.
+- **L0436** `                     Text("Executive briefing", style = MaterialTheme.typography.titleMedium) `
+  - This puts readable words on the screen.
+- **L0437** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0438** `                 Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0439** `                 Text( `
+  - This puts readable words on the screen.
+- **L0440** `                     "FACTS\n• ${state.snapshot.activeBookings} synthetic active booking\n• ${state.snapshot.availableProviders} verified provider available\n• ${if (state.payout.approvedByPartnerId == null) "1 payout awaiting the other partner" else "payout approved by distinct partner"}\n\nMISSING DATA\n• No external bank settlement confirmation\n\nRECOMMENDATION\n• Keep release in simulation until reconciliation evidence exists.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0441** `                     style = MaterialTheme.typography.bodyLarge, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0442** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0443** `             } `
+  - This closes the little box that was opened earlier.
+- **L0444** `         } `
+  - This closes the little box that was opened earlier.
+- **L0445** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0446** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0447** `                 SectionTitle("Read-only boundary") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0448** `                 Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0449** `                 AtlasBoundary("Move money", false) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0450** `                 AtlasBoundary("Approve own request", false) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0451** `                 AtlasBoundary("Change roles or tracking", false) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0452** `                 AtlasBoundary("Summarise authorised records", true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0453** `             } `
+  - This closes the little box that was opened earlier.
+- **L0454** `         } `
+  - This closes the little box that was opened earlier.
+- **L0455** `         item { SecureNotice("ATLAS has no tool for money movement, verification approval, bank changes, role changes, or tracking activation.") } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0456** `     } `
+  - This closes the little box that was opened earlier.
+- **L0457** ` } `
+  - This closes the little box that was opened earlier.
+- **L0458** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0459** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0460** ` private fun AtlasBoundary(label: String, allowed: Boolean) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0461** `     Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0462** `         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0463** `         horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0464** `         verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0465** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0466** `         Text(label) `
+  - This puts readable words on the screen.
+- **L0467** `         StatusPill(if (allowed) "Allowed" else "Blocked", if (allowed) Teal else MaterialTheme.colorScheme.error) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0468** `     } `
+  - This closes the little box that was opened earlier.
+- **L0469** ` } `
+  - This closes the little box that was opened earlier.
+
+## `app-management/src/main/kotlin/in/bsocio/longlivmanagement/ManagementViewModel.kt`
+
+This building contains **84 lines**.
+
+- **L0001** ` package ˋinˋ.bsocio.longlivmanagement `
+  - This tells Android which named drawer this Kotlin file belongs in.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import androidx.lifecycle.ViewModel `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import ˋinˋ.bsocio.longliv.core.common.ApprovalRequest `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import ˋinˋ.bsocio.longliv.core.common.FinanceRules `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` import ˋinˋ.bsocio.longliv.core.common.MoneyBreakdown `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0007** ` import ˋinˋ.bsocio.longliv.core.common.UserRole `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0008** ` import kotlinx.coroutines.flow.MutableStateFlow `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0009** ` import kotlinx.coroutines.flow.StateFlow `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0010** ` import kotlinx.coroutines.flow.asStateFlow `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0011** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0012** ` data class OperationsSnapshot( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0013** `     val verifiedProviders: Int = 1, `
+  - This gives a name to a value that this code will read later.
+- **L0014** `     val availableProviders: Int = 1, `
+  - This gives a name to a value that this code will read later.
+- **L0015** `     val activeBookings: Int = 1, `
+  - This gives a name to a value that this code will read later.
+- **L0016** `     val staleLocations: Int = 0, `
+  - This gives a name to a value that this code will read later.
+- **L0017** `     val pendingVerifications: Int = 1, `
+  - This gives a name to a value that this code will read later.
+- **L0018** `     val openComplaints: Int = 0, `
+  - This gives a name to a value that this code will read later.
+- **L0019** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0020** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0021** ` data class ManagementState( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0022** `     val activeRole: UserRole = UserRole.ADMIN, `
+  - This gives a name to a value that this code will read later.
+- **L0023** `     val snapshot: OperationsSnapshot = OperationsSnapshot(), `
+  - This gives a name to a value that this code will read later.
+- **L0024** `     val payout: ApprovalRequest = ApprovalRequest( `
+  - This gives a name to a value that this code will read later.
+- **L0025** `         id = "APR-DEMO-0001", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0026** `         bookingId = "LL-B-DEMO1", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0027** `         amountPaise = 100_000, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0028** `         beneficiaryProviderId = "LL-P-00001", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0029** `         initiatedByPartnerId = PARTNER_A_ID, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0030** `     ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0031** `     val message: String = "A simulated provider payout is waiting for the other partner.", `
+  - This gives a name to a value that this code will read later.
+- **L0032** `     val labCommissionPaise: Long = 20_000, `
+  - This gives a name to a value that this code will read later.
+- **L0033** `     val sharedQuote: MoneyBreakdown = FinanceRules.quote(100_000), `
+  - This gives a name to a value that this code will read later.
+- **L0034** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0035** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0036** ` class ManagementViewModel : ViewModel() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0037** `     private val mutableState = MutableStateFlow(ManagementState()) `
+  - This gives a name to a value that this code will read later.
+- **L0038** `     val state: StateFlow<ManagementState> = mutableState.asStateFlow() `
+  - This gives a name to a value that this code will read later.
+- **L0039** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0040** `     fun switchRole(role: UserRole) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0041** `         require(role == UserRole.ADMIN || role == UserRole.SUPER_ADMIN) `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0042** `         mutableState.value = mutableState.value.copy(activeRole = role) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0043** `     } `
+  - This closes the little box that was opened earlier.
+- **L0044** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0045** `     fun attemptSelfApproval() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0046** `         val current = mutableState.value `
+  - This gives a name to a value that this code will read later.
+- **L0047** `         val result = runCatching { current.payout.approve(PARTNER_A_ID) } `
+  - This gives a name to a value that this code will read later.
+- **L0048** `         mutableState.value = current.copy( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0049** `             message = result.exceptionOrNull()?.message ?: "Unexpected approval result", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0050** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0051** `     } `
+  - This closes the little box that was opened earlier.
+- **L0052** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0053** `     fun approveAsOtherPartner() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0054** `         val current = mutableState.value `
+  - This gives a name to a value that this code will read later.
+- **L0055** `         val result = runCatching { current.payout.approve(PARTNER_B_ID) } `
+  - This gives a name to a value that this code will read later.
+- **L0056** `         mutableState.value = if (result.isSuccess) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0057** `             current.copy( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0058** `                 payout = result.getOrThrow(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0059** `                 message = "Approved by the distinct second partner. Amount and beneficiary are now frozen.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0060** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0061** `         } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0062** `             current.copy(message = result.exceptionOrNull()?.message ?: "Approval failed") `
+  - This stores the value on the right under the name or setting on the left.
+- **L0063** `         } `
+  - This closes the little box that was opened earlier.
+- **L0064** `     } `
+  - This closes the little box that was opened earlier.
+- **L0065** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0066** `     fun releaseSimulation() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0067** `         val current = mutableState.value `
+  - This gives a name to a value that this code will read later.
+- **L0068** `         if (current.payout.approvedByPartnerId == null) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0069** `             mutableState.value = current.copy(message = "Release blocked: a distinct checker has not approved.") `
+  - This stores the value on the right under the name or setting on the left.
+- **L0070** `             return `
+  - This hands the finished answer back to whoever asked for it.
+- **L0071** `         } `
+  - This closes the little box that was opened earlier.
+- **L0072** `         mutableState.value = current.copy( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0073** `             payout = current.payout.copy(released = true), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0074** `             message = "Simulation released. No bank or payment provider was contacted.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0075** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0076** `     } `
+  - This closes the little box that was opened earlier.
+- **L0077** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0078** `     companion object { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0079** `         const val PARTNER_A_ID = "partner-harkirat" `
+  - This gives a name to a value that this code will read later.
+- **L0080** `         const val PARTNER_B_ID = "partner-gurpreet" `
+  - This gives a name to a value that this code will read later.
+- **L0081** `     } `
+  - This closes the little box that was opened earlier.
+- **L0082** ` } `
+  - This closes the little box that was opened earlier.
+- **L0083** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0084** ` private const val PARTNER_A_ID = ManagementViewModel.PARTNER_A_ID `
+  - This gives a name to a value that this code will read later.
+
+## `app-management/src/main/res/drawable/ic_launcher_management.xml`
+
+This building contains **10 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <vector xmlns:android="http://schemas.android.com/apk/res/android" `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     android:width="108dp" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0004** `     android:height="108dp" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0005** `     android:viewportWidth="108" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0006** `     android:viewportHeight="108"> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0007** `     <path android:fillColor="#06483E" android:pathData="M0,0h108v108h-108z" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0008** `     <path android:fillColor="#D9A441" android:pathData="M17,20h18v66h-18zM45,20h18v66h-18zM73,20h18v66h-18z" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0009** `     <path android:fillColor="#FFFFFF" android:pathData="M10,72h88v14h-88zM10,20h88v14h-88z" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0010** ` </vector> `
+  - This closes the XML label opened above.
+
+## `app-management/src/main/res/values/strings.xml`
+
+This building contains **4 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <resources> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     <string name="app_name">LongLiv Management</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0004** ` </resources> `
+  - This closes the XML label opened above.
+
+## `app-management/src/main/res/values/themes.xml`
+
+This building contains **9 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <resources> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     <style name="Theme.LongLiv.Management" parent="android:style/Theme.Material.Light.NoActionBar"> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0004** `         <item name="android:fontFamily">sans</item> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0005** `         <item name="android:windowLightStatusBar">true</item> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0006** `         <item name="android:statusBarColor">#FAF8F2</item> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0007** `         <item name="android:navigationBarColor">#FAF8F2</item> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0008** `     </style> `
+  - This closes the XML label opened above.
+- **L0009** ` </resources> `
+  - This closes the XML label opened above.
+
+## `app-public/build.gradle.kts`
+
+This building contains **77 lines**.
+
+- **L0001** ` @file:Suppress("DEPRECATION", "DEPRECATION_ERROR") `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` plugins { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0004** `     id("com.android.application") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0005** `     id("org.jetbrains.kotlin.android") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0006** `     id("org.jetbrains.kotlin.plugin.compose") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0007** ` } `
+  - This closes the little box that was opened earlier.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` android { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `     namespace = "in.bsocio.longlivassist" `
+  - This gives generated Android code a unique family name.
+- **L0011** `     compileSdk = 36 `
+  - This chooses which Android versions may run or compile the app.
+- **L0012** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0013** `     defaultConfig { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0014** `         applicationId = "in.bsocio.longlivassist" `
+  - This is the app's unique name on an Android device.
+- **L0015** `         minSdk = 26 `
+  - This chooses which Android versions may run or compile the app.
+- **L0016** `         targetSdk = 36 `
+  - This chooses which Android versions may run or compile the app.
+- **L0017** `         versionCode = 40 `
+  - This labels this app release so Android and people know which version it is.
+- **L0018** `         versionName = "0.4.0" `
+  - This labels this app release so Android and people know which version it is.
+- **L0019** `         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0020** `         vectorDrawables { useSupportLibrary = true } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0021** `         buildConfigField("String", "API_BASE_URL", "\"https://example.invalid\"") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** `     } `
+  - This closes the little box that was opened earlier.
+- **L0023** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0024** `     buildTypes { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0025** `         debug { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0026** `             applicationIdSuffix = ".staging" `
+  - This is the app's unique name on an Android device.
+- **L0027** `             versionNameSuffix = "-staging" `
+  - This labels this app release so Android and people know which version it is.
+- **L0028** `             isMinifyEnabled = false `
+  - This stores the value on the right under the name or setting on the left.
+- **L0029** `         } `
+  - This closes the little box that was opened earlier.
+- **L0030** `         release { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0031** `             isMinifyEnabled = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0032** `             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `         } `
+  - This closes the little box that was opened earlier.
+- **L0034** `     } `
+  - This closes the little box that was opened earlier.
+- **L0035** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0036** `     buildFeatures { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0037** `         compose = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0038** `         buildConfig = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0039** `     } `
+  - This closes the little box that was opened earlier.
+- **L0040** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0041** `     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0042** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0043** `     compileOptions { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0044** `         sourceCompatibility = JavaVersion.VERSION_17 `
+  - This stores the value on the right under the name or setting on the left.
+- **L0045** `         targetCompatibility = JavaVersion.VERSION_17 `
+  - This stores the value on the right under the name or setting on the left.
+- **L0046** `     } `
+  - This closes the little box that was opened earlier.
+- **L0047** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0048** `     kotlinOptions { jvmTarget = "17" } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0049** ` } `
+  - This closes the little box that was opened earlier.
+- **L0050** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0051** ` dependencies { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0052** `     implementation(project(":core:common")) `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0053** `     implementation(project(":core:designsystem")) `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0054** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0055** `     val composeBom = platform("androidx.compose:compose-bom:2026.06.01") `
+  - This gives a name to a value that this code will read later.
+- **L0056** `     implementation(composeBom) `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0057** `     androidTestImplementation(composeBom) `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0058** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0059** `     implementation("androidx.core:core-ktx:1.17.0") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0060** `     implementation("androidx.activity:activity-compose:1.11.0") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0061** `     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.9.4") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0062** `     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0063** `     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0064** `     implementation("androidx.navigation:navigation-compose:2.9.5") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0065** `     implementation("androidx.compose.ui:ui") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0066** `     implementation("androidx.compose.ui:ui-tooling-preview") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0067** `     implementation("androidx.compose.foundation:foundation") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0068** `     implementation("androidx.compose.material3:material3") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0069** `     implementation("androidx.compose.material:material-icons-extended") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0070** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0071** `     testImplementation("junit:junit:4.13.2") `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0072** `     androidTestImplementation("androidx.test.ext:junit:1.3.0") `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0073** `     androidTestImplementation("androidx.test.espresso:espresso-core:3.7.0") `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0074** `     androidTestImplementation("androidx.compose.ui:ui-test-junit4") `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0075** `     debugImplementation("androidx.compose.ui:ui-tooling") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0076** `     debugImplementation("androidx.compose.ui:ui-test-manifest") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0077** ` } `
+  - This closes the little box that was opened earlier.
+
+## `app-public/proguard-rules.pro`
+
+This building contains **2 lines**.
+
+- **L0001** ` -keepattributes *Annotation* `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0002** ` -dontwarn java.lang.invoke.StringConcatFactory `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `app-public/src/main/AndroidManifest.xml`
+
+This building contains **34 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <manifest xmlns:android="http://schemas.android.com/apk/res/android"> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     <uses-permission android:name="android.permission.INTERNET" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0004** `     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0005** `     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0006** `     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0007** `     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0008** `     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0009** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0010** `     <application `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0011** `         android:allowBackup="false" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0012** `         android:fullBackupContent="false" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0013** `         android:icon="@drawable/ic_launcher_longliv" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0014** `         android:label="@string/app_name" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0015** `         android:roundIcon="@drawable/ic_launcher_longliv" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0016** `         android:supportsRtl="true" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0017** `         android:theme="@style/Theme.LongLiv"> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0018** `         <activity `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0019** `             android:name=".MainActivity" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0020** `             android:exported="true" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0021** `             android:screenOrientation="unspecified"> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0022** `             <intent-filter> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0023** `                 <action android:name="android.intent.action.MAIN" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0024** `                 <category android:name="android.intent.category.LAUNCHER" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0025** `             </intent-filter> `
+  - This closes the XML label opened above.
+- **L0026** `         </activity> `
+  - This closes the XML label opened above.
+- **L0027** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0028** `         <service `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0029** `             android:name=".location.ShiftLocationService" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0030** `             android:exported="false" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0031** `             android:foregroundServiceType="location" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0032** `             android:stopWithTask="true" /> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0033** `     </application> `
+  - This closes the XML label opened above.
+- **L0034** ` </manifest> `
+  - This closes the XML label opened above.
+
+## `app-public/src/main/kotlin/in/bsocio/longlivassist/location/ShiftLocationService.kt`
+
+This building contains **167 lines**.
+
+- **L0001** ` package ˋinˋ.bsocio.longlivassist.location `
+  - This tells Android which named drawer this Kotlin file belongs in.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import android.Manifest `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import android.app.NotificationChannel `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import android.app.NotificationManager `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` import android.app.PendingIntent `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0007** ` import android.app.Service `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0008** ` import android.content.Intent `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0009** ` import android.content.pm.PackageManager `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0010** ` import android.location.Location `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0011** ` import android.location.LocationListener `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0012** ` import android.location.LocationManager `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0013** ` import android.os.IBinder `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0014** ` import androidx.core.app.ActivityCompat `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0015** ` import androidx.core.app.NotificationCompat `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0016** ` import androidx.core.app.NotificationManagerCompat `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0017** ` import ˋinˋ.bsocio.longlivassist.MainActivity `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0018** ` import ˋinˋ.bsocio.longlivassist.R `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0019** ` import java.time.Instant `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0020** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0021** ` class ShiftLocationService : Service(), LocationListener { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0022** `     private lateinit var locationManager: LocationManager `
+  - This gives a name to a value that is allowed to change later.
+- **L0023** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0024** `     override fun onCreate() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0025** `         super.onCreate() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `         locationManager = getSystemService(LocationManager::class.java) `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0027** `         createNotificationChannel() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** `     } `
+  - This closes the little box that was opened earlier.
+- **L0029** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0030** `     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0031** `         if (intent?.action == ACTION_STOP) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0032** `             stopShiftTracking() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `             return START_NOT_STICKY `
+  - This hands the finished answer back to whoever asked for it.
+- **L0034** `         } `
+  - This closes the little box that was opened earlier.
+- **L0035** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0036** `         startForeground(NOTIFICATION_ID, buildNotification(getString(R.string.tracking_notification_text))) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** `         beginVisibleUpdates() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0038** `         return START_NOT_STICKY `
+  - This hands the finished answer back to whoever asked for it.
+- **L0039** `     } `
+  - This closes the little box that was opened earlier.
+- **L0040** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0041** `     private fun beginVisibleUpdates() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0042** `         val coarseGranted = ActivityCompat.checkSelfPermission( `
+  - This gives a name to a value that this code will read later.
+- **L0043** `             this, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0044** `             Manifest.permission.ACCESS_COARSE_LOCATION, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0045** `         ) == PackageManager.PERMISSION_GRANTED `
+  - This stores the value on the right under the name or setting on the left.
+- **L0046** `         val fineGranted = ActivityCompat.checkSelfPermission( `
+  - This gives a name to a value that this code will read later.
+- **L0047** `             this, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0048** `             Manifest.permission.ACCESS_FINE_LOCATION, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0049** `         ) == PackageManager.PERMISSION_GRANTED `
+  - This stores the value on the right under the name or setting on the left.
+- **L0050** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0051** `         if (!coarseGranted && !fineGranted) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0052** `             stopShiftTracking() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0053** `             return `
+  - This hands the finished answer back to whoever asked for it.
+- **L0054** `         } `
+  - This closes the little box that was opened earlier.
+- **L0055** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0056** `         val provider = when { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0057** `             fineGranted && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) -> `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0058** `                 LocationManager.GPS_PROVIDER `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0059** `             locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0060** `                 LocationManager.NETWORK_PROVIDER `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0061** `             else -> null `
+  - This says what to do when the earlier safety question was not true.
+- **L0062** `         } `
+  - This closes the little box that was opened earlier.
+- **L0063** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0064** `         if (provider == null) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0065** `             updateNotification("Shift active • location currently unavailable") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0066** `             return `
+  - This hands the finished answer back to whoever asked for it.
+- **L0067** `         } `
+  - This closes the little box that was opened earlier.
+- **L0068** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0069** `         locationManager.requestLocationUpdates( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0070** `             provider, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0071** `             UPDATE_INTERVAL_MS, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0072** `             MIN_DISTANCE_METRES, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0073** `             this, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0074** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0075** `     } `
+  - This closes the little box that was opened earlier.
+- **L0076** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0077** `     override fun onLocationChanged(location: Location) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0078** `         val accuracy = location.accuracy.toInt().coerceAtLeast(0) `
+  - This gives a name to a value that this code will read later.
+- **L0079** `         updateNotification("Shift active • update received • accuracy about ${accuracy} m") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0080** `         // The demonstration intentionally does not persist or transmit coordinates. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0081** `         // Production builds must send only to an authenticated, ownership-checked endpoint. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0082** `     } `
+  - This closes the little box that was opened earlier.
+- **L0083** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0084** `     override fun onProviderDisabled(provider: String) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0085** `         updateNotification("Shift active • location unavailable") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0086** `     } `
+  - This closes the little box that was opened earlier.
+- **L0087** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0088** `     override fun onProviderEnabled(provider: String) = Unit `
+  - This starts a named job the program can ask to run.
+- **L0089** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0090** `     @Deprecated("Deprecated in the platform but retained for API 26 compatibility") `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0091** `     override fun onStatusChanged(provider: String?, status: Int, extras: android.os.Bundle?) = Unit `
+  - This starts a named job the program can ask to run.
+- **L0092** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0093** `     override fun onDestroy() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0094** `         if (::locationManager.isInitialized) locationManager.removeUpdates(this) `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0095** `         super.onDestroy() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0096** `     } `
+  - This closes the little box that was opened earlier.
+- **L0097** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0098** `     override fun onBind(intent: Intent?): IBinder? = null `
+  - This starts a named job the program can ask to run.
+- **L0099** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0100** `     private fun stopShiftTracking() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0101** `         if (::locationManager.isInitialized) locationManager.removeUpdates(this) `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0102** `         stopForeground(STOP_FOREGROUND_REMOVE) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0103** `         stopSelf() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0104** `     } `
+  - This closes the little box that was opened earlier.
+- **L0105** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0106** `     private fun createNotificationChannel() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0107** `         val channel = NotificationChannel( `
+  - This gives a name to a value that this code will read later.
+- **L0108** `             CHANNEL_ID, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0109** `             getString(R.string.tracking_channel_name), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0110** `             NotificationManager.IMPORTANCE_LOW, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0111** `         ).apply { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0112** `             description = "Visible notice while a provider has deliberately started a LongLiv shift." `
+  - This stores the value on the right under the name or setting on the left.
+- **L0113** `             setShowBadge(false) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0114** `         } `
+  - This closes the little box that was opened earlier.
+- **L0115** `         getSystemService(NotificationManager::class.java).createNotificationChannel(channel) `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0116** `     } `
+  - This closes the little box that was opened earlier.
+- **L0117** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0118** `     private fun buildNotification(message: String) = NotificationCompat.Builder(this, CHANNEL_ID) `
+  - This starts a named job the program can ask to run.
+- **L0119** `         .setSmallIcon(R.drawable.ic_launcher_longliv) `
+  - This puts a small meaningful picture on the screen.
+- **L0120** `         .setContentTitle(getString(R.string.tracking_notification_title)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0121** `         .setContentText(message) `
+  - This puts readable words on the screen.
+- **L0122** `         .setStyle(NotificationCompat.BigTextStyle().bigText(message)) `
+  - This puts readable words on the screen.
+- **L0123** `         .setContentIntent(openAppIntent()) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0124** `         .addAction(0, "End shift", stopServiceIntent()) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0125** `         .setOngoing(true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0126** `         .setOnlyAlertOnce(true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0127** `         .setCategory(NotificationCompat.CATEGORY_SERVICE) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0128** `         .setWhen(Instant.now().toEpochMilli()) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0129** `         .build() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0130** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0131** `     private fun updateNotification(message: String) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0132** `         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0133** `             PackageManager.PERMISSION_GRANTED || android.os.Build.VERSION.SDK_INT < 33 `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0134** `         ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0135** `             NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, buildNotification(message)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0136** `         } `
+  - This closes the little box that was opened earlier.
+- **L0137** `     } `
+  - This closes the little box that was opened earlier.
+- **L0138** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0139** `     private fun openAppIntent(): PendingIntent { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0140** `         val intent = Intent(this, MainActivity::class.java) `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0141** `         return PendingIntent.getActivity( `
+  - This hands the finished answer back to whoever asked for it.
+- **L0142** `             this, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0143** `             10, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0144** `             intent, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0145** `             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0146** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0147** `     } `
+  - This closes the little box that was opened earlier.
+- **L0148** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0149** `     private fun stopServiceIntent(): PendingIntent { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0150** `         val intent = Intent(this, ShiftLocationService::class.java).setAction(ACTION_STOP) `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0151** `         return PendingIntent.getService( `
+  - This hands the finished answer back to whoever asked for it.
+- **L0152** `             this, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0153** `             11, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0154** `             intent, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0155** `             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0156** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0157** `     } `
+  - This closes the little box that was opened earlier.
+- **L0158** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0159** `     companion object { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0160** `         const val ACTION_START = "in.bsocio.longlivassist.action.START_SHIFT" `
+  - This gives a name to a value that this code will read later.
+- **L0161** `         const val ACTION_STOP = "in.bsocio.longlivassist.action.STOP_SHIFT" `
+  - This gives a name to a value that this code will read later.
+- **L0162** `         private const val CHANNEL_ID = "longliv_shift_location" `
+  - This gives a name to a value that this code will read later.
+- **L0163** `         private const val NOTIFICATION_ID = 4040 `
+  - This gives a name to a value that this code will read later.
+- **L0164** `         private const val UPDATE_INTERVAL_MS = 60_000L `
+  - This gives a name to a value that this code will read later.
+- **L0165** `         private const val MIN_DISTANCE_METRES = 50f `
+  - This gives a name to a value that this code will read later.
+- **L0166** `     } `
+  - This closes the little box that was opened earlier.
+- **L0167** ` } `
+  - This closes the little box that was opened earlier.
+
+## `app-public/src/main/kotlin/in/bsocio/longlivassist/MainActivity.kt`
+
+This building contains **631 lines**.
+
+- **L0001** ` package ˋinˋ.bsocio.longlivassist `
+  - This tells Android which named drawer this Kotlin file belongs in.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import android.Manifest `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import android.content.Intent `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import android.content.pm.PackageManager `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` import android.os.Build `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0007** ` import android.os.Bundle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0008** ` import androidx.activity.ComponentActivity `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0009** ` import androidx.activity.compose.rememberLauncherForActivityResult `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0010** ` import androidx.activity.compose.setContent `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0011** ` import androidx.activity.enableEdgeToEdge `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0012** ` import androidx.activity.result.contract.ActivityResultContracts `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0013** ` import androidx.compose.foundation.layout.Arrangement `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0014** ` import androidx.compose.foundation.layout.Column `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0015** ` import androidx.compose.foundation.layout.PaddingValues `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0016** ` import androidx.compose.foundation.layout.Row `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0017** ` import androidx.compose.foundation.layout.Spacer `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0018** ` import androidx.compose.foundation.layout.WindowInsets `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0019** ` import androidx.compose.foundation.layout.fillMaxSize `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0020** ` import androidx.compose.foundation.layout.fillMaxWidth `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0021** ` import androidx.compose.foundation.layout.height `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0022** ` import androidx.compose.foundation.layout.padding `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0023** ` import androidx.compose.foundation.layout.safeDrawing `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0024** ` import androidx.compose.foundation.lazy.LazyColumn `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0025** ` import androidx.compose.foundation.lazy.items `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0026** ` import androidx.compose.material.icons.Icons `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0027** ` import androidx.compose.material.icons.outlined.AccountCircle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0028** ` import androidx.compose.material.icons.outlined.AutoAwesome `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0029** ` import androidx.compose.material.icons.outlined.CalendarMonth `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0030** ` import androidx.compose.material.icons.outlined.CheckCircle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0031** ` import androidx.compose.material.icons.outlined.Home `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0032** ` import androidx.compose.material.icons.outlined.LocationOn `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0033** ` import androidx.compose.material.icons.outlined.Payments `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0034** ` import androidx.compose.material.icons.outlined.Schedule `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0035** ` import androidx.compose.material.icons.outlined.Search `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0036** ` import androidx.compose.material.icons.outlined.Security `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0037** ` import androidx.compose.material.icons.outlined.Star `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0038** ` import androidx.compose.material.icons.outlined.WorkOutline `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0039** ` import androidx.compose.material3.AssistChip `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0040** ` import androidx.compose.material3.Button `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0041** ` import androidx.compose.material3.Checkbox `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0042** ` import androidx.compose.material3.FilterChip `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0043** ` import androidx.compose.material3.HorizontalDivider `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0044** ` import androidx.compose.material3.Icon `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0045** ` import androidx.compose.material3.MaterialTheme `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0046** ` import androidx.compose.material3.NavigationBar `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0047** ` import androidx.compose.material3.NavigationBarItem `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0048** ` import androidx.compose.material3.OutlinedButton `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0049** ` import androidx.compose.material3.Scaffold `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0050** ` import androidx.compose.material3.Text `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0051** ` import androidx.compose.runtime.Composable `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0052** ` import androidx.compose.runtime.getValue `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0053** ` import androidx.compose.runtime.remember `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0054** ` import androidx.compose.ui.Alignment `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0055** ` import androidx.compose.ui.Modifier `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0056** ` import androidx.compose.ui.graphics.vector.ImageVector `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0057** ` import androidx.compose.ui.platform.LocalContext `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0058** ` import androidx.compose.ui.text.font.FontWeight `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0059** ` import androidx.compose.ui.text.style.TextAlign `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0060** ` import androidx.compose.ui.unit.dp `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0061** ` import androidx.core.content.ContextCompat `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0062** ` import androidx.lifecycle.compose.collectAsStateWithLifecycle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0063** ` import androidx.lifecycle.viewmodel.compose.viewModel `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0064** ` import androidx.navigation.NavGraph.Companion.findStartDestination `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0065** ` import androidx.navigation.compose.NavHost `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0066** ` import androidx.navigation.compose.composable `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0067** ` import androidx.navigation.compose.currentBackStackEntryAsState `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0068** ` import androidx.navigation.compose.rememberNavController `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0069** ` import ˋinˋ.bsocio.longliv.core.common.AppLanguage `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0070** ` import ˋinˋ.bsocio.longliv.core.common.Booking `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0071** ` import ˋinˋ.bsocio.longliv.core.common.BookingStatus `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0072** ` import ˋinˋ.bsocio.longliv.core.common.DemoState `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0073** ` import ˋinˋ.bsocio.longliv.core.common.FinanceRules `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0074** ` import ˋinˋ.bsocio.longliv.core.common.ProviderCard `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0075** ` import ˋinˋ.bsocio.longliv.core.common.ServiceCategory `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0076** ` import ˋinˋ.bsocio.longliv.core.common.UserRole `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0077** ` import ˋinˋ.bsocio.longliv.core.common.formattedSchedule `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0078** ` import ˋinˋ.bsocio.longliv.core.designsystem.AppHeader `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0079** ` import ˋinˋ.bsocio.longliv.core.designsystem.AssistantPrompt `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0080** ` import ˋinˋ.bsocio.longliv.core.designsystem.Emerald `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0081** ` import ˋinˋ.bsocio.longliv.core.designsystem.Gold `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0082** ` import ˋinˋ.bsocio.longliv.core.designsystem.LongLivTheme `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0083** ` import ˋinˋ.bsocio.longliv.core.designsystem.PremiumCard `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0084** ` import ˋinˋ.bsocio.longliv.core.designsystem.SecureNotice `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0085** ` import ˋinˋ.bsocio.longliv.core.designsystem.SectionTitle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0086** ` import ˋinˋ.bsocio.longliv.core.designsystem.StatusPill `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0087** ` import ˋinˋ.bsocio.longliv.core.designsystem.Teal `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0088** ` import ˋinˋ.bsocio.longlivassist.location.ShiftLocationService `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0089** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0090** ` class MainActivity : ComponentActivity() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0091** `     override fun onCreate(savedInstanceState: Bundle?) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0092** `         super.onCreate(savedInstanceState) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0093** `         enableEdgeToEdge() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0094** `         setContent { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0095** `             LongLivTheme { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0096** `                 LongLivPublicApp() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0097** `             } `
+  - This closes the little box that was opened earlier.
+- **L0098** `         } `
+  - This closes the little box that was opened earlier.
+- **L0099** `     } `
+  - This closes the little box that was opened earlier.
+- **L0100** ` } `
+  - This closes the little box that was opened earlier.
+- **L0101** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0102** ` private data class PublicDestination( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0103** `     val route: String, `
+  - This gives a name to a value that this code will read later.
+- **L0104** `     val clientLabel: String, `
+  - This gives a name to a value that this code will read later.
+- **L0105** `     val providerLabel: String, `
+  - This gives a name to a value that this code will read later.
+- **L0106** `     val icon: ImageVector, `
+  - This gives a name to a value that this code will read later.
+- **L0107** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0108** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0109** ` private val publicDestinations = listOf( `
+  - This gives a name to a value that this code will read later.
+- **L0110** `     PublicDestination("home", "Home", "Schedule", Icons.Outlined.Home), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0111** `     PublicDestination("services", "Services", "Availability", Icons.Outlined.Search), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0112** `     PublicDestination("bookings", "Bookings", "Assignments", Icons.Outlined.CalendarMonth), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0113** `     PublicDestination("liva", "LIVA", "LIVA", Icons.Outlined.AutoAwesome), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0114** `     PublicDestination("profile", "Profile", "Earnings", Icons.Outlined.AccountCircle), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0115** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0116** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0117** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0118** ` private fun LongLivPublicApp(viewModel: PublicViewModel = viewModel()) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0119** `     val state by viewModel.state.collectAsStateWithLifecycle() `
+  - This gives a name to a value that this code will read later.
+- **L0120** `     val navController = rememberNavController() `
+  - This gives a name to a value that this code will read later.
+- **L0121** `     val backStack by navController.currentBackStackEntryAsState() `
+  - This gives a name to a value that this code will read later.
+- **L0122** `     val currentRoute = backStack?.destination?.route `
+  - This gives a name to a value that this code will read later.
+- **L0123** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0124** `     Scaffold( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0125** `         contentWindowInsets = WindowInsets.safeDrawing, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0126** `         bottomBar = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0127** `             NavigationBar { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0128** `                 publicDestinations.forEach { destination -> `
+  - This repeats the same careful job for every item in a list.
+- **L0129** `                     NavigationBarItem( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0130** `                         selected = currentRoute == destination.route, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0131** `                         onClick = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0132** `                             navController.navigate(destination.route) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0133** `                                 popUpTo(navController.graph.findStartDestination().id) { saveState = true } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0134** `                                 launchSingleTop = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0135** `                                 restoreState = true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0136** `                             } `
+  - This closes the little box that was opened earlier.
+- **L0137** `                         }, `
+  - This closes the little box that was opened earlier.
+- **L0138** `                         icon = { Icon(destination.icon, contentDescription = null) }, `
+  - This puts a small meaningful picture on the screen.
+- **L0139** `                         label = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0140** `                             Text( `
+  - This puts readable words on the screen.
+- **L0141** `                                 if (state.activeRole == UserRole.PROVIDER) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0142** `                                     destination.providerLabel `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0143** `                                 } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0144** `                                     destination.clientLabel `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0145** `                                 }, `
+  - This closes the little box that was opened earlier.
+- **L0146** `                             ) `
+  - This closes the little box that was opened earlier.
+- **L0147** `                         }, `
+  - This closes the little box that was opened earlier.
+- **L0148** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0149** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0150** `             } `
+  - This closes the little box that was opened earlier.
+- **L0151** `         }, `
+  - This closes the little box that was opened earlier.
+- **L0152** `     ) { innerPadding -> `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0153** `         NavHost( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0154** `             navController = navController, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0155** `             startDestination = "home", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0156** `             modifier = Modifier.padding(innerPadding), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0157** `         ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0158** `             composable("home") { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0159** `                 PublicHomeScreen( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0160** `                     state = state, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0161** `                     onRoleChange = viewModel::switchRole, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0162** `                     onOpenLiva = { navController.navigate("liva") }, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0163** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0164** `             } `
+  - This closes the little box that was opened earlier.
+- **L0165** `             composable("services") { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0166** `                 ServicesScreen(state = state, onRequestBooking = viewModel::requestBooking) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0167** `             } `
+  - This closes the little box that was opened earlier.
+- **L0168** `             composable("bookings") { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0169** `                 BookingsScreen(state = state, onTransition = viewModel::transitionBooking) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0170** `             } `
+  - This closes the little box that was opened earlier.
+- **L0171** `             composable("liva") { LivaScreen(state = state) } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0172** `             composable("profile") { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0173** `                 if (state.activeRole == UserRole.PROVIDER) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0174** `                     ProviderWorkspace( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0175** `                         state = state, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0176** `                         onAcceptPolicy = viewModel::acceptTrackingPolicy, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0177** `                         onPermissionResult = viewModel::setLocationPermission, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0178** `                         onStartShift = viewModel::startShift, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0179** `                         onEndShift = viewModel::endShift, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0180** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0181** `                 } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0182** `                     ClientProfileScreen( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0183** `                         language = state.language, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0184** `                         onLanguageChange = viewModel::switchLanguage, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0185** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0186** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0187** `             } `
+  - This closes the little box that was opened earlier.
+- **L0188** `         } `
+  - This closes the little box that was opened earlier.
+- **L0189** `     } `
+  - This closes the little box that was opened earlier.
+- **L0190** ` } `
+  - This closes the little box that was opened earlier.
+- **L0191** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0192** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0193** ` private fun ScreenList(content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0194** `     LazyColumn( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0195** `         modifier = Modifier.fillMaxSize(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0196** `         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0197** `         verticalArrangement = Arrangement.spacedBy(16.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0198** `         content = content, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0199** `     ) `
+  - This closes the little box that was opened earlier.
+- **L0200** ` } `
+  - This closes the little box that was opened earlier.
+- **L0201** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0202** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0203** ` private fun PublicHomeScreen( `
+  - This starts a named job the program can ask to run.
+- **L0204** `     state: DemoState, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0205** `     onRoleChange: (UserRole) -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0206** `     onOpenLiva: () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0207** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0208** `     val isProvider = state.activeRole == UserRole.PROVIDER `
+  - This gives a name to a value that this code will read later.
+- **L0209** `     ScreenList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0210** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0211** `             AppHeader( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0212** `                 eyebrow = if (isProvider) "Provider workspace" else "LongLiv Assist", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0213** `                 title = if (isProvider) "Good morning, Aman" else "Support that feels close", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0214** `                 subtitle = if (isProvider) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0215** `                     "Your workday, bookings, and earnings in one calm place." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0216** `                 } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0217** `                     "Verified everyday help, with clear prices and private contact details." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0218** `                 }, `
+  - This closes the little box that was opened earlier.
+- **L0219** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0220** `         } `
+  - This closes the little box that was opened earlier.
+- **L0221** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0222** `             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0223** `                 FilterChip( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0224** `                     selected = !isProvider, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0225** `                     onClick = { onRoleChange(UserRole.CLIENT) }, `
+  - This says which job to run when a person taps this control.
+- **L0226** `                     label = { Text("I need support") }, `
+  - This puts readable words on the screen.
+- **L0227** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0228** `                 FilterChip( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0229** `                     selected = isProvider, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0230** `                     onClick = { onRoleChange(UserRole.PROVIDER) }, `
+  - This says which job to run when a person taps this control.
+- **L0231** `                     label = { Text("I provide support") }, `
+  - This puts readable words on the screen.
+- **L0232** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0233** `             } `
+  - This closes the little box that was opened earlier.
+- **L0234** `         } `
+  - This closes the little box that was opened earlier.
+- **L0235** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0236** `             if (isProvider) ProviderTodayCard(state) else ClientWelcomeCard(state) `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0237** `         } `
+  - This closes the little box that was opened earlier.
+- **L0238** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0239** `             AssistantPrompt( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0240** `                 assistantName = "LIVA • Private by design", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0241** `                 message = if (isProvider) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0242** `                     "Ask about your verification checklist, shift privacy, or payout status." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0243** `                 } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0244** `                     "Tell me what kind of support you need. I only use verified providers and actual demo availability." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0245** `                 }, `
+  - This closes the little box that was opened earlier.
+- **L0246** `                 onOpen = onOpenLiva, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0247** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0248** `         } `
+  - This closes the little box that was opened earlier.
+- **L0249** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0250** `             SecureNotice( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0251** `                 "Your phone number stays private. Clients and providers communicate through booking-linked messages.", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0252** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0253** `         } `
+  - This closes the little box that was opened earlier.
+- **L0254** `     } `
+  - This closes the little box that was opened earlier.
+- **L0255** ` } `
+  - This closes the little box that was opened earlier.
+- **L0256** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0257** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0258** ` private fun ClientWelcomeCard(state: DemoState) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0259** `     PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0260** `         SectionTitle("Four trusted services", "Only verified, available providers can be matched.") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0261** `         Spacer(Modifier.height(16.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0262** `         ServiceCategory.entries.forEachIndexed { index, service -> `
+  - This repeats the same careful job for every item in a list.
+- **L0263** `             Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0264** `                 modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0265** `                 verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0266** `                 horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0267** `             ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0268** `                 Column(Modifier.weight(1f)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0269** `                     Text(service.displayName, fontWeight = FontWeight.SemiBold) `
+  - This puts readable words on the screen.
+- **L0270** `                     Text( `
+  - This puts readable words on the screen.
+- **L0271** `                         "${state.providers.count { it.service == service && it.verified && it.available }} available nearby", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0272** `                         style = MaterialTheme.typography.bodyMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0273** `                         color = MaterialTheme.colorScheme.onSurfaceVariant, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0274** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0275** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0276** `                 Icon(Icons.Outlined.CheckCircle, contentDescription = "Verified service", tint = Teal) `
+  - This puts a small meaningful picture on the screen.
+- **L0277** `             } `
+  - This closes the little box that was opened earlier.
+- **L0278** `             if (index != ServiceCategory.entries.lastIndex) HorizontalDivider() `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0279** `         } `
+  - This closes the little box that was opened earlier.
+- **L0280** `     } `
+  - This closes the little box that was opened earlier.
+- **L0281** ` } `
+  - This closes the little box that was opened earlier.
+- **L0282** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0283** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0284** ` private fun ProviderTodayCard(state: DemoState) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0285** `     PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0286** `         Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0287** `             modifier = Modifier.fillMaxWidth(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0288** `             horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0289** `             verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0290** `         ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0291** `             SectionTitle("Today") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0292** `             StatusPill( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0293** `                 text = if (state.shift.active) "On shift" else "Off shift", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0294** `                 color = if (state.shift.active) Teal else MaterialTheme.colorScheme.onSurfaceVariant, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0295** `                 icon = Icons.Outlined.LocationOn, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0296** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0297** `         } `
+  - This closes the little box that was opened earlier.
+- **L0298** `         Spacer(Modifier.height(16.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0299** `         Text( `
+  - This puts readable words on the screen.
+- **L0300** `             if (state.bookings.isEmpty()) "No assignments yet. Your availability is still under your control." `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0301** `             else "${state.bookings.size} demonstration assignment(s) in your schedule.", `
+  - This says what to do when the earlier safety question was not true.
+- **L0302** `             style = MaterialTheme.typography.bodyLarge, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0303** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0304** `     } `
+  - This closes the little box that was opened earlier.
+- **L0305** ` } `
+  - This closes the little box that was opened earlier.
+- **L0306** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0307** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0308** ` private fun ServicesScreen(state: DemoState, onRequestBooking: (ProviderCard) -> Unit) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0309** `     ScreenList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0310** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0311** `             AppHeader( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0312** `                 eyebrow = if (state.activeRole == UserRole.PROVIDER) "Availability" else "Verified services", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0313** `                 title = if (state.activeRole == UserRole.PROVIDER) "Choose when you work" else "Find the right person", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0314** `                 subtitle = if (state.activeRole == UserRole.PROVIDER) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0315** `                     "Your status is separate from location permission." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0316** `                 } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0317** `                     "Distances are straight-line demonstration estimates, not travel times." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0318** `                 }, `
+  - This closes the little box that was opened earlier.
+- **L0319** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0320** `         } `
+  - This closes the little box that was opened earlier.
+- **L0321** `         if (state.activeRole == UserRole.PROVIDER) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0322** `             item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0323** `                 PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0324** `                     SectionTitle("Weekly availability", "Mon–Sat • 9:00 AM to 6:00 PM") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0325** `                     Spacer(Modifier.height(14.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0326** `                     StatusPill("Available for new requests", Teal, Icons.Outlined.Schedule) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0327** `                     Spacer(Modifier.height(14.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0328** `                     OutlinedButton(onClick = {}) { Text("Edit schedule") } `
+  - This says which job to run when a person taps this control.
+- **L0329** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0330** `             } `
+  - This closes the little box that was opened earlier.
+- **L0331** `         } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0332** `             items(state.providers, key = { it.id }) { provider -> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0333** `                 ProviderCardView(provider = provider, onRequestBooking = onRequestBooking) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0334** `             } `
+  - This closes the little box that was opened earlier.
+- **L0335** `         } `
+  - This closes the little box that was opened earlier.
+- **L0336** `     } `
+  - This closes the little box that was opened earlier.
+- **L0337** ` } `
+  - This closes the little box that was opened earlier.
+- **L0338** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0339** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0340** ` private fun ProviderCardView(provider: ProviderCard, onRequestBooking: (ProviderCard) -> Unit) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0341** `     PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0342** `         Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0343** `             modifier = Modifier.fillMaxWidth(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0344** `             horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0345** `             verticalAlignment = Alignment.Top, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0346** `         ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0347** `             Column(Modifier.weight(1f)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0348** `                 Text(provider.displayName, style = MaterialTheme.typography.titleLarge) `
+  - This puts readable words on the screen.
+- **L0349** `                 Text(provider.service.displayName, color = Teal, style = MaterialTheme.typography.labelLarge) `
+  - This puts readable words on the screen.
+- **L0350** `             } `
+  - This closes the little box that was opened earlier.
+- **L0351** `             StatusPill(if (provider.available) "Available" else "Busy", if (provider.available) Teal else Gold) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0352** `         } `
+  - This closes the little box that was opened earlier.
+- **L0353** `         Spacer(Modifier.height(14.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0354** `         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0355** `             Text("★ ${provider.rating}", color = Gold, fontWeight = FontWeight.Bold) `
+  - This puts readable words on the screen.
+- **L0356** `             Text("${provider.experienceYears} years") `
+  - This puts readable words on the screen.
+- **L0357** `             Text("≈ ${provider.distanceKm} km") `
+  - This puts readable words on the screen.
+- **L0358** `         } `
+  - This closes the little box that was opened earlier.
+- **L0359** `         Spacer(Modifier.height(14.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0360** `         val quote = remember(provider.feePaise) { FinanceRules.quote(provider.feePaise) } `
+  - This gives a name to a value that this code will read later.
+- **L0361** `         Text("Provider fee ${FinanceRules.format(quote.providerFeePaise)}") `
+  - This puts readable words on the screen.
+- **L0362** `         Text( `
+  - This puts readable words on the screen.
+- **L0363** `             "+ ${FinanceRules.format(quote.companyChargePaise)} company charge • Total ${FinanceRules.format(quote.customerTotalPaise)}", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0364** `             style = MaterialTheme.typography.bodyMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0365** `             color = MaterialTheme.colorScheme.onSurfaceVariant, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0366** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0367** `         Spacer(Modifier.height(16.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0368** `         Button(onClick = { onRequestBooking(provider) }, enabled = provider.verified && provider.available) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0369** `             Text(if (provider.available) "Request appointment" else "Currently unavailable") `
+  - This puts readable words on the screen.
+- **L0370** `         } `
+  - This closes the little box that was opened earlier.
+- **L0371** `     } `
+  - This closes the little box that was opened earlier.
+- **L0372** ` } `
+  - This closes the little box that was opened earlier.
+- **L0373** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0374** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0375** ` private fun BookingsScreen( `
+  - This starts a named job the program can ask to run.
+- **L0376** `     state: DemoState, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0377** `     onTransition: (String, BookingStatus) -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0378** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0379** `     ScreenList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0380** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0381** `             AppHeader( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0382** `                 eyebrow = if (state.activeRole == UserRole.PROVIDER) "Assignments" else "Bookings", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0383** `                 title = "A clear path from request to release", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0384** `                 subtitle = "Every change is role-checked and written to the backend event history.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0385** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0386** `         } `
+  - This closes the little box that was opened earlier.
+- **L0387** `         if (state.bookings.isEmpty()) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0388** `             item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0389** `                 PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0390** `                     Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = Teal) `
+  - This puts a small meaningful picture on the screen.
+- **L0391** `                     Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0392** `                     SectionTitle("No bookings yet", "Choose an available provider from Services to begin.") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0393** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0394** `             } `
+  - This closes the little box that was opened earlier.
+- **L0395** `         } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0396** `             items(state.bookings, key = { it.id }) { booking -> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0397** `                 BookingCard(booking, state.activeRole, onTransition) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0398** `             } `
+  - This closes the little box that was opened earlier.
+- **L0399** `         } `
+  - This closes the little box that was opened earlier.
+- **L0400** `     } `
+  - This closes the little box that was opened earlier.
+- **L0401** ` } `
+  - This closes the little box that was opened earlier.
+- **L0402** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0403** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0404** ` private fun BookingCard( `
+  - This starts a named job the program can ask to run.
+- **L0405** `     booking: Booking, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0406** `     role: UserRole, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0407** `     onTransition: (String, BookingStatus) -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0408** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0409** `     PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0410** `         Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0411** `             modifier = Modifier.fillMaxWidth(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0412** `             horizontalArrangement = Arrangement.SpaceBetween, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0413** `             verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0414** `         ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0415** `             Text(booking.shortId, style = MaterialTheme.typography.labelLarge, color = Teal) `
+  - This puts readable words on the screen.
+- **L0416** `             StatusPill(booking.status.name.lowercase().replaceFirstChar(Char::uppercase)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0417** `         } `
+  - This closes the little box that was opened earlier.
+- **L0418** `         Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0419** `         Text(booking.service.displayName, style = MaterialTheme.typography.titleLarge) `
+  - This puts readable words on the screen.
+- **L0420** `         Text("With ${booking.providerDisplayName} • ${booking.formattedSchedule()}") `
+  - This puts readable words on the screen.
+- **L0421** `         Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0422** `         Text( `
+  - This puts readable words on the screen.
+- **L0423** `             "Total ${FinanceRules.format(booking.quote.customerTotalPaise)} • ${booking.paymentMode.name.lowercase()} mode", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0424** `             style = MaterialTheme.typography.bodyMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0425** `             color = MaterialTheme.colorScheme.onSurfaceVariant, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0426** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0427** `         val nextAction = bookingAction(booking.status, role) `
+  - This gives a name to a value that this code will read later.
+- **L0428** `         if (nextAction != null) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0429** `             Spacer(Modifier.height(16.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0430** `             Button(onClick = { onTransition(booking.id, nextAction.second) }) { Text(nextAction.first) } `
+  - This says which job to run when a person taps this control.
+- **L0431** `         } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0432** `             Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0433** `             Text( `
+  - This puts readable words on the screen.
+- **L0434** `                 bookingWaitingText(booking.status, role), `
+  - This puts readable words on the screen.
+- **L0435** `                 style = MaterialTheme.typography.bodyMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0436** `                 color = MaterialTheme.colorScheme.onSurfaceVariant, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0437** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0438** `         } `
+  - This closes the little box that was opened earlier.
+- **L0439** `     } `
+  - This closes the little box that was opened earlier.
+- **L0440** ` } `
+  - This closes the little box that was opened earlier.
+- **L0441** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0442** ` private fun bookingAction(status: BookingStatus, role: UserRole): Pair<String, BookingStatus>? = when { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0443** `     status == BookingStatus.REQUESTED && role == UserRole.PROVIDER -> "Accept assignment" to BookingStatus.ACCEPTED `
+  - This stores the value on the right under the name or setting on the left.
+- **L0444** `     status == BookingStatus.ACCEPTED && role == UserRole.CLIENT -> "Simulate ₹ payment" to BookingStatus.PAID `
+  - This stores the value on the right under the name or setting on the left.
+- **L0445** `     status == BookingStatus.PAID && role == UserRole.PROVIDER -> "Start service" to BookingStatus.WORKING `
+  - This stores the value on the right under the name or setting on the left.
+- **L0446** `     status == BookingStatus.WORKING && role == UserRole.PROVIDER -> "Mark visit finished" to BookingStatus.REVIEW `
+  - This stores the value on the right under the name or setting on the left.
+- **L0447** `     status == BookingStatus.REVIEW && role == UserRole.CLIENT -> "Confirm completed service" to BookingStatus.CONFIRMED `
+  - This stores the value on the right under the name or setting on the left.
+- **L0448** `     else -> null `
+  - This says what to do when the earlier safety question was not true.
+- **L0449** ` } `
+  - This closes the little box that was opened earlier.
+- **L0450** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0451** ` private fun bookingWaitingText(status: BookingStatus, role: UserRole): String = when (status) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0452** `     BookingStatus.REQUESTED -> if (role == UserRole.CLIENT) "Waiting for the provider to accept." else "Review before accepting." `
+  - This stores the value on the right under the name or setting on the left.
+- **L0453** `     BookingStatus.ACCEPTED -> if (role == UserRole.PROVIDER) "Waiting for verified or simulated customer payment." else "Ready for payment." `
+  - This stores the value on the right under the name or setting on the left.
+- **L0454** `     BookingStatus.PAID -> if (role == UserRole.CLIENT) "Payment is simulated and the provider can begin." else "Ready to start." `
+  - This stores the value on the right under the name or setting on the left.
+- **L0455** `     BookingStatus.WORKING -> "Service is in progress." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0456** `     BookingStatus.REVIEW -> "Waiting for customer confirmation." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0457** `     BookingStatus.CONFIRMED -> "Payout now requires maker-checker approval in LongLiv Management." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0458** `     BookingStatus.RELEASED -> "Simulated payout released and reconciled." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0459** `     BookingStatus.REJECTED -> "The request was rejected." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0460** `     BookingStatus.CANCELLED -> "This booking was cancelled." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0461** ` } `
+  - This closes the little box that was opened earlier.
+- **L0462** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0463** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0464** ` private fun LivaScreen(state: DemoState) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0465** `     ScreenList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0466** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0467** `             AppHeader( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0468** `                 eyebrow = "LongLiv Intelligent Virtual Assistant", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0469** `                 title = "LIVA", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0470** `                 subtitle = "Deterministic, role-limited help backed by actual demonstration state.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0471** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0472** `         } `
+  - This closes the little box that was opened earlier.
+- **L0473** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0474** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0475** `                 Text("Try a safe question", style = MaterialTheme.typography.titleMedium) `
+  - This puts readable words on the screen.
+- **L0476** `                 Spacer(Modifier.height(10.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0477** `                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0478** `                     AssistChip(onClick = {}, label = { Text("Who is available for day care?") }) `
+  - This says which job to run when a person taps this control.
+- **L0479** `                     AssistChip(onClick = {}, label = { Text("Explain the price") }) `
+  - This says which job to run when a person taps this control.
+- **L0480** `                     AssistChip(onClick = {}, label = { Text("How does location privacy work?") }) `
+  - This says which job to run when a person taps this control.
+- **L0481** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0482** `             } `
+  - This closes the little box that was opened earlier.
+- **L0483** `         } `
+  - This closes the little box that was opened earlier.
+- **L0484** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0485** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0486** `                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0487** `                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Gold) `
+  - This puts a small meaningful picture on the screen.
+- **L0488** `                     Text("LIVA", style = MaterialTheme.typography.titleMedium) `
+  - This puts readable words on the screen.
+- **L0489** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0490** `                 Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0491** `                 val available = state.providers.filter { it.verified && it.available } `
+  - This gives a name to a value that this code will read later.
+- **L0492** `                 Text( `
+  - This puts readable words on the screen.
+- **L0493** `                     if (state.activeRole == UserRole.CLIENT) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0494** `                         "I can see ${available.size} verified available demonstration providers. A ₹1,000 provider fee becomes ₹1,200: ₹1,000 remains payable to the provider and ₹200 is the company charge." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0495** `                     } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0496** `                         "Your shift is ${if (state.shift.active) "active" else "off"}. I can explain your own schedule, verification, earnings, and location controls, but I cannot view management ledgers." `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0497** `                     }, `
+  - This closes the little box that was opened earlier.
+- **L0498** `                     style = MaterialTheme.typography.bodyLarge, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0499** `                 ) `
+  - This closes the little box that was opened earlier.
+- **L0500** `             } `
+  - This closes the little box that was opened earlier.
+- **L0501** `         } `
+  - This closes the little box that was opened earlier.
+- **L0502** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0503** `             SecureNotice("LIVA never reveals phone numbers, other users’ records, management finances, or unrestricted location history.") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0504** `         } `
+  - This closes the little box that was opened earlier.
+- **L0505** `     } `
+  - This closes the little box that was opened earlier.
+- **L0506** ` } `
+  - This closes the little box that was opened earlier.
+- **L0507** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0508** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0509** ` private fun ClientProfileScreen(language: AppLanguage, onLanguageChange: (AppLanguage) -> Unit) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0510** `     ScreenList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0511** `         item { AppHeader("Client profile", "Your details, your control", "LL-C-00001 • Contact shown only as •••• 4821") } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0512** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0513** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0514** `                 SectionTitle("Language") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0515** `                 Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0516** `                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0517** `                     FilterChip( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0518** `                         selected = language == AppLanguage.ENGLISH, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0519** `                         onClick = { onLanguageChange(AppLanguage.ENGLISH) }, `
+  - This says which job to run when a person taps this control.
+- **L0520** `                         label = { Text("English") }, `
+  - This puts readable words on the screen.
+- **L0521** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0522** `                     FilterChip( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0523** `                         selected = language == AppLanguage.PUNJABI, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0524** `                         onClick = { onLanguageChange(AppLanguage.PUNJABI) }, `
+  - This says which job to run when a person taps this control.
+- **L0525** `                         label = { Text("ਪੰਜਾਬੀ") }, `
+  - This puts readable words on the screen.
+- **L0526** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0527** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0528** `             } `
+  - This closes the little box that was opened earlier.
+- **L0529** `         } `
+  - This closes the little box that was opened earlier.
+- **L0530** `         item { SecureNotice("Phone-number access requires an authorised support reason and creates an audit record.") } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0531** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0532** `             OutlinedButton(onClick = {}, modifier = Modifier.fillMaxWidth()) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0533** `                 Icon(Icons.Outlined.Security, contentDescription = null) `
+  - This puts a small meaningful picture on the screen.
+- **L0534** `                 Text("  Privacy and support") `
+  - This puts readable words on the screen.
+- **L0535** `             } `
+  - This closes the little box that was opened earlier.
+- **L0536** `         } `
+  - This closes the little box that was opened earlier.
+- **L0537** `     } `
+  - This closes the little box that was opened earlier.
+- **L0538** ` } `
+  - This closes the little box that was opened earlier.
+- **L0539** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0540** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0541** ` private fun ProviderWorkspace( `
+  - This starts a named job the program can ask to run.
+- **L0542** `     state: DemoState, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0543** `     onAcceptPolicy: (Boolean) -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0544** `     onPermissionResult: (Boolean) -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0545** `     onStartShift: () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0546** `     onEndShift: () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0547** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0548** `     val context = LocalContext.current `
+  - This gives a name to a value that this code will read later.
+- **L0549** `     val permissionLauncher = rememberLauncherForActivityResult( `
+  - This gives a name to a value that this code will read later.
+- **L0550** `         contract = ActivityResultContracts.RequestMultiplePermissions(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0551** `     ) { results -> `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0552** `         val granted = results[Manifest.permission.ACCESS_FINE_LOCATION] == true || `
+  - This gives a name to a value that this code will read later.
+- **L0553** `             results[Manifest.permission.ACCESS_COARSE_LOCATION] == true `
+  - This stores the value on the right under the name or setting on the left.
+- **L0554** `         onPermissionResult(granted) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0555** `     } `
+  - This closes the little box that was opened earlier.
+- **L0556** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0557** `     ScreenList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0558** `         item { AppHeader("Provider earnings", "₹0.00 available", "No fabricated income • Payouts follow confirmed work and dual approval.") } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0559** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0560** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0561** `                 SectionTitle("Shift and location", "Sharing happens only while you deliberately keep a shift active.") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0562** `                 Spacer(Modifier.height(14.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0563** `                 Row(verticalAlignment = Alignment.Top) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0564** `                     Checkbox( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0565** `                         checked = state.shift.consentAccepted, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0566** `                         onCheckedChange = onAcceptPolicy, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0567** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0568** `                     Text( `
+  - This puts readable words on the screen.
+- **L0569** `                         "I understand the purpose, who may view operational location, the seven-day development retention proposal, and how to stop.", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0570** `                         modifier = Modifier.padding(top = 11.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0571** `                     ) `
+  - This closes the little box that was opened earlier.
+- **L0572** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0573** `                 Spacer(Modifier.height(10.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0574** `                 if (!state.shift.locationPermissionGranted) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0575** `                     OutlinedButton( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0576** `                         onClick = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0577** `                             val permissions = buildList { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0578** `                                 add(Manifest.permission.ACCESS_COARSE_LOCATION) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0579** `                                 add(Manifest.permission.ACCESS_FINE_LOCATION) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0580** `                                 if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS) `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0581** `                             } `
+  - This closes the little box that was opened earlier.
+- **L0582** `                             permissionLauncher.launch(permissions.toTypedArray()) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0583** `                         }, `
+  - This closes the little box that was opened earlier.
+- **L0584** `                         enabled = state.shift.consentAccepted, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0585** `                     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0586** `                         Icon(Icons.Outlined.LocationOn, contentDescription = null) `
+  - This puts a small meaningful picture on the screen.
+- **L0587** `                         Text("  Allow while in use") `
+  - This puts readable words on the screen.
+- **L0588** `                     } `
+  - This closes the little box that was opened earlier.
+- **L0589** `                 } else if (!state.shift.active) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0590** `                     Button( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0591** `                         onClick = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0592** `                             onStartShift() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0593** `                             ContextCompat.startForegroundService( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0594** `                                 context, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0595** `                                 Intent(context, ShiftLocationService::class.java) `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0596** `                                     .setAction(ShiftLocationService.ACTION_START), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0597** `                             ) `
+  - This closes the little box that was opened earlier.
+- **L0598** `                         }, `
+  - This closes the little box that was opened earlier.
+- **L0599** `                     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0600** `                         Text("Start visible shift") `
+  - This puts readable words on the screen.
+- **L0601** `                     } `
+  - This closes the little box that was opened earlier.
+- **L0602** `                 } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0603** `                     StatusPill("Location sharing active", Teal, Icons.Outlined.LocationOn) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0604** `                     Spacer(Modifier.height(12.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0605** `                     Button( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0606** `                         onClick = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0607** `                             context.startService( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0608** `                                 Intent(context, ShiftLocationService::class.java) `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0609** `                                     .setAction(ShiftLocationService.ACTION_STOP), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0610** `                             ) `
+  - This closes the little box that was opened earlier.
+- **L0611** `                             onEndShift() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0612** `                         }, `
+  - This closes the little box that was opened earlier.
+- **L0613** `                     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0614** `                         Text("End shift and stop sharing") `
+  - This puts readable words on the screen.
+- **L0615** `                     } `
+  - This closes the little box that was opened earlier.
+- **L0616** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0617** `             } `
+  - This closes the little box that was opened earlier.
+- **L0618** `         } `
+  - This closes the little box that was opened earlier.
+- **L0619** `         item { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0620** `             PremiumCard { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0621** `                 SectionTitle("Payout history") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0622** `                 Spacer(Modifier.height(16.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0623** `                 Icon(Icons.Outlined.Payments, contentDescription = null, tint = Teal) `
+  - This puts a small meaningful picture on the screen.
+- **L0624** `                 Spacer(Modifier.height(8.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0625** `                 Text("No eligible payouts yet", style = MaterialTheme.typography.titleMedium) `
+  - This puts readable words on the screen.
+- **L0626** `                 Text("Completed, customer-confirmed work will appear here.") `
+  - This puts readable words on the screen.
+- **L0627** `             } `
+  - This closes the little box that was opened earlier.
+- **L0628** `         } `
+  - This closes the little box that was opened earlier.
+- **L0629** `         item { SecureNotice("No manager or AI can start tracking remotely. Permission revocation, logout, or shift end must stop updates.") } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0630** `     } `
+  - This closes the little box that was opened earlier.
+- **L0631** ` } `
+  - This closes the little box that was opened earlier.
+
+## `app-public/src/main/kotlin/in/bsocio/longlivassist/PublicViewModel.kt`
+
+This building contains **45 lines**.
+
+- **L0001** ` package ˋinˋ.bsocio.longlivassist `
+  - This tells Android which named drawer this Kotlin file belongs in.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import androidx.lifecycle.ViewModel `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import ˋinˋ.bsocio.longliv.core.common.AppLanguage `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import ˋinˋ.bsocio.longliv.core.common.BookingStatus `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` import ˋinˋ.bsocio.longliv.core.common.DemoCoordinator `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0007** ` import ˋinˋ.bsocio.longliv.core.common.DemoState `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0008** ` import ˋinˋ.bsocio.longliv.core.common.ProviderCard `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0009** ` import ˋinˋ.bsocio.longliv.core.common.UserRole `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0010** ` import kotlinx.coroutines.flow.MutableStateFlow `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0011** ` import kotlinx.coroutines.flow.StateFlow `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0012** ` import kotlinx.coroutines.flow.asStateFlow `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0013** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0014** ` class PublicViewModel : ViewModel() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0015** `     private val coordinator = DemoCoordinator() `
+  - This gives a name to a value that this code will read later.
+- **L0016** `     private val mutableState = MutableStateFlow(coordinator.state) `
+  - This gives a name to a value that this code will read later.
+- **L0017** `     val state: StateFlow<DemoState> = mutableState.asStateFlow() `
+  - This gives a name to a value that this code will read later.
+- **L0018** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0019** `     fun switchRole(role: UserRole) = update { coordinator.switchRole(role) } `
+  - This starts a named job the program can ask to run.
+- **L0020** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0021** `     fun switchLanguage(language: AppLanguage) = update { coordinator.switchLanguage(language) } `
+  - This starts a named job the program can ask to run.
+- **L0022** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0023** `     fun requestBooking(provider: ProviderCard) = update { coordinator.requestBooking(provider) } `
+  - This starts a named job the program can ask to run.
+- **L0024** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0025** `     fun transitionBooking(bookingId: String, next: BookingStatus) = update { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0026** `         coordinator.transitionBooking(bookingId, next) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** `     } `
+  - This closes the little box that was opened earlier.
+- **L0028** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0029** `     fun acceptTrackingPolicy(accepted: Boolean) = update { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0030** `         coordinator.setTrackingConsent(accepted) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0031** `     } `
+  - This closes the little box that was opened earlier.
+- **L0032** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0033** `     fun setLocationPermission(granted: Boolean) = update { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0034** `         coordinator.setLocationPermission(granted) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0035** `     } `
+  - This closes the little box that was opened earlier.
+- **L0036** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0037** `     fun startShift() = update { coordinator.startShift() } `
+  - This starts a named job the program can ask to run.
+- **L0038** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0039** `     fun endShift() = update { coordinator.endShift() } `
+  - This starts a named job the program can ask to run.
+- **L0040** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0041** `     private inline fun update(action: () -> Unit) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0042** `         action() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0043** `         mutableState.value = coordinator.state `
+  - This stores the value on the right under the name or setting on the left.
+- **L0044** `     } `
+  - This closes the little box that was opened earlier.
+- **L0045** ` } `
+  - This closes the little box that was opened earlier.
+
+## `app-public/src/main/res/drawable/ic_launcher_longliv.xml`
+
+This building contains **14 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <vector xmlns:android="http://schemas.android.com/apk/res/android" `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     android:width="108dp" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0004** `     android:height="108dp" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0005** `     android:viewportWidth="108" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0006** `     android:viewportHeight="108"> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0007** `     <path android:fillColor="#06483E" android:pathData="M0,0h108v108h-108z" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0008** `     <path `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0009** `         android:fillColor="#D9A441" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0010** `         android:pathData="M28,20h15v50h37v15h-52z" /> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0011** `     <path `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0012** `         android:fillColor="#FFFFFF" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0013** `         android:pathData="M65,23c10,0 18,8 18,18s-8,18 -18,18 -18,-8 -18,-18 8,-18 18,-18zM65,33c-4.4,0 -8,3.6 -8,8s3.6,8 8,8 8,-3.6 8,-8 -3.6,-8 -8,-8z" /> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0014** ` </vector> `
+  - This closes the XML label opened above.
+
+## `app-public/src/main/res/values-pa/strings.xml`
+
+This building contains **8 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <resources> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     <string name="app_name">ਲੌਂਗਲਿਵ ਅਸਿਸਟ</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0004** `     <string name="tagline">ਰੋਜ਼ਾਨਾ ਸਹਾਇਤਾ।</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0005** `     <string name="tracking_channel_name">ਸ਼ਿਫਟ ਦੌਰਾਨ ਸਥਾਨ</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0006** `     <string name="tracking_notification_title">ਲੌਂਗਲਿਵ ਸ਼ਿਫਟ ਚਾਲੂ ਹੈ</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0007** `     <string name="tracking_notification_text">ਸਥਾਨ ਸਾਂਝਾ ਕਰਨਾ ਦਿਖਾਈ ਦਿੰਦਾ ਹੈ ਅਤੇ ਸ਼ਿਫਟ ਖਤਮ ਕਰਨ ਨਾਲ ਰੁਕ ਜਾਂਦਾ ਹੈ।</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0008** ` </resources> `
+  - This closes the XML label opened above.
+
+## `app-public/src/main/res/values/strings.xml`
+
+This building contains **8 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <resources> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     <string name="app_name">LongLiv Assist</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0004** `     <string name="tagline">Everyday support.</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0005** `     <string name="tracking_channel_name">On-shift location</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0006** `     <string name="tracking_notification_title">LongLiv shift is active</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0007** `     <string name="tracking_notification_text">Location sharing is visible and stops when you end the shift.</string> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0008** ` </resources> `
+  - This closes the XML label opened above.
+
+## `app-public/src/main/res/values/themes.xml`
+
+This building contains **10 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <resources> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     <style name="Theme.LongLiv" parent="android:style/Theme.Material.Light.NoActionBar"> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0004** `         <item name="android:fontFamily">sans</item> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0005** `         <item name="android:windowLightStatusBar">true</item> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0006** `         <item name="android:statusBarColor">#FAF8F2</item> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0007** `         <item name="android:navigationBarColor">#FAF8F2</item> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0008** `         <item name="android:windowActionModeOverlay">true</item> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0009** `     </style> `
+  - This closes the XML label opened above.
+- **L0010** ` </resources> `
+  - This closes the XML label opened above.
+
+## `backend/package.json`
+
+This building contains **15 lines**.
+
+- **L0001** ` { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `   "name": "@longliv/backend-domain", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0003** `   "version": "0.4.0", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0004** `   "private": true, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0005** `   "type": "module", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0006** `   "scripts": { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0007** `     "typecheck": "tsc --noEmit", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0008** `     "test": "node --import tsx --test test/**/*.test.ts" `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0009** `   }, `
+  - This closes the little box that was opened earlier.
+- **L0010** `   "devDependencies": { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0011** `     "@types/node": "^24.0.0", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0012** `     "tsx": "^4.20.0", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0013** `     "typescript": "^5.9.0" `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0014** `   } `
+  - This closes the little box that was opened earlier.
+- **L0015** ` } `
+  - This closes the little box that was opened earlier.
+
+## `backend/pnpm-lock.yaml`
+
+This building contains **329 lines**.
+
+- **L0001** ` lockfileVersion: '9.0' `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` settings: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0004** `   autoInstallPeers: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0005** `   excludeLinksFromLockfile: false `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0006** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0007** ` importers: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** `   .: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0010** `     devDependencies: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0011** `       '@types/node': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0012** `         specifier: ^24.0.0 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0013** `         version: 24.19.4 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0014** `       tsx: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0015** `         specifier: ^4.20.0 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0016** `         version: 4.23.15 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0017** `       typescript: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0018** `         specifier: ^5.9.0 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0019** `         version: 5.9.3 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0020** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0021** ` packages: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0022** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0023** `   '@esbuild/aix-ppc64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0024** `     resolution: {integrity: sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0025** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0026** `     cpu: [ppc64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0027** `     os: [aix] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0028** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0029** `   '@esbuild/android-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0030** `     resolution: {integrity: sha512-5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0031** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0032** `     cpu: [arm64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0033** `     os: [android] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0034** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0035** `   '@esbuild/android-arm@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0036** `     resolution: {integrity: sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0037** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0038** `     cpu: [arm] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0039** `     os: [android] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0040** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0041** `   '@esbuild/android-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0042** `     resolution: {integrity: sha512-O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0043** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0044** `     cpu: [x64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0045** `     os: [android] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0046** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0047** `   '@esbuild/darwin-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0048** `     resolution: {integrity: sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0049** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0050** `     cpu: [arm64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0051** `     os: [darwin] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0052** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0053** `   '@esbuild/darwin-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0054** `     resolution: {integrity: sha512-uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0055** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0056** `     cpu: [x64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0057** `     os: [darwin] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0058** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0059** `   '@esbuild/freebsd-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0060** `     resolution: {integrity: sha512-n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0061** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0062** `     cpu: [arm64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0063** `     os: [freebsd] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0064** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0065** `   '@esbuild/freebsd-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0066** `     resolution: {integrity: sha512-78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0067** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0068** `     cpu: [x64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0069** `     os: [freebsd] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0070** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0071** `   '@esbuild/linux-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0072** `     resolution: {integrity: sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0073** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0074** `     cpu: [arm64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0075** `     os: [linux] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0076** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0077** `   '@esbuild/linux-arm@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0078** `     resolution: {integrity: sha512-XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0079** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0080** `     cpu: [arm] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0081** `     os: [linux] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0082** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0083** `   '@esbuild/linux-ia32@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0084** `     resolution: {integrity: sha512-CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0085** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0086** `     cpu: [ia32] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0087** `     os: [linux] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0088** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0089** `   '@esbuild/linux-loong64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0090** `     resolution: {integrity: sha512-buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0091** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0092** `     cpu: [loong64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0093** `     os: [linux] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0094** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0095** `   '@esbuild/linux-mips64el@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0096** `     resolution: {integrity: sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0097** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0098** `     cpu: [mips64el] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0099** `     os: [linux] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0100** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0101** `   '@esbuild/linux-ppc64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0102** `     resolution: {integrity: sha512-CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0103** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0104** `     cpu: [ppc64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0105** `     os: [linux] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0106** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0107** `   '@esbuild/linux-riscv64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0108** `     resolution: {integrity: sha512-GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0109** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0110** `     cpu: [riscv64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0111** `     os: [linux] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0112** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0113** `   '@esbuild/linux-s390x@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0114** `     resolution: {integrity: sha512-3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0115** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0116** `     cpu: [s390x] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0117** `     os: [linux] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0118** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0119** `   '@esbuild/linux-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0120** `     resolution: {integrity: sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0121** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0122** `     cpu: [x64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0123** `     os: [linux] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0124** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0125** `   '@esbuild/netbsd-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0126** `     resolution: {integrity: sha512-sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0127** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0128** `     cpu: [arm64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0129** `     os: [netbsd] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0130** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0131** `   '@esbuild/netbsd-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0132** `     resolution: {integrity: sha512-lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0133** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0134** `     cpu: [x64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0135** `     os: [netbsd] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0136** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0137** `   '@esbuild/openbsd-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0138** `     resolution: {integrity: sha512-AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0139** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0140** `     cpu: [arm64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0141** `     os: [openbsd] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0142** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0143** `   '@esbuild/openbsd-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0144** `     resolution: {integrity: sha512-QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0145** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0146** `     cpu: [x64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0147** `     os: [openbsd] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0148** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0149** `   '@esbuild/openharmony-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0150** `     resolution: {integrity: sha512-WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0151** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0152** `     cpu: [arm64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0153** `     os: [openharmony] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0154** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0155** `   '@esbuild/sunos-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0156** `     resolution: {integrity: sha512-GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0157** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0158** `     cpu: [x64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0159** `     os: [sunos] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0160** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0161** `   '@esbuild/win32-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0162** `     resolution: {integrity: sha512-PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0163** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0164** `     cpu: [arm64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0165** `     os: [win32] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0166** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0167** `   '@esbuild/win32-ia32@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0168** `     resolution: {integrity: sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0169** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0170** `     cpu: [ia32] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0171** `     os: [win32] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0172** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0173** `   '@esbuild/win32-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0174** `     resolution: {integrity: sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0175** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0176** `     cpu: [x64] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0177** `     os: [win32] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0178** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0179** `   '@types/node@24.19.4': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0180** `     resolution: {integrity: sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0181** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0182** `   esbuild@0.28.2: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0183** `     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0184** `     engines: {node: '>=18'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0185** `     hasBin: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0186** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0187** `   fsevents@2.3.3: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0188** `     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0189** `     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0190** `     os: [darwin] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0191** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0192** `   tsx@4.23.15: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0193** `     resolution: {integrity: sha512-Yiex1Ovn8z2xPpOWckIiysV1SSyRMY9BkLF++q0yKiDxCqRhosKfMg3janKkiLBwZ5c/YryloKwGZcrEmtwxKw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0194** `     engines: {node: '>=18.0.0'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0195** `     hasBin: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0196** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0197** `   typescript@5.9.3: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0198** `     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0199** `     engines: {node: '>=14.17'} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0200** `     hasBin: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0201** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0202** `   undici-types@7.24.6: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0203** `     resolution: {integrity: sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0204** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0205** ` snapshots: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0206** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0207** `   '@esbuild/aix-ppc64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0208** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0209** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0210** `   '@esbuild/android-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0211** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0212** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0213** `   '@esbuild/android-arm@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0214** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0215** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0216** `   '@esbuild/android-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0217** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0218** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0219** `   '@esbuild/darwin-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0220** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0221** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0222** `   '@esbuild/darwin-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0223** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0224** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0225** `   '@esbuild/freebsd-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0226** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0227** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0228** `   '@esbuild/freebsd-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0229** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0230** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0231** `   '@esbuild/linux-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0232** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0233** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0234** `   '@esbuild/linux-arm@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0235** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0236** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0237** `   '@esbuild/linux-ia32@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0238** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0239** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0240** `   '@esbuild/linux-loong64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0241** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0242** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0243** `   '@esbuild/linux-mips64el@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0244** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0245** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0246** `   '@esbuild/linux-ppc64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0247** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0248** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0249** `   '@esbuild/linux-riscv64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0250** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0251** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0252** `   '@esbuild/linux-s390x@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0253** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0254** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0255** `   '@esbuild/linux-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0256** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0257** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0258** `   '@esbuild/netbsd-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0259** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0260** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0261** `   '@esbuild/netbsd-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0262** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0263** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0264** `   '@esbuild/openbsd-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0265** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0266** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0267** `   '@esbuild/openbsd-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0268** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0269** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0270** `   '@esbuild/openharmony-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0271** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0272** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0273** `   '@esbuild/sunos-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0274** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0275** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0276** `   '@esbuild/win32-arm64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0277** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0278** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0279** `   '@esbuild/win32-ia32@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0280** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0281** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0282** `   '@esbuild/win32-x64@0.28.2': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0283** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0284** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0285** `   '@types/node@24.19.4': `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0286** `     dependencies: `
+  - This opens the shopping list of trusted code libraries this module needs.
+- **L0287** `       undici-types: 7.24.6 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0288** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0289** `   esbuild@0.28.2: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0290** `     optionalDependencies: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0291** `       '@esbuild/aix-ppc64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0292** `       '@esbuild/android-arm': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0293** `       '@esbuild/android-arm64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0294** `       '@esbuild/android-x64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0295** `       '@esbuild/darwin-arm64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0296** `       '@esbuild/darwin-x64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0297** `       '@esbuild/freebsd-arm64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0298** `       '@esbuild/freebsd-x64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0299** `       '@esbuild/linux-arm': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0300** `       '@esbuild/linux-arm64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0301** `       '@esbuild/linux-ia32': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0302** `       '@esbuild/linux-loong64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0303** `       '@esbuild/linux-mips64el': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0304** `       '@esbuild/linux-ppc64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0305** `       '@esbuild/linux-riscv64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0306** `       '@esbuild/linux-s390x': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0307** `       '@esbuild/linux-x64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0308** `       '@esbuild/netbsd-arm64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0309** `       '@esbuild/netbsd-x64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0310** `       '@esbuild/openbsd-arm64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0311** `       '@esbuild/openbsd-x64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0312** `       '@esbuild/openharmony-arm64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0313** `       '@esbuild/sunos-x64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0314** `       '@esbuild/win32-arm64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0315** `       '@esbuild/win32-ia32': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0316** `       '@esbuild/win32-x64': 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0317** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0318** `   fsevents@2.3.3: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0319** `     optional: true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0320** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0321** `   tsx@4.23.15: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0322** `     dependencies: `
+  - This opens the shopping list of trusted code libraries this module needs.
+- **L0323** `       esbuild: 0.28.2 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0324** `     optionalDependencies: `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0325** `       fsevents: 2.3.3 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0326** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0327** `   typescript@5.9.3: {} `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0328** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0329** `   undici-types@7.24.6: {} `
+  - This is one exact configuration setting used by a build tool or service.
+
+## `backend/src/domain/booking-state.ts`
+
+This building contains **24 lines**.
+
+- **L0001** ` export const bookingStates = [ `
+  - This stores the value on the right under the name or setting on the left.
+- **L0002** `   'requested', 'accepted', 'paid', 'working', 'review', 'confirmed', 'released', 'cancelled', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0003** ` ] as const; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0004** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0005** ` export type BookingState = (typeof bookingStates)[number]; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0006** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0007** ` const nextStates: Readonly<Record<BookingState, readonly BookingState[]>> = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0008** `   requested: ['accepted', 'cancelled'], `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0009** `   accepted: ['paid', 'cancelled'], `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** `   paid: ['working'], `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** `   working: ['review'], `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** `   review: ['confirmed'], `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** `   confirmed: ['released'], `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `   released: [], `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** `   cancelled: [], `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** ` }; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0018** ` export function canTransitionBooking(from: BookingState, to: BookingState): boolean { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0019** `   return nextStates[from].includes(to); `
+  - This hands the finished answer back to whoever asked for it.
+- **L0020** ` } `
+  - This closes the little box that was opened earlier.
+- **L0021** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0022** ` export function requireBookingTransition(from: BookingState, to: BookingState): void { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0023** `   if (!canTransitionBooking(from, to)) throw new Error(ˋInvalid booking transition: ${from} -> ${to}ˋ); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0024** ` } `
+  - This closes the little box that was opened earlier.
+
+## `backend/src/domain/money.ts`
+
+This building contains **36 lines**.
+
+- **L0001** ` export const INR = 'INR' as const; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0002** ` export type Currency = typeof INR; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` export function assertPaise(value: bigint, label = 'amount'): bigint { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0005** `   if (value <= 0n) throw new RangeError(ˋ${label} must be positive integer paiseˋ); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0006** `   return value; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0007** ` } `
+  - This closes the little box that was opened earlier.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` export interface ServiceQuote { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `   providerPricePaise: bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** `   commissionPaise: bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** `   customerTotalPaise: bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** `   commissionBps: number; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `   currency: Currency; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** ` } `
+  - This closes the little box that was opened earlier.
+- **L0016** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0017** ` export function quoteWithCommission(providerPricePaise: bigint, commissionBps = 2_000): ServiceQuote { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0018** `   assertPaise(providerPricePaise, 'providerPricePaise'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0019** `   if (!Number.isInteger(commissionBps) || commissionBps < 0 || commissionBps > 10_000) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0020** `     throw new RangeError('commissionBps must be an integer from 0 to 10000'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** `   } `
+  - This closes the little box that was opened earlier.
+- **L0022** `   const commissionPaise = (providerPricePaise * BigInt(commissionBps) + 5_000n) / 10_000n; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0023** `   return { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0024** `     providerPricePaise, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0025** `     commissionPaise, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `     customerTotalPaise: providerPricePaise + commissionPaise, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** `     commissionBps, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** `     currency: INR, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0029** `   }; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0030** ` } `
+  - This closes the little box that was opened earlier.
+- **L0031** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0032** ` export function paiseToDisplay(value: bigint): string { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0033** `   const sign = value < 0n ? '-' : ''; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0034** `   const absolute = value < 0n ? -value : value; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0035** `   return ˋ${sign}₹${absolute / 100n}.${(absolute % 100n).toString().padStart(2, '0')}ˋ; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0036** ` } `
+  - This closes the little box that was opened earlier.
+
+## `backend/src/index.ts`
+
+This building contains **4 lines**.
+
+- **L0001** ` export * from './domain/booking-state.js'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0002** ` export * from './domain/money.js'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0003** ` export type * from './payments/payment-provider.js'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0004** ` export * from './payments/simulation-payment-provider.js'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `backend/src/payments/payment-provider.ts`
+
+This building contains **27 lines**.
+
+- **L0001** ` export interface CapturePaymentRequest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `   amountPaise: bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0003** `   currency: 'INR'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0004** `   idempotencyKey: string; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0005** ` } `
+  - This closes the little box that was opened earlier.
+- **L0006** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0007** ` export interface CreatePayoutRequest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0008** `   amountPaise: bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0009** `   currency: 'INR'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** `   beneficiaryReference: string; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** `   idempotencyKey: string; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** `   approvedByDistinctChecker: boolean; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** ` } `
+  - This closes the little box that was opened earlier.
+- **L0014** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0015** ` export interface ProviderResult { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0016** `   provider: string; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** `   externalReference: string; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0018** `   state: 'captured' | 'paid'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0019** `   simulated: boolean; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** `   amountPaise: bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** `   currency: 'INR'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** ` } `
+  - This closes the little box that was opened earlier.
+- **L0023** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0024** ` export interface PaymentProvider { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0025** `   capture(request: CapturePaymentRequest): Promise<ProviderResult>; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `   createPayout(request: CreatePayoutRequest): Promise<ProviderResult>; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** ` } `
+  - This closes the little box that was opened earlier.
+
+## `backend/src/payments/simulation-payment-provider.ts`
+
+This building contains **38 lines**.
+
+- **L0001** ` import { createHash } from 'node:crypto'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0002** ` import { assertPaise } from '../domain/money.js'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0003** ` import type { CapturePaymentRequest, CreatePayoutRequest, PaymentProvider, ProviderResult } from './payment-provider.js'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0005** ` function reference(prefix: string, idempotencyKey: string): string { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0006** `   if (!idempotencyKey.trim()) throw new Error('idempotencyKey is required'); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0007** `   return ˋ${prefix}_${createHash('sha256').update(idempotencyKey).digest('hex').slice(0, 24)}ˋ; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0008** ` } `
+  - This closes the little box that was opened earlier.
+- **L0009** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0010** ` export class SimulationPaymentProvider implements PaymentProvider { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0011** `   readonly name = 'simulation'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0012** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0013** `   async capture(request: CapturePaymentRequest): Promise<ProviderResult> { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0014** `     assertPaise(request.amountPaise); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** `     return { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0016** `       provider: this.name, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** `       externalReference: reference('sim_pay', request.idempotencyKey), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0018** `       state: 'captured', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0019** `       simulated: true, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** `       amountPaise: request.amountPaise, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** `       currency: request.currency, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** `     }; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0023** `   } `
+  - This closes the little box that was opened earlier.
+- **L0024** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0025** `   async createPayout(request: CreatePayoutRequest): Promise<ProviderResult> { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0026** `     assertPaise(request.amountPaise); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** `     if (!request.approvedByDistinctChecker) throw new Error('maker-checker approval is required'); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0028** `     if (!request.beneficiaryReference.trim()) throw new Error('beneficiaryReference is required'); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0029** `     return { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0030** `       provider: this.name, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0031** `       externalReference: reference('sim_payout', request.idempotencyKey), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0032** `       state: 'paid', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `       simulated: true, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0034** `       amountPaise: request.amountPaise, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0035** `       currency: request.currency, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0036** `     }; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** `   } `
+  - This closes the little box that was opened earlier.
+- **L0038** ` } `
+  - This closes the little box that was opened earlier.
+
+## `backend/test/domain.test.ts`
+
+This building contains **24 lines**.
+
+- **L0001** ` import assert from 'node:assert/strict'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0002** ` import test from 'node:test'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0003** ` import { canTransitionBooking, quoteWithCommission, SimulationPaymentProvider } from '../src/index.js'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0005** ` test('₹1000 provider price plus 20% is ₹1200 total', () => { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0006** `   const quote = quoteWithCommission(100_000n); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0007** `   assert.equal(quote.commissionPaise, 20_000n); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0008** `   assert.equal(quote.customerTotalPaise, 120_000n); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0009** ` }); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0011** ` test('booking states cannot be skipped', () => { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0012** `   assert.equal(canTransitionBooking('requested', 'accepted'), true); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** `   assert.equal(canTransitionBooking('requested', 'paid'), false); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `   assert.equal(canTransitionBooking('confirmed', 'released'), true); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** ` }); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0017** ` test('simulation payout requires checker approval and is deterministic', async () => { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0018** `   const provider = new SimulationPaymentProvider(); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0019** `   await assert.rejects(() => provider.createPayout({amountPaise:100_000n,currency:'INR',beneficiaryReference:'sim_beneficiary',idempotencyKey:'same',approvedByDistinctChecker:false})); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0020** `   const first = await provider.createPayout({amountPaise:100_000n,currency:'INR',beneficiaryReference:'sim_beneficiary',idempotencyKey:'same',approvedByDistinctChecker:true}); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0021** `   const second = await provider.createPayout({amountPaise:100_000n,currency:'INR',beneficiaryReference:'sim_beneficiary',idempotencyKey:'same',approvedByDistinctChecker:true}); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0022** `   assert.equal(first.externalReference, second.externalReference); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0023** `   assert.equal(first.simulated, true); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0024** ` }); `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `backend/tsconfig.json`
+
+This building contains **13 lines**.
+
+- **L0001** ` { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `   "compilerOptions": { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0003** `     "target": "ES2022", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0004** `     "module": "NodeNext", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0005** `     "moduleResolution": "NodeNext", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0006** `     "strict": true, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0007** `     "noUncheckedIndexedAccess": true, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0008** `     "exactOptionalPropertyTypes": true, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0009** `     "declaration": true, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0010** `     "outDir": "dist" `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0011** `   }, `
+  - This closes the little box that was opened earlier.
+- **L0012** `   "include": ["src/**/*.ts", "test/**/*.ts"] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0013** ` } `
+  - This closes the little box that was opened earlier.
+
+## `build.gradle.kts`
+
+This building contains **6 lines**.
+
+- **L0001** ` plugins { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `     id("com.android.application") version "9.5.0" apply false `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0003** `     id("com.android.library") version "9.5.0" apply false `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0004** `     id("org.jetbrains.kotlin.android") version "2.4.10" apply false `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0005** `     id("org.jetbrains.kotlin.plugin.compose") version "2.4.10" apply false `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0006** ` } `
+  - This closes the little box that was opened earlier.
+
+## `core/common/build.gradle.kts`
+
+This building contains **27 lines**.
+
+- **L0001** ` @file:Suppress("DEPRECATION", "DEPRECATION_ERROR") `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` plugins { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0004** `     id("com.android.library") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0005** `     id("org.jetbrains.kotlin.android") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0006** ` } `
+  - This closes the little box that was opened earlier.
+- **L0007** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0008** ` android { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0009** `     namespace = "in.bsocio.longliv.core.common" `
+  - This gives generated Android code a unique family name.
+- **L0010** `     compileSdk = 36 `
+  - This chooses which Android versions may run or compile the app.
+- **L0011** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0012** `     defaultConfig { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0013** `         minSdk = 26 `
+  - This chooses which Android versions may run or compile the app.
+- **L0014** `         consumerProguardFiles("consumer-rules.pro") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** `     } `
+  - This closes the little box that was opened earlier.
+- **L0016** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0017** `     compileOptions { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0018** `         sourceCompatibility = JavaVersion.VERSION_17 `
+  - This stores the value on the right under the name or setting on the left.
+- **L0019** `         targetCompatibility = JavaVersion.VERSION_17 `
+  - This stores the value on the right under the name or setting on the left.
+- **L0020** `     } `
+  - This closes the little box that was opened earlier.
+- **L0021** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0022** `     kotlinOptions { jvmTarget = "17" } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0023** ` } `
+  - This closes the little box that was opened earlier.
+- **L0024** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0025** ` dependencies { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0026** `     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0027** ` } `
+  - This closes the little box that was opened earlier.
+
+## `core/common/consumer-rules.pro`
+
+This building contains **1 lines**.
+
+- **L0001** ` # No consumer ProGuard rules are needed for the pure Kotlin domain layer. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+
+## `core/common/src/main/AndroidManifest.xml`
+
+This building contains **1 lines**.
+
+- **L0001** ` <manifest /> `
+  - This opens an Android or XML label and gives it the settings written here.
+
+## `core/common/src/main/kotlin/in/bsocio/longliv/core/common/Models.kt`
+
+This building contains **313 lines**.
+
+- **L0001** ` package ˋinˋ.bsocio.longliv.core.common `
+  - This tells Android which named drawer this Kotlin file belongs in.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import java.time.Instant `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import java.time.LocalDate `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import java.time.LocalTime `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` import java.time.ZoneId `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0007** ` import java.time.format.DateTimeFormatter `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0008** ` import java.util.UUID `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0009** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0010** ` enum class UserRole { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0011** `     CLIENT, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** `     PROVIDER, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** `     ADMIN, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `     SUPER_ADMIN, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** ` } `
+  - This closes the little box that was opened earlier.
+- **L0016** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0017** ` enum class ServiceCategory(val displayName: String, val punjabiName: String) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0018** `     DAY_CARE("Day Care Helper", "ਡੇ ਕੇਅਰ ਸਹਾਇਕ"), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0019** `     PHYSIOTHERAPY("Physiotherapy", "ਫਿਜ਼ੀਓਥੈਰੇਪੀ"), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** `     DRIVER_WITH_TAXI("Driver with taxi", "ਟੈਕਸੀ ਸਮੇਤ ਡਰਾਈਵਰ"), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** `     DRIVER_ONLY("Driver only", "ਕੇਵਲ ਡਰਾਈਵਰ"), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** ` } `
+  - This closes the little box that was opened earlier.
+- **L0023** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0024** ` enum class BookingStatus { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0025** `     REQUESTED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `     ACCEPTED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** `     PAID, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** `     WORKING, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0029** `     REVIEW, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0030** `     CONFIRMED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0031** `     RELEASED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0032** `     REJECTED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `     CANCELLED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0034** ` } `
+  - This closes the little box that was opened earlier.
+- **L0035** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0036** ` enum class ProviderStatus { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0037** `     OFFLINE, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0038** `     AVAILABLE, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0039** `     ASSIGNED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0040** `     TRAVELLING, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0041** `     ARRIVED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0042** `     WORKING, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0043** `     ON_BREAK, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0044** `     UNAVAILABLE, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0045** ` } `
+  - This closes the little box that was opened earlier.
+- **L0046** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0047** ` enum class PaymentMode { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0048** `     SIMULATION, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0049** `     SANDBOX, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0050** `     LIVE_DISABLED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0051** ` } `
+  - This closes the little box that was opened earlier.
+- **L0052** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0053** ` data class MoneyBreakdown( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0054** `     val providerFeePaise: Long, `
+  - This gives a name to a value that this code will read later.
+- **L0055** `     val companyChargePaise: Long, `
+  - This gives a name to a value that this code will read later.
+- **L0056** `     val customerTotalPaise: Long, `
+  - This gives a name to a value that this code will read later.
+- **L0057** `     val partnerAGrossPaise: Long, `
+  - This gives a name to a value that this code will read later.
+- **L0058** `     val partnerBGrossPaise: Long, `
+  - This gives a name to a value that this code will read later.
+- **L0059** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0060** `     init { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0061** `         require(providerFeePaise >= 0) { "Provider fee cannot be negative" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0062** `         require(companyChargePaise == partnerAGrossPaise + partnerBGrossPaise) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0063** `             "Partner allocations must exactly equal the company charge" `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0064** `         } `
+  - This closes the little box that was opened earlier.
+- **L0065** `         require(customerTotalPaise == providerFeePaise + companyChargePaise) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0066** `             "Customer total must equal provider fee plus company charge" `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0067** `         } `
+  - This closes the little box that was opened earlier.
+- **L0068** `     } `
+  - This closes the little box that was opened earlier.
+- **L0069** ` } `
+  - This closes the little box that was opened earlier.
+- **L0070** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0071** ` object FinanceRules { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0072** `     const val COMPANY_PERCENT = 20L `
+  - This gives a name to a value that this code will read later.
+- **L0073** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0074** `     fun quote(providerFeePaise: Long): MoneyBreakdown { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0075** `         require(providerFeePaise >= 0) { "Provider fee cannot be negative" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0076** `         val companyCharge = (providerFeePaise * COMPANY_PERCENT + 50L) / 100L `
+  - This gives a name to a value that this code will read later.
+- **L0077** `         val partnerA = companyCharge / 2L `
+  - This gives a name to a value that this code will read later.
+- **L0078** `         val partnerB = companyCharge - partnerA `
+  - This gives a name to a value that this code will read later.
+- **L0079** `         return MoneyBreakdown( `
+  - This hands the finished answer back to whoever asked for it.
+- **L0080** `             providerFeePaise = providerFeePaise, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0081** `             companyChargePaise = companyCharge, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0082** `             customerTotalPaise = providerFeePaise + companyCharge, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0083** `             partnerAGrossPaise = partnerA, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0084** `             partnerBGrossPaise = partnerB, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0085** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0086** `     } `
+  - This closes the little box that was opened earlier.
+- **L0087** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0088** `     fun format(paise: Long): String = "₹%,.2f".format(paise / 100.0) `
+  - This starts a named job the program can ask to run.
+- **L0089** ` } `
+  - This closes the little box that was opened earlier.
+- **L0090** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0091** ` data class ProviderCard( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0092** `     val id: String, `
+  - This gives a name to a value that this code will read later.
+- **L0093** `     val displayName: String, `
+  - This gives a name to a value that this code will read later.
+- **L0094** `     val service: ServiceCategory, `
+  - This gives a name to a value that this code will read later.
+- **L0095** `     val experienceYears: Int, `
+  - This gives a name to a value that this code will read later.
+- **L0096** `     val verified: Boolean, `
+  - This gives a name to a value that this code will read later.
+- **L0097** `     val available: Boolean, `
+  - This gives a name to a value that this code will read later.
+- **L0098** `     val feePaise: Long, `
+  - This gives a name to a value that this code will read later.
+- **L0099** `     val rating: Double, `
+  - This gives a name to a value that this code will read later.
+- **L0100** `     val distanceKm: Double, `
+  - This gives a name to a value that this code will read later.
+- **L0101** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0102** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0103** ` data class Booking( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0104** `     val id: String, `
+  - This gives a name to a value that this code will read later.
+- **L0105** `     val clientId: String, `
+  - This gives a name to a value that this code will read later.
+- **L0106** `     val providerId: String, `
+  - This gives a name to a value that this code will read later.
+- **L0107** `     val providerDisplayName: String, `
+  - This gives a name to a value that this code will read later.
+- **L0108** `     val service: ServiceCategory, `
+  - This gives a name to a value that this code will read later.
+- **L0109** `     val scheduledDate: LocalDate, `
+  - This gives a name to a value that this code will read later.
+- **L0110** `     val scheduledTime: LocalTime, `
+  - This gives a name to a value that this code will read later.
+- **L0111** `     val quote: MoneyBreakdown, `
+  - This gives a name to a value that this code will read later.
+- **L0112** `     val status: BookingStatus, `
+  - This gives a name to a value that this code will read later.
+- **L0113** `     val paymentMode: PaymentMode = PaymentMode.SIMULATION, `
+  - This gives a name to a value that this code will read later.
+- **L0114** `     val createdAt: Instant = Instant.now(), `
+  - This gives a name to a value that this code will read later.
+- **L0115** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0116** `     val shortId: String get() = "LL-B-${id.takeLast(5).uppercase()}" `
+  - This gives a name to a value that this code will read later.
+- **L0117** ` } `
+  - This closes the little box that was opened earlier.
+- **L0118** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0119** ` data class ShiftState( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0120** `     val active: Boolean = false, `
+  - This gives a name to a value that this code will read later.
+- **L0121** `     val consentAccepted: Boolean = false, `
+  - This gives a name to a value that this code will read later.
+- **L0122** `     val locationPermissionGranted: Boolean = false, `
+  - This gives a name to a value that this code will read later.
+- **L0123** `     val providerStatus: ProviderStatus = ProviderStatus.OFFLINE, `
+  - This gives a name to a value that this code will read later.
+- **L0124** `     val startedAt: Instant? = null, `
+  - This gives a name to a value that this code will read later.
+- **L0125** `     val lastUpdateAt: Instant? = null, `
+  - This gives a name to a value that this code will read later.
+- **L0126** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0127** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0128** ` data class ApprovalRequest( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0129** `     val id: String, `
+  - This gives a name to a value that this code will read later.
+- **L0130** `     val bookingId: String, `
+  - This gives a name to a value that this code will read later.
+- **L0131** `     val amountPaise: Long, `
+  - This gives a name to a value that this code will read later.
+- **L0132** `     val beneficiaryProviderId: String, `
+  - This gives a name to a value that this code will read later.
+- **L0133** `     val initiatedByPartnerId: String, `
+  - This gives a name to a value that this code will read later.
+- **L0134** `     val approvedByPartnerId: String? = null, `
+  - This gives a name to a value that this code will read later.
+- **L0135** `     val released: Boolean = false, `
+  - This gives a name to a value that this code will read later.
+- **L0136** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0137** `     fun approve(checkerPartnerId: String): ApprovalRequest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0138** `         require(checkerPartnerId != initiatedByPartnerId) { "A partner cannot approve their own request" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0139** `         require(approvedByPartnerId == null) { "This request is already approved" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0140** `         return copy(approvedByPartnerId = checkerPartnerId) `
+  - This hands the finished answer back to whoever asked for it.
+- **L0141** `     } `
+  - This closes the little box that was opened earlier.
+- **L0142** ` } `
+  - This closes the little box that was opened earlier.
+- **L0143** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0144** ` data class DemoState( `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0145** `     val providers: List<ProviderCard> = DemoFixtures.providers, `
+  - This gives a name to a value that this code will read later.
+- **L0146** `     val bookings: List<Booking> = emptyList(), `
+  - This gives a name to a value that this code will read later.
+- **L0147** `     val activeRole: UserRole = UserRole.CLIENT, `
+  - This gives a name to a value that this code will read later.
+- **L0148** `     val shift: ShiftState = ShiftState(), `
+  - This gives a name to a value that this code will read later.
+- **L0149** `     val approvals: List<ApprovalRequest> = emptyList(), `
+  - This gives a name to a value that this code will read later.
+- **L0150** `     val language: AppLanguage = AppLanguage.ENGLISH, `
+  - This gives a name to a value that this code will read later.
+- **L0151** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0152** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0153** ` enum class AppLanguage { ENGLISH, PUNJABI } `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0154** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0155** ` object DemoFixtures { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0156** `     val providers = listOf( `
+  - This gives a name to a value that this code will read later.
+- **L0157** `         ProviderCard( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0158** `             id = "LL-P-00001", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0159** `             displayName = "Aman K.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0160** `             service = ServiceCategory.DAY_CARE, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0161** `             experienceYears = 6, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0162** `             verified = true, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0163** `             available = true, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0164** `             feePaise = 100_000, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0165** `             rating = 4.9, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0166** `             distanceKm = 2.4, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0167** `         ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0168** `         ProviderCard( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0169** `             id = "LL-P-00002", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0170** `             displayName = "Simran G.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0171** `             service = ServiceCategory.PHYSIOTHERAPY, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0172** `             experienceYears = 8, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0173** `             verified = true, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0174** `             available = true, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0175** `             feePaise = 150_000, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0176** `             rating = 4.8, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0177** `             distanceKm = 4.1, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0178** `         ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0179** `         ProviderCard( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0180** `             id = "LL-P-00003", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0181** `             displayName = "Harpreet S.", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0182** `             service = ServiceCategory.DRIVER_WITH_TAXI, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0183** `             experienceYears = 10, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0184** `             verified = true, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0185** `             available = false, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0186** `             feePaise = 120_000, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0187** `             rating = 4.7, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0188** `             distanceKm = 6.8, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0189** `         ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0190** `     ) `
+  - This closes the little box that was opened earlier.
+- **L0191** ` } `
+  - This closes the little box that was opened earlier.
+- **L0192** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0193** ` class DemoCoordinator(initial: DemoState = DemoState()) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0194** `     var state: DemoState = initial `
+  - This gives a name to a value that is allowed to change later.
+- **L0195** `         private set `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0196** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0197** `     fun switchRole(role: UserRole) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0198** `         state = state.copy(activeRole = role) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0199** `     } `
+  - This closes the little box that was opened earlier.
+- **L0200** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0201** `     fun switchLanguage(language: AppLanguage) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0202** `         state = state.copy(language = language) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0203** `     } `
+  - This closes the little box that was opened earlier.
+- **L0204** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0205** `     fun requestBooking(provider: ProviderCard): Booking { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0206** `         require(state.activeRole == UserRole.CLIENT) { "Only a client can request a booking" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0207** `         require(provider.verified && provider.available) { "Provider is not eligible for matching" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0208** `         val booking = Booking( `
+  - This gives a name to a value that this code will read later.
+- **L0209** `             id = UUID.randomUUID().toString(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0210** `             clientId = "LL-C-00001", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0211** `             providerId = provider.id, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0212** `             providerDisplayName = provider.displayName, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0213** `             service = provider.service, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0214** `             scheduledDate = LocalDate.now(ZoneId.of("Asia/Kolkata")).plusDays(1), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0215** `             scheduledTime = LocalTime.of(10, 30), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0216** `             quote = FinanceRules.quote(provider.feePaise), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0217** `             status = BookingStatus.REQUESTED, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0218** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0219** `         state = state.copy(bookings = state.bookings + booking) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0220** `         return booking `
+  - This hands the finished answer back to whoever asked for it.
+- **L0221** `     } `
+  - This closes the little box that was opened earlier.
+- **L0222** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0223** `     fun transitionBooking(bookingId: String, next: BookingStatus) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0224** `         val allowed = mapOf( `
+  - This gives a name to a value that this code will read later.
+- **L0225** `             BookingStatus.REQUESTED to setOf(BookingStatus.ACCEPTED, BookingStatus.REJECTED, BookingStatus.CANCELLED), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0226** `             BookingStatus.ACCEPTED to setOf(BookingStatus.PAID, BookingStatus.CANCELLED), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0227** `             BookingStatus.PAID to setOf(BookingStatus.WORKING, BookingStatus.CANCELLED), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0228** `             BookingStatus.WORKING to setOf(BookingStatus.REVIEW), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0229** `             BookingStatus.REVIEW to setOf(BookingStatus.CONFIRMED), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0230** `             BookingStatus.CONFIRMED to setOf(BookingStatus.RELEASED), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0231** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0232** `         state = state.copy( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0233** `             bookings = state.bookings.map { booking -> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0234** `                 if (booking.id != bookingId) booking `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0235** `                 else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0236** `                     require(next in allowed[booking.status].orEmpty()) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0237** `                         "Invalid booking transition ${booking.status} -> $next" `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0238** `                     } `
+  - This closes the little box that was opened earlier.
+- **L0239** `                     booking.copy(status = next) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0240** `                 } `
+  - This closes the little box that was opened earlier.
+- **L0241** `             }, `
+  - This closes the little box that was opened earlier.
+- **L0242** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0243** `     } `
+  - This closes the little box that was opened earlier.
+- **L0244** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0245** `     fun setTrackingConsent(accepted: Boolean) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0246** `         val shift = if (accepted) state.shift.copy(consentAccepted = true) `
+  - This gives a name to a value that this code will read later.
+- **L0247** `         else ShiftState(consentAccepted = false) `
+  - This says what to do when the earlier safety question was not true.
+- **L0248** `         state = state.copy(shift = shift) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0249** `     } `
+  - This closes the little box that was opened earlier.
+- **L0250** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0251** `     fun setLocationPermission(granted: Boolean) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0252** `         val shift = if (granted) state.shift.copy(locationPermissionGranted = true) `
+  - This gives a name to a value that this code will read later.
+- **L0253** `         else state.shift.copy( `
+  - This says what to do when the earlier safety question was not true.
+- **L0254** `             active = false, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0255** `             locationPermissionGranted = false, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0256** `             providerStatus = ProviderStatus.OFFLINE, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0257** `             lastUpdateAt = null, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0258** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0259** `         state = state.copy(shift = shift) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0260** `     } `
+  - This closes the little box that was opened earlier.
+- **L0261** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0262** `     fun startShift() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0263** `         require(state.shift.consentAccepted) { "Tracking policy consent is required" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0264** `         require(state.shift.locationPermissionGranted) { "Location permission is required" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0265** `         state = state.copy( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0266** `             shift = state.shift.copy( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0267** `                 active = true, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0268** `                 providerStatus = ProviderStatus.AVAILABLE, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0269** `                 startedAt = Instant.now(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0270** `                 lastUpdateAt = Instant.now(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0271** `             ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0272** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0273** `     } `
+  - This closes the little box that was opened earlier.
+- **L0274** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0275** `     fun endShift() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0276** `         state = state.copy( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0277** `             shift = ShiftState( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0278** `                 active = false, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0279** `                 consentAccepted = state.shift.consentAccepted, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0280** `                 locationPermissionGranted = state.shift.locationPermissionGranted, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0281** `                 providerStatus = ProviderStatus.OFFLINE, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0282** `             ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0283** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0284** `     } `
+  - This closes the little box that was opened earlier.
+- **L0285** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0286** `     fun initiatePayout(bookingId: String, partnerId: String): ApprovalRequest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0287** `         val booking = state.bookings.single { it.id == bookingId } `
+  - This gives a name to a value that this code will read later.
+- **L0288** `         require(booking.status == BookingStatus.CONFIRMED) { "Only confirmed work is payout eligible" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0289** `         require(state.approvals.none { it.bookingId == bookingId }) { "A payout already exists for this booking" } `
+  - This is a guardrail. It stops immediately if an important rule is broken.
+- **L0290** `         val request = ApprovalRequest( `
+  - This gives a name to a value that this code will read later.
+- **L0291** `             id = UUID.randomUUID().toString(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0292** `             bookingId = bookingId, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0293** `             amountPaise = booking.quote.providerFeePaise, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0294** `             beneficiaryProviderId = booking.providerId, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0295** `             initiatedByPartnerId = partnerId, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0296** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0297** `         state = state.copy(approvals = state.approvals + request) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0298** `         return request `
+  - This hands the finished answer back to whoever asked for it.
+- **L0299** `     } `
+  - This closes the little box that was opened earlier.
+- **L0300** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0301** `     fun approvePayout(requestId: String, checkerPartnerId: String) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0302** `         state = state.copy( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0303** `             approvals = state.approvals.map { request -> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0304** `                 if (request.id == requestId) request.approve(checkerPartnerId) else request `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0305** `             }, `
+  - This closes the little box that was opened earlier.
+- **L0306** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0307** `     } `
+  - This closes the little box that was opened earlier.
+- **L0308** ` } `
+  - This closes the little box that was opened earlier.
+- **L0309** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0310** ` fun Booking.formattedSchedule(): String { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0311** `     val formatter = DateTimeFormatter.ofPattern("EEE, d MMM • h:mm a") `
+  - This gives a name to a value that this code will read later.
+- **L0312** `     return scheduledDate.atTime(scheduledTime).format(formatter) `
+  - This hands the finished answer back to whoever asked for it.
+- **L0313** ` } `
+  - This closes the little box that was opened earlier.
+
+## `core/designsystem/build.gradle.kts`
+
+This building contains **34 lines**.
+
+- **L0001** ` @file:Suppress("DEPRECATION", "DEPRECATION_ERROR") `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` plugins { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0004** `     id("com.android.library") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0005** `     id("org.jetbrains.kotlin.android") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0006** `     id("org.jetbrains.kotlin.plugin.compose") `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0007** ` } `
+  - This closes the little box that was opened earlier.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` android { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `     namespace = "in.bsocio.longliv.core.designsystem" `
+  - This gives generated Android code a unique family name.
+- **L0011** `     compileSdk = 36 `
+  - This chooses which Android versions may run or compile the app.
+- **L0012** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0013** `     defaultConfig { minSdk = 26 } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0014** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0015** `     buildFeatures { compose = true } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0016** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0017** `     compileOptions { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0018** `         sourceCompatibility = JavaVersion.VERSION_17 `
+  - This stores the value on the right under the name or setting on the left.
+- **L0019** `         targetCompatibility = JavaVersion.VERSION_17 `
+  - This stores the value on the right under the name or setting on the left.
+- **L0020** `     } `
+  - This closes the little box that was opened earlier.
+- **L0021** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0022** `     kotlinOptions { jvmTarget = "17" } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0023** ` } `
+  - This closes the little box that was opened earlier.
+- **L0024** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0025** ` dependencies { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0026** `     val composeBom = platform("androidx.compose:compose-bom:2026.06.01") `
+  - This gives a name to a value that this code will read later.
+- **L0027** `     implementation(composeBom) `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0028** `     implementation("androidx.compose.ui:ui") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0029** `     implementation("androidx.compose.ui:ui-tooling-preview") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0030** `     implementation("androidx.compose.foundation:foundation") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0031** `     implementation("androidx.compose.material3:material3") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0032** `     implementation("androidx.compose.material:material-icons-extended") `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0033** `     debugImplementation("androidx.compose.ui:ui-tooling") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0034** ` } `
+  - This closes the little box that was opened earlier.
+
+## `core/designsystem/src/main/AndroidManifest.xml`
+
+This building contains **1 lines**.
+
+- **L0001** ` <manifest /> `
+  - This opens an Android or XML label and gives it the settings written here.
+
+## `core/designsystem/src/main/kotlin/in/bsocio/longliv/core/designsystem/Components.kt`
+
+This building contains **188 lines**.
+
+- **L0001** ` package ˋinˋ.bsocio.longliv.core.designsystem `
+  - This tells Android which named drawer this Kotlin file belongs in.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import androidx.compose.foundation.background `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import androidx.compose.foundation.layout.Arrangement `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import androidx.compose.foundation.layout.Box `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` import androidx.compose.foundation.layout.Column `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0007** ` import androidx.compose.foundation.layout.Row `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0008** ` import androidx.compose.foundation.layout.Spacer `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0009** ` import androidx.compose.foundation.layout.fillMaxWidth `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0010** ` import androidx.compose.foundation.layout.height `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0011** ` import androidx.compose.foundation.layout.padding `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0012** ` import androidx.compose.foundation.layout.size `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0013** ` import androidx.compose.foundation.shape.CircleShape `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0014** ` import androidx.compose.foundation.shape.RoundedCornerShape `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0015** ` import androidx.compose.material.icons.Icons `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0016** ` import androidx.compose.material.icons.outlined.AutoAwesome `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0017** ` import androidx.compose.material.icons.outlined.Lock `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0018** ` import androidx.compose.material3.Button `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0019** ` import androidx.compose.material3.ButtonDefaults `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0020** ` import androidx.compose.material3.Card `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0021** ` import androidx.compose.material3.CardDefaults `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0022** ` import androidx.compose.material3.Icon `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0023** ` import androidx.compose.material3.MaterialTheme `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0024** ` import androidx.compose.material3.Surface `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0025** ` import androidx.compose.material3.Text `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0026** ` import androidx.compose.runtime.Composable `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0027** ` import androidx.compose.ui.Alignment `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0028** ` import androidx.compose.ui.Modifier `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0029** ` import androidx.compose.ui.graphics.Color `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0030** ` import androidx.compose.ui.graphics.vector.ImageVector `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0031** ` import androidx.compose.ui.text.font.FontWeight `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0032** ` import androidx.compose.ui.text.style.TextOverflow `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0033** ` import androidx.compose.ui.unit.dp `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0034** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0035** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0036** ` fun BrandMark(modifier: Modifier = Modifier) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0037** `     Box( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0038** `         modifier = modifier `
+  - This stores the value on the right under the name or setting on the left.
+- **L0039** `             .size(44.dp) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0040** `             .background(Emerald, RoundedCornerShape(14.dp)), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0041** `         contentAlignment = Alignment.Center, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0042** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0043** `         Text( `
+  - This puts readable words on the screen.
+- **L0044** `             text = "L", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0045** `             color = Gold, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0046** `             style = MaterialTheme.typography.headlineMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0047** `             fontWeight = FontWeight.Black, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0048** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0049** `     } `
+  - This closes the little box that was opened earlier.
+- **L0050** ` } `
+  - This closes the little box that was opened earlier.
+- **L0051** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0052** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0053** ` fun AppHeader( `
+  - This starts a named job the program can ask to run.
+- **L0054** `     eyebrow: String, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0055** `     title: String, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0056** `     subtitle: String, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0057** `     modifier: Modifier = Modifier, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0058** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0059** `     Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0060** `         modifier = modifier.fillMaxWidth(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0061** `         horizontalArrangement = Arrangement.spacedBy(14.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0062** `         verticalAlignment = Alignment.Top, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0063** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0064** `         BrandMark() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0065** `         Column(modifier = Modifier.weight(1f)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0066** `             Text( `
+  - This puts readable words on the screen.
+- **L0067** `                 text = eyebrow.uppercase(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0068** `                 color = Teal, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0069** `                 style = MaterialTheme.typography.labelLarge, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0070** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0071** `             Text( `
+  - This puts readable words on the screen.
+- **L0072** `                 text = title, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0073** `                 style = MaterialTheme.typography.headlineMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0074** `                 color = MaterialTheme.colorScheme.onBackground, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0075** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0076** `             Text( `
+  - This puts readable words on the screen.
+- **L0077** `                 text = subtitle, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0078** `                 style = MaterialTheme.typography.bodyMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0079** `                 color = MaterialTheme.colorScheme.onSurfaceVariant, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0080** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0081** `         } `
+  - This closes the little box that was opened earlier.
+- **L0082** `     } `
+  - This closes the little box that was opened earlier.
+- **L0083** ` } `
+  - This closes the little box that was opened earlier.
+- **L0084** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0085** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0086** ` fun PremiumCard( `
+  - This starts a named job the program can ask to run.
+- **L0087** `     modifier: Modifier = Modifier, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0088** `     content: @Composable () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0089** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0090** `     Card( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0091** `         modifier = modifier.fillMaxWidth(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0092** `         shape = RoundedCornerShape(24.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0093** `         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0094** `         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0095** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0096** `         Column(modifier = Modifier.padding(20.dp)) { content() } `
+  - This stores the value on the right under the name or setting on the left.
+- **L0097** `     } `
+  - This closes the little box that was opened earlier.
+- **L0098** ` } `
+  - This closes the little box that was opened earlier.
+- **L0099** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0100** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0101** ` fun SectionTitle(title: String, supporting: String? = null) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0102** `     Text(text = title, style = MaterialTheme.typography.titleLarge) `
+  - This puts readable words on the screen.
+- **L0103** `     if (supporting != null) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0104** `         Spacer(Modifier.height(4.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0105** `         Text( `
+  - This puts readable words on the screen.
+- **L0106** `             text = supporting, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0107** `             style = MaterialTheme.typography.bodyMedium, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0108** `             color = MaterialTheme.colorScheme.onSurfaceVariant, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0109** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0110** `     } `
+  - This closes the little box that was opened earlier.
+- **L0111** ` } `
+  - This closes the little box that was opened earlier.
+- **L0112** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0113** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0114** ` fun StatusPill( `
+  - This starts a named job the program can ask to run.
+- **L0115** `     text: String, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0116** `     color: Color = Teal, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0117** `     icon: ImageVector? = null, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0118** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0119** `     Surface( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0120** `         color = color.copy(alpha = 0.12f), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0121** `         contentColor = color, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0122** `         shape = CircleShape, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0123** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0124** `         Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0125** `             modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0126** `             horizontalArrangement = Arrangement.spacedBy(6.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0127** `             verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0128** `         ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0129** `             if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0130** `             Text(text = text, style = MaterialTheme.typography.labelLarge) `
+  - This puts readable words on the screen.
+- **L0131** `         } `
+  - This closes the little box that was opened earlier.
+- **L0132** `     } `
+  - This closes the little box that was opened earlier.
+- **L0133** ` } `
+  - This closes the little box that was opened earlier.
+- **L0134** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0135** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0136** ` fun SecureNotice(text: String, modifier: Modifier = Modifier) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0137** `     Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0138** `         modifier = modifier `
+  - This stores the value on the right under the name or setting on the left.
+- **L0139** `             .fillMaxWidth() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0140** `             .background(Mint, RoundedCornerShape(18.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0141** `             .padding(16.dp), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0142** `         horizontalArrangement = Arrangement.spacedBy(12.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0143** `         verticalAlignment = Alignment.Top, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0144** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0145** `         Icon(Icons.Outlined.Lock, contentDescription = null, tint = Emerald) `
+  - This puts a small meaningful picture on the screen.
+- **L0146** `         Text(text = text, style = MaterialTheme.typography.bodyMedium, color = ForestText) `
+  - This puts readable words on the screen.
+- **L0147** `     } `
+  - This closes the little box that was opened earlier.
+- **L0148** ` } `
+  - This closes the little box that was opened earlier.
+- **L0149** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0150** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0151** ` fun AssistantPrompt( `
+  - This starts a named job the program can ask to run.
+- **L0152** `     assistantName: String, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0153** `     message: String, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0154** `     modifier: Modifier = Modifier, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0155** `     onOpen: () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0156** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0157** `     Card( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0158** `         modifier = modifier.fillMaxWidth(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0159** `         shape = RoundedCornerShape(24.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0160** `         colors = CardDefaults.cardColors(containerColor = Emerald), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0161** `     ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0162** `         Column(modifier = Modifier.padding(20.dp)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0163** `             Row( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0164** `                 horizontalArrangement = Arrangement.spacedBy(10.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0165** `                 verticalAlignment = Alignment.CenterVertically, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0166** `             ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0167** `                 Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Gold) `
+  - This puts a small meaningful picture on the screen.
+- **L0168** `                 Text(assistantName, color = LongLivWhite, style = MaterialTheme.typography.titleMedium) `
+  - This puts readable words on the screen.
+- **L0169** `             } `
+  - This closes the little box that was opened earlier.
+- **L0170** `             Spacer(Modifier.height(10.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0171** `             Text( `
+  - This puts readable words on the screen.
+- **L0172** `                 text = message, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0173** `                 color = LongLivWhite.copy(alpha = 0.88f), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0174** `                 style = MaterialTheme.typography.bodyLarge, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0175** `                 maxLines = 3, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0176** `                 overflow = TextOverflow.Ellipsis, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0177** `             ) `
+  - This closes the little box that was opened earlier.
+- **L0178** `             Spacer(Modifier.height(16.dp)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0179** `             Button( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0180** `                 onClick = onOpen, `
+  - This says which job to run when a person taps this control.
+- **L0181** `                 colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Color(0xFF2A1B00)), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0182** `                 shape = RoundedCornerShape(14.dp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0183** `             ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0184** `                 Text("Open assistant") `
+  - This puts readable words on the screen.
+- **L0185** `             } `
+  - This closes the little box that was opened earlier.
+- **L0186** `         } `
+  - This closes the little box that was opened earlier.
+- **L0187** `     } `
+  - This closes the little box that was opened earlier.
+- **L0188** ` } `
+  - This closes the little box that was opened earlier.
+
+## `core/designsystem/src/main/kotlin/in/bsocio/longliv/core/designsystem/Theme.kt`
+
+This building contains **103 lines**.
+
+- **L0001** ` package ˋinˋ.bsocio.longliv.core.designsystem `
+  - This tells Android which named drawer this Kotlin file belongs in.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import androidx.compose.foundation.isSystemInDarkTheme `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import androidx.compose.material3.MaterialTheme `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import androidx.compose.material3.Typography `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` import androidx.compose.material3.darkColorScheme `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0007** ` import androidx.compose.material3.lightColorScheme `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0008** ` import androidx.compose.runtime.Composable `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0009** ` import androidx.compose.ui.graphics.Color `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0010** ` import androidx.compose.ui.text.TextStyle `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0011** ` import androidx.compose.ui.text.font.FontFamily `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0012** ` import androidx.compose.ui.text.font.FontWeight `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0013** ` import androidx.compose.ui.unit.sp `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0014** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0015** ` val Emerald = Color(0xFF06483E) `
+  - This gives a name to a value that this code will read later.
+- **L0016** ` val Teal = Color(0xFF087F68) `
+  - This gives a name to a value that this code will read later.
+- **L0017** ` val Gold = Color(0xFFD9A441) `
+  - This gives a name to a value that this code will read later.
+- **L0018** ` val Ivory = Color(0xFFFAF8F2) `
+  - This gives a name to a value that this code will read later.
+- **L0019** ` val Mint = Color(0xFFEAF5EF) `
+  - This gives a name to a value that this code will read later.
+- **L0020** ` val LongLivWhite = Color(0xFFFFFFFF) `
+  - This gives a name to a value that this code will read later.
+- **L0021** ` val ForestText = Color(0xFF183C35) `
+  - This gives a name to a value that this code will read later.
+- **L0022** ` val Success = Color(0xFF257A54) `
+  - This gives a name to a value that this code will read later.
+- **L0023** ` val Warning = Color(0xFF9A6515) `
+  - This gives a name to a value that this code will read later.
+- **L0024** ` val ErrorRed = Color(0xFFB3261E) `
+  - This gives a name to a value that this code will read later.
+- **L0025** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0026** ` private val LightColors = lightColorScheme( `
+  - This gives a name to a value that this code will read later.
+- **L0027** `     primary = Emerald, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0028** `     onPrimary = LongLivWhite, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0029** `     primaryContainer = Mint, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0030** `     onPrimaryContainer = ForestText, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0031** `     secondary = Teal, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0032** `     onSecondary = LongLivWhite, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0033** `     tertiary = Gold, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0034** `     onTertiary = Color(0xFF2A1B00), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0035** `     background = Ivory, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0036** `     onBackground = ForestText, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0037** `     surface = LongLivWhite, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0038** `     onSurface = ForestText, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0039** `     surfaceVariant = Mint, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0040** `     onSurfaceVariant = Color(0xFF46615B), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0041** `     error = ErrorRed, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0042** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0043** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0044** ` private val DarkColors = darkColorScheme( `
+  - This gives a name to a value that this code will read later.
+- **L0045** `     primary = Color(0xFF7DDBC3), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0046** `     onPrimary = Color(0xFF00382F), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0047** `     primaryContainer = Emerald, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0048** `     onPrimaryContainer = Mint, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0049** `     secondary = Color(0xFF82D7C1), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0050** `     tertiary = Color(0xFFF4C76B), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0051** `     background = Color(0xFF10201C), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0052** `     onBackground = Color(0xFFE2F1EB), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0053** `     surface = Color(0xFF172823), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0054** `     onSurface = Color(0xFFE2F1EB), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0055** `     surfaceVariant = Color(0xFF29433B), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0056** `     onSurfaceVariant = Color(0xFFC3D8D0), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0057** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0058** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0059** ` private val LongLivTypography = Typography( `
+  - This gives a name to a value that this code will read later.
+- **L0060** `     displaySmall = TextStyle( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0061** `         fontFamily = FontFamily.Serif, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0062** `         fontWeight = FontWeight.Bold, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0063** `         fontSize = 34.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0064** `         lineHeight = 40.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0065** `     ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0066** `     headlineLarge = TextStyle( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0067** `         fontFamily = FontFamily.Serif, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0068** `         fontWeight = FontWeight.Bold, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0069** `         fontSize = 30.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0070** `         lineHeight = 36.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0071** `     ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0072** `     headlineMedium = TextStyle( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0073** `         fontFamily = FontFamily.Serif, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0074** `         fontWeight = FontWeight.SemiBold, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0075** `         fontSize = 24.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0076** `         lineHeight = 30.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0077** `     ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0078** `     titleLarge = TextStyle( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0079** `         fontWeight = FontWeight.Bold, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0080** `         fontSize = 20.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0081** `         lineHeight = 26.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0082** `     ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0083** `     titleMedium = TextStyle( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0084** `         fontWeight = FontWeight.SemiBold, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0085** `         fontSize = 16.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0086** `         lineHeight = 22.sp, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0087** `     ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0088** `     bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0089** `     bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0090** `     labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0091** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0092** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0093** ` @Composable `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0094** ` fun LongLivTheme( `
+  - This starts a named job the program can ask to run.
+- **L0095** `     darkTheme: Boolean = isSystemInDarkTheme(), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0096** `     content: @Composable () -> Unit, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0097** ` ) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0098** `     MaterialTheme( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0099** `         colorScheme = if (darkTheme) DarkColors else LightColors, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0100** `         typography = LongLivTypography, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0101** `         content = content, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0102** `     ) `
+  - This closes the little box that was opened earlier.
+- **L0103** ` } `
+  - This closes the little box that was opened earlier.
+
+## `demo-portal/api/_auth.ts`
+
+This building contains **30 lines**.
+
+- **L0001** ` import { timingSafeEqual } from 'node:crypto'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` function equal(left: string, right: string): boolean { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0004** `   const a = Buffer.from(left); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0005** `   const b = Buffer.from(right); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0006** `   return a.length === b.length && timingSafeEqual(a, b); `
+  - This hands the finished answer back to whoever asked for it.
+- **L0007** ` } `
+  - This closes the little box that was opened earlier.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` export function isAuthorized(request: Request): boolean { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `   const expected = process.env.DEMO_ACCESS_TOKEN; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0011** `   if (!expected) return false; // Fail closed until Vercel env configuration exists. `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0012** `   const authorization = request.headers.get('authorization') ?? ''; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0013** `   if (authorization.startsWith('Bearer ')) return equal(authorization.slice(7), expected); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0014** `   if (authorization.startsWith('Basic ')) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0015** `     try { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0016** `       const [username, password] = Buffer.from(authorization.slice(6), 'base64').toString('utf8').split(':', 2); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0017** `       return username === 'demo' && typeof password === 'string' && equal(password, expected); `
+  - This hands the finished answer back to whoever asked for it.
+- **L0018** `     } catch { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0019** `       return false; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0020** `     } `
+  - This closes the little box that was opened earlier.
+- **L0021** `   } `
+  - This closes the little box that was opened earlier.
+- **L0022** `   return false; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0023** ` } `
+  - This closes the little box that was opened earlier.
+- **L0024** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0025** ` export function unauthorized(): Response { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0026** `   return Response.json( `
+  - This hands the finished answer back to whoever asked for it.
+- **L0027** `     { error: 'unauthorized', hint: 'Use Basic username demo or a Bearer token.' }, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** `     { status: 401, headers: { 'WWW-Authenticate': 'Basic realm="LongLiv demo", charset="UTF-8"' } }, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0029** `   ); `
+  - This closes the little box that was opened earlier.
+- **L0030** ` } `
+  - This closes the little box that was opened earlier.
+
+## `demo-portal/api/health.ts`
+
+This building contains **9 lines**.
+
+- **L0001** ` export default function GET(): Response { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `   return Response.json({ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0003** `     ok: true, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0004** `     service: 'longliv-demo-portal', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0005** `     version: '0.4.0', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** `     paymentProvider: 'simulation', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** `     time: new Date().toISOString(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0008** `   }, { headers: { 'Cache-Control': 'no-store' } }); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0009** ` } `
+  - This closes the little box that was opened earlier.
+
+## `demo-portal/api/portal.ts`
+
+This building contains **15 lines**.
+
+- **L0001** ` import { isAuthorized, unauthorized } from './_auth.js'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` const page = ˋ<!doctype html> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0004** ` <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0005** ` <title>LongLiv protected simulation</title><style> `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** ` :root{font-family:Inter,system-ui,sans-serif;color:#17352f;background:#f3f7f3}body{max-width:760px;margin:0 auto;padding:48px 20px}main{background:white;border:1px solid #dbe7df;border-radius:20px;padding:32px;box-shadow:0 16px 40px #17352f12}h1{margin-top:0;color:#12483d}.badge{display:inline-block;background:#e8f5ee;color:#176047;border-radius:999px;padding:6px 10px;font-weight:700}label{display:block;margin:18px 0 6px;font-weight:650}input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #aebfb7;border-radius:10px;font:inherit}button{margin-top:20px;border:0;border-radius:10px;background:#176047;color:white;padding:12px 18px;font-weight:700;cursor:pointer}pre{white-space:pre-wrap;background:#102a25;color:#d8f6e8;padding:18px;border-radius:12px;min-height:72px}.note{color:#50655f}</style></head> `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** ` <body><main><span class="badge">Simulation only · v0.4.0</span><h1>Provider payout safety demo</h1><p class="note">No bank, card, or real beneficiary is contacted. The API accepts only synthetic beneficiary references beginning with <code>sim_</code>.</p> `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0008** ` <form id="demo"><label>Amount (paise)</label><input name="amount" type="number" min="1" value="100000" required><label>Synthetic beneficiary</label><input name="beneficiary" value="sim_beneficiary_provider_001" required><label>Idempotency key</label><input name="key" value="demo-payout-001" required><label><input name="approved" type="checkbox" style="width:auto" checked> Distinct checker approved this request</label><button>Run simulation</button></form><h2>Result</h2><pre id="result">Ready.</pre></main> `
+  - This stores the value on the right under the name or setting on the left.
+- **L0009** ` <script>document.querySelector('#demo').addEventListener('submit',async(e)=>{e.preventDefault();const f=new FormData(e.target);const out=document.querySelector('#result');out.textContent='Working…';const r=await fetch('/api/simulate-payout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({amountPaise:Number(f.get('amount')),beneficiaryReference:f.get('beneficiary'),idempotencyKey:f.get('key'),approvedByDistinctChecker:f.get('approved')==='on'})});out.textContent=JSON.stringify(await r.json(),null,2)});</script></body></html>ˋ; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0010** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0011** ` export default function GET(request: Request): Response { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0012** `   if (!isAuthorized(request)) return unauthorized(); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0013** `   if (request.method !== 'GET') return new Response('Method not allowed',{status:405,headers:{Allow:'GET'}}); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0014** `   return new Response(page,{headers:{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"}}); `
+  - This hands the finished answer back to whoever asked for it.
+- **L0015** ` } `
+  - This closes the little box that was opened earlier.
+
+## `demo-portal/api/simulate-payout.ts`
+
+This building contains **24 lines**.
+
+- **L0001** ` import { isAuthorized, unauthorized } from './_auth.js'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0002** ` import { SimulationPaymentProvider } from '../lib/payment-provider.js'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` const paymentProvider = new SimulationPaymentProvider(); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0005** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0006** ` export default async function POST(request: Request): Promise<Response> { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0007** `   if (!isAuthorized(request)) return unauthorized(); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0008** `   if (request.method !== 'POST') return Response.json({error:'method_not_allowed'},{status:405,headers:{Allow:'POST'}}); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0009** `   try { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `     const body = await request.json() as Record<string, unknown>; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0011** `     if (typeof body.amountPaise !== 'number' || !Number.isSafeInteger(body.amountPaise)) throw new Error('amountPaise must be a safe integer'); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0012** `     if (typeof body.beneficiaryReference !== 'string' || typeof body.idempotencyKey !== 'string') throw new Error('beneficiaryReference and idempotencyKey are required'); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0013** `     const result = await paymentProvider.createPayout({ `
+  - This stores the value on the right under the name or setting on the left.
+- **L0014** `       amountPaise: BigInt(body.amountPaise), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** `       beneficiaryReference: body.beneficiaryReference, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** `       idempotencyKey: body.idempotencyKey, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** `       approvedByDistinctChecker: body.approvedByDistinctChecker === true, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0018** `     }); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0019** `     return Response.json({...result,amountPaise:Number(result.amountPaise)}); `
+  - This hands the finished answer back to whoever asked for it.
+- **L0020** `   } catch (error) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0021** `     console.error('simulation payout rejected', {message:error instanceof Error ? error.message : 'unknown'}); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** `     return Response.json({error:'invalid_request',message:error instanceof Error ? error.message : 'unknown error'},{status:400}); `
+  - This hands the finished answer back to whoever asked for it.
+- **L0023** `   } `
+  - This closes the little box that was opened earlier.
+- **L0024** ` } `
+  - This closes the little box that was opened earlier.
+
+## `demo-portal/lib/payment-provider.ts`
+
+This building contains **32 lines**.
+
+- **L0001** ` import { createHash } from 'node:crypto'; `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` export interface PayoutRequest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0004** `   amountPaise: bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0005** `   beneficiaryReference: string; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** `   idempotencyKey: string; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** `   approvedByDistinctChecker: boolean; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0008** ` } `
+  - This closes the little box that was opened earlier.
+- **L0009** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0010** ` export interface PayoutResult { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0011** `   provider: 'simulation'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** `   externalReference: string; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** `   state: 'paid'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `   amountPaise: bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** `   currency: 'INR'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** `   simulated: true; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** ` } `
+  - This closes the little box that was opened earlier.
+- **L0018** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0019** ` export interface PaymentProvider { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0020** `   createPayout(request: PayoutRequest): Promise<PayoutResult>; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** ` } `
+  - This closes the little box that was opened earlier.
+- **L0022** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0023** ` export class SimulationPaymentProvider implements PaymentProvider { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0024** `   async createPayout(request: PayoutRequest): Promise<PayoutResult> { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0025** `     if (request.amountPaise <= 0n) throw new RangeError('amountPaise must be positive'); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0026** `     if (!request.approvedByDistinctChecker) throw new Error('distinct checker approval is required'); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0027** `     if (!request.beneficiaryReference.startsWith('sim_')) throw new Error('only synthetic beneficiary references are allowed'); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0028** `     if (!request.idempotencyKey.trim()) throw new Error('idempotencyKey is required'); `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0029** `     const digest = createHash('sha256').update(request.idempotencyKey).digest('hex').slice(0, 24); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0030** `     return {provider:'simulation',externalReference:ˋsim_payout_${digest}ˋ,state:'paid',amountPaise:request.amountPaise,currency:'INR',simulated:true}; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0031** `   } `
+  - This closes the little box that was opened earlier.
+- **L0032** ` } `
+  - This closes the little box that was opened earlier.
+
+## `demo-portal/package.json`
+
+This building contains **7 lines**.
+
+- **L0001** ` { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `   "name": "longliv-protected-demo-portal", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0003** `   "version": "0.4.0", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0004** `   "private": true, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0005** `   "type": "module", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0006** `   "engines": { "node": ">=22" } `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0007** ` } `
+  - This closes the little box that was opened earlier.
+
+## `demo-portal/vercel.json`
+
+This building contains **19 lines**.
+
+- **L0001** ` { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `   "$schema": "https://openapi.vercel.sh/vercel.json", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0003** `   "fluid": true, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0004** `   "rewrites": [ `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0005** `     { "source": "/", "destination": "/api/portal" }, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0006** `     { "source": "/health", "destination": "/api/health" } `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0007** `   ], `
+  - This closes the little box that was opened earlier.
+- **L0008** `   "headers": [ `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0009** `     { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `       "source": "/(.*)", `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0011** `       "headers": [ `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0012** `         { "key": "X-Content-Type-Options", "value": "nosniff" }, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0013** `         { "key": "Referrer-Policy", "value": "no-referrer" }, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0014** `         { "key": "X-Frame-Options", "value": "DENY" }, `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0015** `         { "key": "Cache-Control", "value": "no-store" } `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0016** `       ] `
+  - This closes the little box that was opened earlier.
+- **L0017** `     } `
+  - This closes the little box that was opened earlier.
+- **L0018** `   ] `
+  - This closes the little box that was opened earlier.
+- **L0019** ` } `
+  - This closes the little box that was opened earlier.
+
+## `documents/render_provider_agreements.py`
+
+This building contains **158 lines**.
+
+- **L0001** ` from __future__ import annotations `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import argparse `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import html `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import re `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` from pathlib import Path `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0008** ` from pypdf import PdfReader `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0009** ` from reportlab.lib import colors `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** ` from reportlab.lib.enums import TA_CENTER, TA_LEFT `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** ` from reportlab.lib.pagesizes import A4 `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** ` from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** ` from reportlab.lib.units import mm `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** ` from reportlab.pdfbase import pdfmetrics `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** ` from reportlab.pdfbase.ttfonts import TTFont `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** ` from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0018** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0019** ` EMERALD = colors.HexColor("#06483E") `
+  - This stores the value on the right under the name or setting on the left.
+- **L0020** ` TEAL = colors.HexColor("#087F68") `
+  - This stores the value on the right under the name or setting on the left.
+- **L0021** ` GOLD = colors.HexColor("#D9A441") `
+  - This stores the value on the right under the name or setting on the left.
+- **L0022** ` IVORY = colors.HexColor("#FAF8F2") `
+  - This stores the value on the right under the name or setting on the left.
+- **L0023** ` TEXT = colors.HexColor("#183C35") `
+  - This stores the value on the right under the name or setting on the left.
+- **L0024** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0025** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0026** ` def register_fonts(font_dir: Path) -> None: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** `     pdfmetrics.registerFont(TTFont("Agreement", str(font_dir / "Nirmala.ttf"), shapable=True)) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0028** `     pdfmetrics.registerFont(TTFont("Agreement-Bold", str(font_dir / "NirmalaB.ttf"), shapable=True)) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0029** `     pdfmetrics.registerFontFamily( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0030** `         "Agreement", normal="Agreement", bold="Agreement-Bold", italic="Agreement", boldItalic="Agreement-Bold" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0031** `     ) `
+  - This closes the little box that was opened earlier.
+- **L0032** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0033** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0034** ` def styles() -> dict[str, ParagraphStyle]: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0035** `     base = getSampleStyleSheet() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0036** `     common = dict(fontName="Agreement", textColor=TEXT, shaping=True, allowWidows=0, allowOrphans=0) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0037** `     return { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0038** `         "title": ParagraphStyle( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0039** `             "AgreementTitle", parent=base["Title"], fontName="Agreement-Bold", fontSize=23, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0040** `             leading=29, textColor=EMERALD, alignment=TA_CENTER, spaceAfter=7 * mm, shaping=True, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0041** `         ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0042** `         "notice": ParagraphStyle( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0043** `             "AgreementNotice", parent=base["BodyText"], fontName="Agreement-Bold", fontSize=9.5, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0044** `             leading=14, textColor=EMERALD, backColor=IVORY, borderColor=GOLD, borderWidth=0.8, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0045** `             borderPadding=8, alignment=TA_CENTER, spaceAfter=7 * mm, shaping=True, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0046** `         ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0047** `         "h2": ParagraphStyle( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0048** `             "AgreementH2", parent=base["Heading2"], fontName="Agreement-Bold", fontSize=13.2, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0049** `             leading=17, textColor=EMERALD, spaceBefore=5 * mm, spaceAfter=2 * mm, keepWithNext=True, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0050** `             shaping=True, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0051** `         ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0052** `         "body": ParagraphStyle( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0053** `             "AgreementBody", parent=base["BodyText"], **common, fontSize=9.6, leading=14.2, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0054** `             alignment=TA_LEFT, spaceAfter=3.2 * mm, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0055** `         ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0056** `         "signature": ParagraphStyle( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0057** `             "AgreementSignature", parent=base["BodyText"], **common, fontSize=9.4, leading=16, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0058** `             spaceBefore=1.5 * mm, spaceAfter=2.5 * mm, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0059** `         ), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0060** `     } `
+  - This closes the little box that was opened earlier.
+- **L0061** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0062** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0063** ` def markup(text: str) -> str: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0064** `     value = html.escape(text.strip()) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0065** `     value = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", value) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0066** `     return value `
+  - This hands the finished answer back to whoever asked for it.
+- **L0067** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0068** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0069** ` def parse_markdown(source: Path) -> list[tuple[str, str]]: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0070** `     blocks: list[tuple[str, str]] = [] `
+  - This stores the value on the right under the name or setting on the left.
+- **L0071** `     paragraph: list[str] = [] `
+  - This stores the value on the right under the name or setting on the left.
+- **L0072** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0073** `     def flush() -> None: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0074** `         if paragraph: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0075** `             blocks.append(("body", " ".join(paragraph))) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0076** `             paragraph.clear() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0077** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0078** `     for raw in source.read_text(encoding="utf-8").splitlines(): `
+  - This repeats the same careful job for every item in a list.
+- **L0079** `         line = raw.strip() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0080** `         if not line: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0081** `             flush() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0082** `         elif line.startswith("# "): `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0083** `             flush() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0084** `             blocks.append(("title", line[2:])) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0085** `         elif line.startswith("## "): `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0086** `             flush() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0087** `             blocks.append(("h2", line[3:])) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0088** `         elif line.startswith("**") and line.endswith("**"): `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0089** `             flush() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0090** `             blocks.append(("notice", line[2:-2])) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0091** `         elif "____________________" in line: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0092** `             flush() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0093** `             blocks.append(("signature", line)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0094** `         else: `
+  - This says what to do when the earlier safety question was not true.
+- **L0095** `             paragraph.append(line) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0096** `     flush() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0097** `     return blocks `
+  - This hands the finished answer back to whoever asked for it.
+- **L0098** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0099** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0100** ` def page_decor(canvas, doc, short_title: str) -> None: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0101** `     width, height = A4 `
+  - This stores the value on the right under the name or setting on the left.
+- **L0102** `     canvas.saveState() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0103** `     canvas.setFillColor(EMERALD) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0104** `     canvas.rect(0, height - 13 * mm, width, 13 * mm, fill=1, stroke=0) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0105** `     canvas.setFillColor(GOLD) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0106** `     canvas.rect(0, height - 13 * mm, 40 * mm, 2.2 * mm, fill=1, stroke=0) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0107** `     canvas.setFont("Agreement-Bold", 8.2) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0108** `     canvas.setFillColor(colors.white) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0109** `     canvas.drawString(18 * mm, height - 8.2 * mm, "LONGLIV ASSIST") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0110** `     canvas.setFont("Agreement", 7.5) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0111** `     canvas.drawRightString(width - 18 * mm, height - 8.2 * mm, short_title) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0112** `     canvas.setStrokeColor(colors.HexColor("#D5E2DD")) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0113** `     canvas.line(18 * mm, 13 * mm, width - 18 * mm, 13 * mm) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0114** `     canvas.setFont("Agreement", 7.2) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0115** `     canvas.setFillColor(colors.HexColor("#566E68")) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0116** `     canvas.drawString(18 * mm, 8.5 * mm, "v0.4.0 | Development draft | Legal review required") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0117** `     canvas.drawRightString(width - 18 * mm, 8.5 * mm, f"Page {doc.page}") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0118** `     canvas.restoreState() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0119** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0120** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0121** ` def render(source: Path, output: Path, font_dir: Path, language: str) -> None: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0122** `     register_fonts(font_dir) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0123** `     style = styles() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0124** `     story = [Spacer(1, 7 * mm)] `
+  - This stores the value on the right under the name or setting on the left.
+- **L0125** `     for kind, text in parse_markdown(source): `
+  - This repeats the same careful job for every item in a list.
+- **L0126** `         story.append(Paragraph(markup(text), style[kind])) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0127** `         if kind == "notice": `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0128** `             story.append(Spacer(1, 1 * mm)) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0129** `     output.parent.mkdir(parents=True, exist_ok=True) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0130** `     # Keep the small canvas header in Latin text. Complex-script shaping is `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0131** `     # handled correctly by Platypus in the document body, while canvas text `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0132** `     # can clip tall Gurmukhi marks in some PDF viewers. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0133** `     short_title = "PROVIDER AGREEMENT - EN" if language == "en" else "PROVIDER AGREEMENT - PA" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0134** `     doc = SimpleDocTemplate( `
+  - This stores the value on the right under the name or setting on the left.
+- **L0135** `         str(output), pagesize=A4, rightMargin=18 * mm, leftMargin=18 * mm, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0136** `         topMargin=20 * mm, bottomMargin=18 * mm, title="LongLiv Assist Service Provider Agreement", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0137** `         author="LongLiv Assist", subject="Version 0.4.0 development agreement", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0138** `     ) `
+  - This closes the little box that was opened earlier.
+- **L0139** `     doc.build(story, onFirstPage=lambda c, d: page_decor(c, d, short_title), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0140** `               onLaterPages=lambda c, d: page_decor(c, d, short_title)) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0141** `     reader = PdfReader(str(output)) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0142** `     if not reader.pages or output.stat().st_size < 10_000: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0143** `         raise RuntimeError(f"PDF validation failed: {output}") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0144** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0145** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0146** ` def main() -> None: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0147** `     parser = argparse.ArgumentParser() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0148** `     parser.add_argument("--root", type=Path, required=True) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0149** `     parser.add_argument("--font-dir", type=Path, required=True) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0150** `     args = parser.parse_args() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0151** `     render(args.root / "documents" / "PROVIDER_AGREEMENT_EN.md", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0152** `            args.root / "outputs" / "PROVIDER_AGREEMENT_EN.pdf", args.font_dir, "en") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0153** `     render(args.root / "documents" / "PROVIDER_AGREEMENT_PA.md", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0154** `            args.root / "outputs" / "PROVIDER_AGREEMENT_PA.pdf", args.font_dir, "pa") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0155** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0156** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0157** ` if __name__ == "__main__": `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0158** `     main() `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `gradle.properties`
+
+This building contains **15 lines**.
+
+- **L0001** ` org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0002** ` org.gradle.parallel=true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0003** ` org.gradle.caching=true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0004** ` android.useAndroidX=true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0005** ` kotlin.code.style=official `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0006** ` android.nonTransitiveRClass=true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0007** ` android.nonFinalResIds=true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0008** ` # AGP 9.5 enables its built-in Kotlin integration by default. This project `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0009** ` # deliberately pins the external Kotlin/Compose plugins, so both legacy DSL `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0010** ` # flags are required until the modules migrate to AGP's built-in Kotlin DSL. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0011** ` android.builtInKotlin=false `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0012** ` android.newDsl=false `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0013** ` org.gradle.parallel=false `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0014** ` org.gradle.workers.max=1 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0015** ` kotlin.compiler.execution.strategy=in-process `
+  - This is one exact configuration setting used by a build tool or service.
+
+## `gradle/wrapper/gradle-wrapper.properties`
+
+This building contains **7 lines**.
+
+- **L0001** ` distributionBase=GRADLE_USER_HOME `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0002** ` distributionPath=wrapper/dists `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0003** ` distributionUrl=https\://services.gradle.org/distributions/gradle-9.6.0-bin.zip `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0004** ` networkTimeout=10000 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0005** ` validateDistributionUrl=true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0006** ` zipStoreBase=GRADLE_USER_HOME `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0007** ` zipStorePath=wrapper/dists `
+  - This is one exact configuration setting used by a build tool or service.
+
+## `lint.xml`
+
+This building contains **7 lines**.
+
+- **L0001** ` <?xml version="1.0" encoding="utf-8"?> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0002** ` <lint> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0003** `     <!-- AGP 9.5 reports a Windows drive-letter false positive even when sdk.dir is relative. --> `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0004** `     <issue id="PropertyEscape"> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0005** `         <ignore path="local.properties" /> `
+  - This opens an Android or XML label and gives it the settings written here.
+- **L0006** `     </issue> `
+  - This closes the XML label opened above.
+- **L0007** ` </lint> `
+  - This closes the XML label opened above.
+
+## `local.properties`
+
+This building contains **1 lines**.
+
+- **L0001** ` sdk.dir=work/android-sdk2 `
+  - This is one exact configuration setting used by a build tool or service.
+
+## `local.properties.example`
+
+This building contains **3 lines**.
+
+- **L0001** ` # Use a Windows path such as C\:\\Users\\you\\AppData\\Local\\Android\\Sdk `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` # or a Unix path such as /home/you/Android/Sdk. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0003** ` sdk.dir=REPLACE_WITH_ANDROID_SDK_PATH `
+  - This stores the value on the right under the name or setting on the left.
+
+## `scripts/build-apks.ps1`
+
+This building contains **35 lines**.
+
+- **L0001** ` [CmdletBinding()] `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0002** ` param( `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0003** `     [string] $OutputDirectory = (Join-Path (Resolve-Path (Join-Path $PSScriptRoot '..')).Path 'artifacts') `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0004** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0005** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0006** ` $ErrorActionPreference = 'Stop' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0007** ` $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0008** ` & (Join-Path $PSScriptRoot 'verify-repository.ps1') `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0009** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0010** ` $Wrapper = Join-Path $Root 'gradlew.bat' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0011** ` if (Test-Path -LiteralPath $Wrapper -PathType Leaf) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0012** `     $Gradle = $Wrapper `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0013** ` } elseif (Get-Command gradle -ErrorAction SilentlyContinue) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0014** `     $Gradle = 'gradle' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0015** ` } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0016** `     throw 'Neither gradlew.bat nor Gradle on PATH was found.' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0017** ` } `
+  - This closes the little box that was opened earlier.
+- **L0018** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0019** ` $Tasks = @( `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0020** `     '--no-daemon', '--no-build-cache', '--no-watch-fs', '--stacktrace', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0021** `     ':app-public:lintDebug', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0022** `     ':app-management:lintDebug', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0023** `     ':core:common:lintDebug', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0024** `     ':core:designsystem:lintDebug', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0025** `     ':app-public:testDebugUnitTest', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0026** `     ':app-management:testDebugUnitTest', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0027** `     ':core:common:testDebugUnitTest', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0028** `     ':core:designsystem:testDebugUnitTest', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0029** `     ':app-public:assembleDebug', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0030** `     ':app-management:assembleDebug' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0031** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0032** ` & $Gradle @Tasks `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0033** ` if ($LASTEXITCODE -ne 0) { throw "Gradle failed with exit code $LASTEXITCODE." } `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0034** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0035** ` & (Join-Path $PSScriptRoot 'verify-apks.ps1') -OutputDirectory $OutputDirectory `
+  - This is one step in an automation recipe for checking or building the project.
+
+## `scripts/build-apks.sh`
+
+This building contains **30 lines**.
+
+- **L0001** ` #!/usr/bin/env bash `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` set -euo pipefail `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0005** ` OUTPUT_DIR="${1:-$ROOT/artifacts}" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0006** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0007** ` bash "$ROOT/scripts/verify-repository.sh" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` if [[ -x "$ROOT/gradlew" ]]; then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0010** `   GRADLE=("$ROOT/gradlew") `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0011** ` elif command -v gradle >/dev/null 2>&1; then `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0012** `   GRADLE=(gradle) `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0013** ` else `
+  - This says what to do when the earlier safety question was not true.
+- **L0014** `   printf 'ERROR: Neither an executable Gradle wrapper nor Gradle on PATH was found.\n' >&2 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0015** `   exit 1 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0016** ` fi `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0017** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0018** ` "${GRADLE[@]}" --no-daemon --stacktrace \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0019** `   :app-public:lintDebug \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0020** `   :app-management:lintDebug \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0021** `   :core:common:lintDebug \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0022** `   :core:designsystem:lintDebug \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0023** `   :app-public:testDebugUnitTest \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0024** `   :app-management:testDebugUnitTest \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0025** `   :core:common:testDebugUnitTest \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0026** `   :core:designsystem:testDebugUnitTest \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0027** `   :app-public:assembleDebug \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0028** `   :app-management:assembleDebug `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0029** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0030** ` bash "$ROOT/scripts/verify-apks.sh" "$OUTPUT_DIR" `
+  - This is one step in an automation recipe for checking or building the project.
+
+## `scripts/generate_line_guide.py`
+
+This building contains **184 lines**.
+
+- **L0001** ` """Generate a child-friendly explanation beside every source line in the repository.""" `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` from __future__ import annotations `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0004** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0005** ` import re `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` from pathlib import Path `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` ROOT = Path(__file__).resolve().parents[1] `
+  - This stores the value on the right under the name or setting on the left.
+- **L0010** ` OUTPUT = ROOT / "docs" / "LINE_BY_LINE.md" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0011** ` EXTENSIONS = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0012** `     ".kt", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** `     ".kts", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `     ".py", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** `     ".pro", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** `     ".example", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** `     ".xml", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0018** `     ".sql", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0019** `     ".ts", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** `     ".json", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** `     ".toml", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** `     ".yml", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0023** `     ".yaml", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0024** `     ".sh", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0025** `     ".ps1", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `     ".properties", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** ` } `
+  - This closes the little box that was opened earlier.
+- **L0028** ` SKIP_PARTS = { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0029** `     ".git", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0030** `     ".gradle", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0031** `     "build", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0032** `     "dist", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `     "node_modules", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0034** `     "outputs", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0035** `     "tmp", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0036** `     "work", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** `     "__pycache__", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0038** ` } `
+  - This closes the little box that was opened earlier.
+- **L0039** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0040** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0041** ` def simple_explanation(line: str, suffix: str) -> str: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0042** `     stripped = line.strip() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0043** `     if not stripped: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0044** `         return "This empty line gives the code some breathing room, like a space between picture-book pages." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0045** `     if stripped.startswith(("//", "#", "--", "<!--", "*")): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0046** `         return "This is a note for people. The computer does not treat it as an app instruction." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0047** `     if stripped in {"{", "[", "("} or stripped.endswith(" {"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0048** `         return "This opens a little box that keeps the next related instructions together." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0049** `     if stripped in {"}", "]", ")", "},", "],", ");"}: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0050** `         return "This closes the little box that was opened earlier." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0051** `     if stripped.startswith("package "): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0052** `         return "This tells Android which named drawer this Kotlin file belongs in." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0053** `     if stripped.startswith("import "): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0054** `         return "This brings in a ready-made tool so this file can use it without spelling its whole address." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0055** `     if stripped.startswith("plugins"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0056** `         return "This starts the list of build helpers Gradle should use." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0057** `     if stripped.startswith("id(") or stripped.startswith("kotlin("): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0058** `         return "This chooses one exact build helper and pins its version when shown." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0059** `     if stripped.startswith("android {"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0060** `         return "This opens Android's build-settings box for this module." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0061** `     if stripped.startswith("dependencies"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0062** `         return "This opens the shopping list of trusted code libraries this module needs." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0063** `     if "implementation(" in stripped: `
+  - This adds a library or shared module that the app needs while it runs.
+- **L0064** `         return "This adds a library or shared module that the app needs while it runs." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0065** `     if "testImplementation(" in stripped or "androidTestImplementation(" in stripped: `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0066** `         return "This adds a tool used only by tests, not by the normal app." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0067** `     if stripped.startswith("namespace"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0068** `         return "This gives generated Android code a unique family name." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0069** `     if stripped.startswith("applicationId"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0070** `         return "This is the app's unique name on an Android device." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0071** `     if stripped.startswith(("minSdk", "targetSdk", "compileSdk")): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0072** `         return "This chooses which Android versions may run or compile the app." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0073** `     if stripped.startswith(("versionCode", "versionName")): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0074** `         return "This labels this app release so Android and people know which version it is." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0075** `     if stripped.startswith("@"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0076** `         return "This is a small label that tells Android or Kotlin to handle the next piece in a special way." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0077** `     if re.search(r"\b(data class|class|interface)\b", stripped): `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0078** `         return "This draws a reusable blueprint for making a particular kind of thing." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0079** `     if stripped.startswith("enum class"): `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0080** `         return "This makes a safe list where only the named choices are allowed." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0081** `     if stripped.startswith("object "): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0082** `         return "This makes one shared helper box instead of making many copies." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0083** `     if re.search(r"\bfun\s+\w+", stripped): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0084** `         return "This starts a named job the program can ask to run." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0085** `     if re.search(r"\b(val|var)\s+\w+", stripped): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0086** `         if " val " in f" {stripped} " or stripped.startswith("val "): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0087** `             return "This gives a name to a value that this code will read later." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0088** `         return "This gives a name to a value that is allowed to change later." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0089** `     if stripped.startswith("if ") or stripped.startswith("if("): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0090** `         return "This is a safety gate: the next instruction runs only when the question is true." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0091** `     if stripped.startswith("else"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0092** `         return "This says what to do when the earlier safety question was not true." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0093** `     if stripped.startswith("when"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0094** `         return "This chooses one path from several clearly named possibilities." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0095** `     if stripped.startswith("for") or "forEach" in stripped: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0096** `         return "This repeats the same careful job for every item in a list." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0097** `     if stripped.startswith("return"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0098** `         return "This hands the finished answer back to whoever asked for it." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0099** `     if "require(" in stripped: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0100** `         return "This is a guardrail. It stops immediately if an important rule is broken." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0101** `     if "StateFlow" in stripped or "MutableStateFlow" in stripped: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0102** `         return "This is a live noticeboard: when its value changes, watching screens can redraw." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0103** `     if "onClick" in stripped: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0104** `         return "This says which job to run when a person taps this control." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0105** `     if stripped.startswith("Text(") or "Text(" in stripped: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0106** `         return "This puts readable words on the screen." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0107** `     if stripped.startswith("Icon(") or "Icon(" in stripped: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0108** `         return "This puts a small meaningful picture on the screen." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0109** `     if suffix == ".xml": `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0110** `         if stripped.startswith("<") and not stripped.startswith("</"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0111** `             return "This opens an Android or XML label and gives it the settings written here." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0112** `         if stripped.startswith("</"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0113** `             return "This closes the XML label opened above." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0114** `     if suffix == ".sql": `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0115** `         upper = stripped.upper() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0116** `         if upper.startswith("CREATE TABLE"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0117** `             return "This creates a new locked, labelled drawer in the database." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0118** `         if upper.startswith("CREATE OR REPLACE FUNCTION"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0119** `             return "This creates a database job that applies important rules close to the data." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0120** `         if upper.startswith("ALTER TABLE"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0121** `             return "This changes a database drawer, often to turn on a security lock." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0122** `         if upper.startswith("CREATE POLICY"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0123** `             return "This adds a Row Level Security rule describing exactly who may touch certain rows." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0124** `         if upper.startswith(("GRANT ", "REVOKE ")): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0125** `             return "This gives or removes a database permission." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0126** `         if upper.startswith("INSERT INTO"): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0127** `             return "This places a controlled record into a database drawer." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0128** `         if upper.startswith("SELECT "): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0129** `             return "This asks the database to read only the requested information." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0130** `     if suffix in {".json", ".toml", ".yml", ".yaml", ".properties"}: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0131** `         return "This is one exact configuration setting used by a build tool or service." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0132** `     if suffix in {".sh", ".ps1"}: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0133** `         return "This is one step in an automation recipe for checking or building the project." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0134** `     if "=" in stripped: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0135** `         return "This stores the value on the right under the name or setting on the left." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0136** `     return "This is one small instruction that helps the surrounding block finish its job." `
+  - This hands the finished answer back to whoever asked for it.
+- **L0137** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0138** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0139** ` def source_files() -> list[Path]: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0140** `     files: list[Path] = [] `
+  - This stores the value on the right under the name or setting on the left.
+- **L0141** `     for path in ROOT.rglob("*"): `
+  - This repeats the same careful job for every item in a list.
+- **L0142** `         if not path.is_file() or path.suffix.lower() not in EXTENSIONS: `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0143** `             continue `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0144** `         relative = path.relative_to(ROOT) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0145** `         if any(part in SKIP_PARTS for part in relative.parts): `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0146** `             continue `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0147** `         files.append(path) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0148** `     return sorted(files, key=lambda path: path.relative_to(ROOT).as_posix().lower()) `
+  - This hands the finished answer back to whoever asked for it.
+- **L0149** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0150** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0151** ` def safe_code(line: str) -> str: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0152** `     return line.replace("ˋ", "ˋ") if line else "(blank)" `
+  - This hands the finished answer back to whoever asked for it.
+- **L0153** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0154** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0155** ` def main() -> None: `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0156** `     files = source_files() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0157** `     output: list[str] = [ `
+  - This stores the value on the right under the name or setting on the left.
+- **L0158** `         "# LongLiv Assist - every code line explained simply", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0159** `         "", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0160** `         "Think of the whole project as a small town. Each file is a building, each class is a room, " `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0161** `         "and each function is a helper with one job. This guide includes every line in the hand-written " `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0162** `         "Kotlin, Gradle, XML, SQL, TypeScript, configuration, and automation source. Generated files, " `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0163** `         "third-party packages, PDFs, and documentation prose are intentionally excluded.", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0164** `         "", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0165** `         f"Files explained: **{len(files)}**.", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0166** `         "", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0167** `     ] `
+  - This closes the little box that was opened earlier.
+- **L0168** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0169** `     for path in files: `
+  - This repeats the same careful job for every item in a list.
+- **L0170** `         relative = path.relative_to(ROOT).as_posix() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0171** `         lines = path.read_text(encoding="utf-8", errors="replace").splitlines() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0172** `         output.extend([f"## ˋ{relative}ˋ", "", f"This building contains **{len(lines)} lines**.", ""]) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0173** `         for number, line in enumerate(lines, start=1): `
+  - This repeats the same careful job for every item in a list.
+- **L0174** `             output.append(f"- **L{number:04d}** ˋ {safe_code(line)} ˋ") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0175** `             output.append(f"  - {simple_explanation(line, path.suffix.lower())}") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0176** `         output.append("") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0177** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0178** `     OUTPUT.parent.mkdir(parents=True, exist_ok=True) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0179** `     OUTPUT.write_text("\n".join(output) + "\n", encoding="utf-8") `
+  - This stores the value on the right under the name or setting on the left.
+- **L0180** `     print(f"Wrote {OUTPUT} with {len(files)} files explained") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0181** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0182** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0183** ` if __name__ == "__main__": `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0184** `     main() `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `scripts/verify-apks.ps1`
+
+This building contains **73 lines**.
+
+- **L0001** ` [CmdletBinding()] `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0002** ` param( `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0003** `     [string] $OutputDirectory = (Join-Path (Resolve-Path (Join-Path $PSScriptRoot '..')).Path 'artifacts') `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0004** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0005** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0006** ` $ErrorActionPreference = 'Stop' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0007** ` $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0008** ` New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0009** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0010** ` function Find-SdkTool([string] $Name) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0011** `     $Command = Get-Command $Name -ErrorAction SilentlyContinue `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0012** `     if ($Command) { return $Command.Source } `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0013** `     $Sdk = if ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { $env:ANDROID_HOME } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0014** `     if (-not $Sdk) { throw "Android SDK is not configured; cannot find $Name." } `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0015** `     $Tool = Get-ChildItem -LiteralPath $Sdk -Recurse -File -ErrorAction SilentlyContinue | `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0016** `         Where-Object { $_.Name -in @($Name, "$Name.bat", "$Name.exe") } | `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0017** `         Sort-Object FullName | Select-Object -Last 1 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0018** `     if (-not $Tool) { throw "$Name was not found below $Sdk." } `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0019** `     return $Tool.FullName `
+  - This hands the finished answer back to whoever asked for it.
+- **L0020** ` } `
+  - This closes the little box that was opened earlier.
+- **L0021** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0022** ` $ApkAnalyzer = Find-SdkTool 'apkanalyzer' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0023** ` $ApkSigner = Find-SdkTool 'apksigner' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0024** ` $Report = Join-Path $OutputDirectory 'verification-report.txt' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0025** ` Set-Content -LiteralPath $Report -Value '' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0026** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0027** ` function Read-ApkValue([string] $Apk, [string] $Property) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0028** `     $Value = & $ApkAnalyzer manifest $Property $Apk `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0029** `     if ($LASTEXITCODE -ne 0) { throw "apkanalyzer failed reading $Property from $Apk." } `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0030** `     return ($Value | Out-String).Trim() `
+  - This hands the finished answer back to whoever asked for it.
+- **L0031** ` } `
+  - This closes the little box that was opened earlier.
+- **L0032** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0033** ` function Verify-Apk([string] $SourceApk, [string] $OutputName, [string] $ExpectedApplicationId) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0034** `     if (-not (Test-Path -LiteralPath $SourceApk -PathType Leaf)) { throw "APK is missing: $SourceApk" } `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0035** `     $Values = @{ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0036** `         ApplicationId = Read-ApkValue $SourceApk 'application-id' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0037** `         VersionName = Read-ApkValue $SourceApk 'version-name' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0038** `         VersionCode = Read-ApkValue $SourceApk 'version-code' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0039** `         MinSdk = Read-ApkValue $SourceApk 'min-sdk' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0040** `         TargetSdk = Read-ApkValue $SourceApk 'target-sdk' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0041** `     } `
+  - This closes the little box that was opened earlier.
+- **L0042** `     $Expected = @{ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0043** `         ApplicationId = $ExpectedApplicationId `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0044** `         VersionName = '0.4.0-staging' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0045** `         VersionCode = '40' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0046** `         MinSdk = '26' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0047** `         TargetSdk = '36' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0048** `     } `
+  - This closes the little box that was opened earlier.
+- **L0049** `     foreach ($Key in $Expected.Keys) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0050** `         if ($Values[$Key] -ne $Expected[$Key]) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0051** `             throw "$OutputName $Key is '$($Values[$Key])'; expected '$($Expected[$Key])'." `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0052** `         } `
+  - This closes the little box that was opened earlier.
+- **L0053** `     } `
+  - This closes the little box that was opened earlier.
+- **L0054** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0055** `     $OutputApk = Join-Path $OutputDirectory $OutputName `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0056** `     Copy-Item -LiteralPath $SourceApk -Destination $OutputApk -Force `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0057** `     $SignatureReport = Join-Path $OutputDirectory ($OutputName -replace '\.apk$', '-signature.txt') `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0058** `     & $ApkSigner verify --verbose --print-certs $OutputApk | Set-Content -LiteralPath $SignatureReport `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0059** `     if ($LASTEXITCODE -ne 0) { throw "Signature verification failed for $OutputName." } `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0060** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0061** `     $Digest = (Get-FileHash -LiteralPath $OutputApk -Algorithm SHA256).Hash.ToLowerInvariant() `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0062** `     Set-Content -LiteralPath "$OutputApk.sha256" -Value "$Digest  $OutputName" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0063** `     $Line = "$OutputNameˋ: id=$($Values.ApplicationId) versionName=$($Values.VersionName) versionCode=$($Values.VersionCode) minSdk=$($Values.MinSdk) targetSdk=$($Values.TargetSdk) sha256=$Digest" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0064** `     Add-Content -LiteralPath $Report -Value $Line `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0065** `     Write-Host $Line `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0066** ` } `
+  - This closes the little box that was opened earlier.
+- **L0067** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0068** ` Verify-Apk (Join-Path $Root 'app-public/build/outputs/apk/debug/app-public-debug.apk') ˋ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0069** `     'LongLiv_Assist_v0.4.0-debug.apk' 'in.bsocio.longlivassist.staging' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0070** ` Verify-Apk (Join-Path $Root 'app-management/build/outputs/apk/debug/app-management-debug.apk') ˋ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0071** `     'LongLiv_Management_v0.4.0-debug.apk' 'in.bsocio.longlivmanagement.staging' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0072** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0073** ` Write-Host "Verified APKs and SHA-256 sidecars are in $OutputDirectory" `
+  - This is one step in an automation recipe for checking or building the project.
+
+## `scripts/verify-apks.sh`
+
+This building contains **64 lines**.
+
+- **L0001** ` #!/usr/bin/env bash `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` set -euo pipefail `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0005** ` OUTPUT_DIR="${1:-$ROOT/artifacts}" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0006** ` mkdir -p "$OUTPUT_DIR" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0007** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0008** ` find_sdk_tool() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0009** `   local tool="$1" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0010** `   if command -v "$tool" >/dev/null 2>&1; then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0011** `     command -v "$tool" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0012** `     return `
+  - This hands the finished answer back to whoever asked for it.
+- **L0013** `   fi `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0014** `   local sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0015** `   [[ -n "$sdk" ]] || return 1 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0016** `   find "$sdk" -type f \( -name "$tool" -o -name "$tool.bat" \) 2>/dev/null | sort -V | tail -n 1 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0017** ` } `
+  - This closes the little box that was opened earlier.
+- **L0018** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0019** ` APKANALYZER="$(find_sdk_tool apkanalyzer || true)" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0020** ` APKSIGNER="$(find_sdk_tool apksigner || true)" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0021** ` [[ -n "$APKANALYZER" ]] || { printf 'ERROR: apkanalyzer was not found.\n' >&2; exit 1; } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0022** ` [[ -n "$APKSIGNER" ]] || { printf 'ERROR: apksigner was not found.\n' >&2; exit 1; } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0023** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0024** ` REPORT="$OUTPUT_DIR/verification-report.txt" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0025** ` : > "$REPORT" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0026** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0027** ` verify_one() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0028** `   local source_apk="$1" output_name="$2" expected_id="$3" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0029** `   [[ -f "$source_apk" ]] || { printf 'ERROR: APK is missing: %s\n' "$source_apk" >&2; exit 1; } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0030** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0031** `   local application_id version_name version_code min_sdk target_sdk `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0032** `   application_id="$($APKANALYZER manifest application-id "$source_apk" | tr -d '\r')" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0033** `   version_name="$($APKANALYZER manifest version-name "$source_apk" | tr -d '\r')" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0034** `   version_code="$($APKANALYZER manifest version-code "$source_apk" | tr -d '\r')" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0035** `   min_sdk="$($APKANALYZER manifest min-sdk "$source_apk" | tr -d '\r')" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0036** `   target_sdk="$($APKANALYZER manifest target-sdk "$source_apk" | tr -d '\r')" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0037** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0038** `   [[ "$application_id" == "$expected_id" ]] || { printf 'ERROR: applicationId is %s; expected %s.\n' "$application_id" "$expected_id" >&2; exit 1; } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0039** `   [[ "$version_name" == '0.4.0-staging' ]] || { printf 'ERROR: versionName is %s; expected 0.4.0-staging.\n' "$version_name" >&2; exit 1; } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0040** `   [[ "$version_code" == '40' ]] || { printf 'ERROR: versionCode is %s; expected 40.\n' "$version_code" >&2; exit 1; } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0041** `   [[ "$min_sdk" == '26' ]] || { printf 'ERROR: minSdk is %s; expected 26.\n' "$min_sdk" >&2; exit 1; } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0042** `   [[ "$target_sdk" == '36' ]] || { printf 'ERROR: targetSdk is %s; expected 36.\n' "$target_sdk" >&2; exit 1; } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0043** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0044** `   local output_apk="$OUTPUT_DIR/$output_name" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0045** `   cp "$source_apk" "$output_apk" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0046** `   "$APKSIGNER" verify --verbose --print-certs "$output_apk" > "$OUTPUT_DIR/${output_name%.apk}-signature.txt" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0047** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0048** `   local digest `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0049** `   if command -v sha256sum >/dev/null 2>&1; then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0050** `     digest="$(sha256sum "$output_apk" | awk '{print tolower($1)}')" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0051** `   else `
+  - This says what to do when the earlier safety question was not true.
+- **L0052** `     digest="$(shasum -a 256 "$output_apk" | awk '{print tolower($1)}')" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0053** `   fi `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0054** `   printf '%s  %s\n' "$digest" "$output_name" > "$output_apk.sha256" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0055** `   printf '%s: id=%s versionName=%s versionCode=%s minSdk=%s targetSdk=%s sha256=%s\n' \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0056** `     "$output_name" "$application_id" "$version_name" "$version_code" "$min_sdk" "$target_sdk" "$digest" | tee -a "$REPORT" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0057** ` } `
+  - This closes the little box that was opened earlier.
+- **L0058** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0059** ` verify_one "$ROOT/app-public/build/outputs/apk/debug/app-public-debug.apk" \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0060** `   'LongLiv_Assist_v0.4.0-debug.apk' 'in.bsocio.longlivassist.staging' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0061** ` verify_one "$ROOT/app-management/build/outputs/apk/debug/app-management-debug.apk" \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0062** `   'LongLiv_Management_v0.4.0-debug.apk' 'in.bsocio.longlivmanagement.staging' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0063** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0064** ` printf 'Verified APKs and SHA-256 sidecars are in %s\n' "$OUTPUT_DIR" `
+  - This is one step in an automation recipe for checking or building the project.
+
+## `scripts/verify-repository.ps1`
+
+This building contains **96 lines**.
+
+- **L0001** ` [CmdletBinding()] `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0002** ` param() `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` $ErrorActionPreference = 'Stop' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0005** ` $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0006** ` $Failures = [System.Collections.Generic.List[string]]::new() `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0007** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0008** ` function Require-File([string] $RelativePath) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0009** `     if (-not (Test-Path -LiteralPath (Join-Path $Root $RelativePath) -PathType Leaf)) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `         $Failures.Add("Required file is missing: $RelativePath") `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0011** `     } `
+  - This closes the little box that was opened earlier.
+- **L0012** ` } `
+  - This closes the little box that was opened earlier.
+- **L0013** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0014** ` function Require-Text([string] $RelativePath, [string] $Pattern, [string] $Description) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0015** `     $Path = Join-Path $Root $RelativePath `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0016** `     if (-not (Test-Path -LiteralPath $Path -PathType Leaf) -or `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0017** `         -not ([regex]::IsMatch((Get-Content -LiteralPath $Path -Raw), $Pattern))) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0018** `         $Failures.Add("$Description ($RelativePath)") `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0019** `     } `
+  - This closes the little box that was opened earlier.
+- **L0020** ` } `
+  - This closes the little box that was opened earlier.
+- **L0021** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0022** ` @( `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0023** `     'settings.gradle.kts', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0024** `     'build.gradle.kts', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0025** `     'app-public/build.gradle.kts', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0026** `     'app-public/src/main/AndroidManifest.xml', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0027** `     'app-management/build.gradle.kts', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0028** `     'app-management/src/main/AndroidManifest.xml', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0029** `     'core/common/build.gradle.kts', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0030** `     'core/designsystem/build.gradle.kts' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0031** ` ) | ForEach-Object { Require-File $_ } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0032** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0033** ` @(':app-public', ':app-management', ':core:common', ':core:designsystem') | ForEach-Object { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0034** `     Require-Text 'settings.gradle.kts' ([regex]::Escape($_)) "settings.gradle.kts must include $_" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0035** ` } `
+  - This closes the little box that was opened earlier.
+- **L0036** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0037** ` Require-Text 'app-public/build.gradle.kts' 'applicationId\s*=\s*"in\.bsocio\.longlivassist"' ˋ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0038** `     'Public applicationId must be in.bsocio.longlivassist' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0039** ` Require-Text 'app-management/build.gradle.kts' 'applicationId\s*=\s*"in\.bsocio\.longlivmanagement"' ˋ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0040** `     'Management applicationId must be in.bsocio.longlivmanagement' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0041** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0042** ` foreach ($Module in @('app-public', 'app-management')) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0043** `     $BuildFile = "$Module/build.gradle.kts" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0044** `     Require-Text $BuildFile 'compileSdk\s*=\s*36' "$Module compileSdk must be 36" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0045** `     Require-Text $BuildFile 'minSdk\s*=\s*26' "$Module minSdk must be 26" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0046** `     Require-Text $BuildFile 'targetSdk\s*=\s*36' "$Module targetSdk must be 36" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0047** `     Require-Text $BuildFile 'versionCode\s*=\s*40' "$Module versionCode must be 40" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0048** `     Require-Text $BuildFile 'versionName\s*=\s*"0\.4\.0"' "$Module versionName must be 0.4.0" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0049** ` } `
+  - This closes the little box that was opened earlier.
+- **L0050** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0051** ` if ((Get-Content -LiteralPath (Join-Path $Root 'build.gradle.kts') -Raw) -match 'org\.jetbrains\.kotlin\.android') { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0052** `     Require-Text 'gradle.properties' '(?m)^android\.builtInKotlin=false$' ˋ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0053** `         'AGP 9.x requires opting out of built-in Kotlin while kotlin-android is applied' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0054** `     Require-Text 'gradle.properties' '(?m)^android\.newDsl=false$' ˋ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0055** `         'kotlin-android is incompatible with the AGP 9.x new DSL' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0056** ` } `
+  - This closes the little box that was opened earlier.
+- **L0057** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0058** ` $SecretPattern = '(sb_secret_|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0059** ` $SourceDirectories = @( `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0060** `     '.github', 'ai-skills', 'app-management', 'app-public', 'backend', 'core', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0061** `     'demo-portal', 'scripts', 'supabase', 'tests' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0062** ` ) | ForEach-Object { Join-Path $Root $_ } | Where-Object { Test-Path -LiteralPath $_ } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0063** ` $SecretFiles = @( `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0064** `     Get-ChildItem -LiteralPath $Root -File -ErrorAction SilentlyContinue `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0065** `     Get-ChildItem -LiteralPath $SourceDirectories -Recurse -File -ErrorAction SilentlyContinue `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0066** ` ) `
+  - This closes the little box that was opened earlier.
+- **L0067** ` $SecretMatches = $SecretFiles | Where-Object { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0068** `     $_.FullName -notmatch '[\\/](\.git|\.gradle|build|artifacts|dist|node_modules|outputs|tmp|work)[\\/]' -and `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0069** `     $_.Name -ne '.env.example' -and $_.Extension -ne '.md' -and `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0070** `     $_.Name -notin @('verify-repository.sh', 'verify-repository.ps1') -and `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0071** `     ($_.Name -like '.env*' -or $_.Extension -in @( `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0072** `         '.kt', '.kts', '.java', '.xml', '.toml', '.json', '.yaml', '.yml', '.properties', `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0073** `         '.sql', '.js', '.ts', '.tsx', '.sh', '.ps1' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0074** `     )) `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0075** ` } | Select-String -Pattern $SecretPattern `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0076** ` $MobileSecretRefs = Get-ChildItem -LiteralPath @( `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0077** `     (Join-Path $Root 'app-public'), `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0078** `     (Join-Path $Root 'app-management'), `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0079** `     (Join-Path $Root 'core') `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0080** ` ) -Recurse -File -Include @('*.kt', '*.kts', '*.java', '*.xml') -ErrorAction SilentlyContinue | `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0081** `     Select-String -Pattern 'SUPABASE_SERVICE_ROLE_KEY' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0082** ` if ($MobileSecretRefs) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0083** `     $MobileSecretRefs | ForEach-Object { Write-Error $_.ToString() -ErrorAction Continue } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0084** `     $Failures.Add('A server-only Supabase credential name is referenced by mobile source') `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0085** ` } `
+  - This closes the little box that was opened earlier.
+- **L0086** ` if ($SecretMatches) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0087** `     $SecretMatches | ForEach-Object { Write-Error $_.ToString() -ErrorAction Continue } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0088** `     $Failures.Add('A server credential or private key marker exists in distributable source') `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0089** ` } `
+  - This closes the little box that was opened earlier.
+- **L0090** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0091** ` if ($Failures.Count -gt 0) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0092** `     $Failures | ForEach-Object { Write-Error $_ -ErrorAction Continue } `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0093** `     throw "Repository contract failed with $($Failures.Count) error(s)." `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0094** ` } `
+  - This closes the little box that was opened earlier.
+- **L0095** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0096** ` Write-Host 'Repository contract verified: modules, IDs, SDK levels, and v0.4.0 metadata.' `
+  - This is one step in an automation recipe for checking or building the project.
+
+## `scripts/verify-repository.sh`
+
+This building contains **85 lines**.
+
+- **L0001** ` #!/usr/bin/env bash `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` set -euo pipefail `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0005** ` failures=0 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0006** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0007** ` fail() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0008** `   printf 'ERROR: %s\n' "$*" >&2 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0009** `   failures=$((failures + 1)) `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0010** ` } `
+  - This closes the little box that was opened earlier.
+- **L0011** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0012** ` require_file() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0013** `   [[ -f "$ROOT/$1" ]] || fail "Required file is missing: $1" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0014** ` } `
+  - This closes the little box that was opened earlier.
+- **L0015** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0016** ` require_text() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0017** `   local file="$1" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0018** `   local pattern="$2" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0019** `   local description="$3" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0020** `   if [[ ! -f "$ROOT/$file" ]] || ! grep -Eq "$pattern" "$ROOT/$file"; then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0021** `     fail "$description ($file)" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0022** `   fi `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0023** ` } `
+  - This closes the little box that was opened earlier.
+- **L0024** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0025** ` require_file settings.gradle.kts `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0026** ` require_file build.gradle.kts `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0027** ` require_file app-public/build.gradle.kts `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0028** ` require_file app-public/src/main/AndroidManifest.xml `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0029** ` require_file app-management/build.gradle.kts `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0030** ` require_file app-management/src/main/AndroidManifest.xml `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0031** ` require_file core/common/build.gradle.kts `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0032** ` require_file core/designsystem/build.gradle.kts `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0033** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0034** ` for module in ':app-public' ':app-management' ':core:common' ':core:designsystem'; do `
+  - This repeats the same careful job for every item in a list.
+- **L0035** `   require_text settings.gradle.kts "[\"']${module}[\"']" "settings.gradle.kts must include ${module}" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0036** ` done `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0037** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0038** ` require_text app-public/build.gradle.kts 'applicationId[[:space:]]*=[[:space:]]*"in\.bsocio\.longlivassist"' \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0039** `   'Public applicationId must be in.bsocio.longlivassist' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0040** ` require_text app-management/build.gradle.kts 'applicationId[[:space:]]*=[[:space:]]*"in\.bsocio\.longlivmanagement"' \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0041** `   'Management applicationId must be in.bsocio.longlivmanagement' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0042** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0043** ` for module in app-public app-management; do `
+  - This repeats the same careful job for every item in a list.
+- **L0044** `   build_file="$module/build.gradle.kts" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0045** `   require_text "$build_file" 'compileSdk[[:space:]]*=[[:space:]]*36' "$module compileSdk must be 36" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0046** `   require_text "$build_file" 'minSdk[[:space:]]*=[[:space:]]*26' "$module minSdk must be 26" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0047** `   require_text "$build_file" 'targetSdk[[:space:]]*=[[:space:]]*36' "$module targetSdk must be 36" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0048** `   require_text "$build_file" 'versionCode[[:space:]]*=[[:space:]]*40' "$module versionCode must be 40" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0049** `   require_text "$build_file" 'versionName[[:space:]]*=[[:space:]]*"0\.4\.0"' "$module versionName must be 0.4.0" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0050** ` done `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0051** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0052** ` if grep -q 'org.jetbrains.kotlin.android' "$ROOT/build.gradle.kts"; then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0053** `   require_text gradle.properties '^android\.builtInKotlin=false$' \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0054** `     'AGP 9.x requires opting out of built-in Kotlin while kotlin-android is applied' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0055** `   require_text gradle.properties '^android\.newDsl=false$' \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0056** `     'kotlin-android is incompatible with the AGP 9.x new DSL' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0057** ` fi `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0058** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0059** ` # Never allow server/admin credentials into a mobile or web source tree. The `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0060** ` # names are checked rather than values so redacted examples remain safe. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0061** ` secret_matches="$(grep -RInE --exclude-dir=.git --exclude-dir=.gradle --exclude-dir=build --exclude-dir=artifacts \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0062** `   --exclude-dir=dist --exclude-dir=node_modules --exclude-dir=outputs --exclude-dir=tmp --exclude-dir=work \ `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0063** `   --exclude='*.md' --exclude='.env.example' --exclude='verify-repository.sh' --exclude='verify-repository.ps1' \ `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0064** `   --include='*.kt' --include='*.kts' --include='*.java' --include='*.xml' --include='*.toml' \ `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0065** `   --include='*.json' --include='*.yaml' --include='*.yml' --include='*.properties' --include='*.sql' \ `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0066** `   --include='*.js' --include='*.ts' --include='*.tsx' --include='*.sh' --include='*.ps1' --include='.env*' \ `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0067** `   '(sb_secret_|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY)' \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0068** `   "$ROOT" || true)" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0069** ` mobile_secret_refs="$(grep -RInE --include='*.kt' --include='*.kts' --include='*.java' --include='*.xml' \ `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0070** `   'SUPABASE_SERVICE_ROLE_KEY' "$ROOT/app-public" "$ROOT/app-management" "$ROOT/core" 2>/dev/null || true)" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0071** ` if [[ -n "$mobile_secret_refs" ]]; then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0072** `   printf '%s\n' "$mobile_secret_refs" >&2 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0073** `   fail 'A server-only Supabase credential name is referenced by mobile source' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0074** ` fi `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0075** ` if [[ -n "$secret_matches" ]]; then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0076** `   printf '%s\n' "$secret_matches" >&2 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0077** `   fail 'A server credential or private key marker exists in distributable source' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0078** ` fi `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0079** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0080** ` if (( failures > 0 )); then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0081** `   printf 'Repository contract failed with %d error(s).\n' "$failures" >&2 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0082** `   exit 1 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0083** ` fi `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0084** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0085** ` printf 'Repository contract verified: modules, IDs, SDK levels, and v0.4.0 metadata.\n' `
+  - This is one step in an automation recipe for checking or building the project.
+
+## `settings.gradle.kts`
+
+This building contains **24 lines**.
+
+- **L0001** ` pluginManagement { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `     repositories { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0003** `         google() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0004** `         mavenCentral() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0005** `         gradlePluginPortal() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** `     } `
+  - This closes the little box that was opened earlier.
+- **L0007** ` } `
+  - This closes the little box that was opened earlier.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` dependencyResolutionManagement { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** `     repositories { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0012** `         google() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** `         mavenCentral() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `     } `
+  - This closes the little box that was opened earlier.
+- **L0015** ` } `
+  - This closes the little box that was opened earlier.
+- **L0016** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0017** ` rootProject.name = "LongLivApp" `
+  - This stores the value on the right under the name or setting on the left.
+- **L0018** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0019** ` include( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** `     ":app-public", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** `     ":app-management", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** `     ":core:common", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0023** `     ":core:designsystem", `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0024** ` ) `
+  - This closes the little box that was opened earlier.
+
+## `supabase/config.toml`
+
+This building contains **11 lines**.
+
+- **L0001** ` project_id = "longliv-local" `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` [api] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0004** ` enabled = true `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0005** ` schemas = ["public"] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0006** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0007** ` [db] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0008** ` major_version = 15 `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0009** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0010** ` [studio] `
+  - This is one exact configuration setting used by a build tool or service.
+- **L0011** ` enabled = true `
+  - This is one exact configuration setting used by a build tool or service.
+
+## `supabase/migrations/202612100001_foundation.sql`
+
+This building contains **62 lines**.
+
+- **L0001** ` -- LongLiv Assist v0.4.0 - PostgreSQL foundation. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` -- All timestamps are timestamptz (stored in UTC). Clients display them in `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0003** ` -- Asia/Kolkata. All money columns use integer paise; floating point is banned. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0004** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0005** ` create extension if not exists pgcrypto; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0007** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0008** `   create type public.app_role as enum ('customer','provider','partner','admin','auditor'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0009** ` exception when duplicate_object then null; end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** `   create type public.verification_status as enum ('pending','approved','rejected','suspended'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** ` exception when duplicate_object then null; end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `   create type public.booking_state as enum ('requested','accepted','paid','working','review','confirmed','released','cancelled'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** ` exception when duplicate_object then null; end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** `   create type public.approval_state as enum ('pending','approved','rejected','executed','cancelled'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0018** ` exception when duplicate_object then null; end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0019** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** `   create type public.payment_state as enum ('created','authorized','captured','failed','refunded','cancelled'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** ` exception when duplicate_object then null; end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0023** `   create type public.payout_state as enum ('pending_approval','approved','processing','paid','failed','cancelled'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0024** ` exception when duplicate_object then null; end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0025** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `   create type public.tracking_state as enum ('pending_consent','active','paused','ended','revoked'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** ` exception when duplicate_object then null; end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0029** `   create type public.ledger_direction as enum ('debit','credit'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0030** ` exception when duplicate_object then null; end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0031** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0032** `   create type public.webhook_state as enum ('received','processed','ignored','failed'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** ` exception when duplicate_object then null; end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0034** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0035** ` create schema if not exists private; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0036** ` revoke all on schema private from public, anon, authenticated; `
+  - This gives or removes a database permission.
+- **L0037** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0038** ` create or replace function private.set_updated_at() `
+  - This creates a database job that applies important rules close to the data.
+- **L0039** ` returns trigger language plpgsql set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0040** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0041** `   new.updated_at := now(); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0042** `   return new; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0043** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0044** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0045** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0046** ` create or replace function private.current_user_id() `
+  - This creates a database job that applies important rules close to the data.
+- **L0047** ` returns uuid language sql stable set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0048** `   select auth.uid() `
+  - This asks the database to read only the requested information.
+- **L0049** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0050** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0051** ` create or replace function private.current_request_id() `
+  - This creates a database job that applies important rules close to the data.
+- **L0052** ` returns text language sql stable set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0053** `   select coalesce(nullif(nullif(current_setting('request.headers', true),'')::jsonb ->> 'x-request-id',''), gen_random_uuid()::text) `
+  - This asks the database to read only the requested information.
+- **L0054** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0055** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0056** ` create or replace function private.jsonb_without_sensitive(input jsonb) `
+  - This creates a database job that applies important rules close to the data.
+- **L0057** ` returns jsonb language sql immutable set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0058** `   select coalesce(input, '{}'::jsonb) - array[ `
+  - This asks the database to read only the requested information.
+- **L0059** `     'phone','phone_e164','phone_ciphertext','email','email_ciphertext','address','address_ciphertext', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0060** `     'token','secret','password','authorization','idempotency_key','beneficiary_ref','payout_beneficiary_ref','frozen_beneficiary_ref' `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0061** `   ] `
+  - This closes the little box that was opened earlier.
+- **L0062** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `supabase/migrations/202612100002_core_schema.sql`
+
+This building contains **262 lines**.
+
+- **L0001** ` -- LongLiv Assist v0.4.0 - normalized application schema. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` create table public.profiles ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0004** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0005** `   user_id uuid unique references auth.users(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** `   display_name text not null check (char_length(display_name) between 1 and 120), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** `   avatar_url text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0008** `   timezone text not null default 'Asia/Kolkata' check (timezone = 'Asia/Kolkata'), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0009** `   is_active boolean not null default true, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** `   updated_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0013** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0014** ` create table public.user_roles ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0015** `   profile_id uuid not null references public.profiles(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** `   role public.app_role not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** `   granted_by uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0018** `   granted_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0019** `   primary key (profile_id, role) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0021** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0022** ` create table public.private_contacts ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0023** `   profile_id uuid primary key references public.profiles(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0024** `   phone_ciphertext bytea, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0025** `   phone_last4 text check (phone_last4 ~ '^[0-9]{4}$'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `   email_ciphertext bytea, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** `   updated_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** `   check (phone_ciphertext is not null or email_ciphertext is not null) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0029** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0030** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0031** ` create table public.contact_access_logs ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0032** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `   actor_profile_id uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0034** `   subject_profile_id uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0035** `   booking_id uuid, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0036** `   reason text not null check (char_length(reason) between 3 and 240), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** `   was_revealed boolean not null default false, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0038** `   request_id text not null default private.current_request_id(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0039** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0040** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0041** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0042** ` create table public.providers ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0043** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0044** `   profile_id uuid not null unique references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0045** `   legal_name text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0046** `   public_bio text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0047** `   verification_status public.verification_status not null default 'pending', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0048** `   active boolean not null default false, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0049** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0050** `   updated_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0051** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0052** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0053** ` create table public.provider_payout_accounts ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0054** `   provider_id uuid primary key references public.providers(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0055** `   beneficiary_ref text not null unique, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0056** `   active boolean not null default true, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0057** `   updated_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0058** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0059** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0060** ` create table public.provider_verifications ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0061** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0062** `   provider_id uuid not null references public.providers(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0063** `   status public.verification_status not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0064** `   evidence_ref text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0065** `   notes text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0066** `   reviewed_by uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0067** `   reviewed_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0068** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0069** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0070** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0071** ` create table public.services ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0072** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0073** `   provider_id uuid not null references public.providers(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0074** `   name text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0075** `   description text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0076** `   provider_price_paise bigint not null check (provider_price_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0077** `   commission_bps integer not null default 2000 check (commission_bps between 0 and 10000), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0078** `   duration_minutes integer not null check (duration_minutes between 15 and 1440), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0079** `   active boolean not null default true, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0080** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0081** `   updated_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0082** `   unique (provider_id, name) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0083** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0084** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0085** ` create table public.provider_availability ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0086** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0087** `   provider_id uuid not null references public.providers(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0088** `   weekday smallint not null check (weekday between 0 and 6), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0089** `   starts_at time not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0090** `   ends_at time not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0091** `   timezone text not null default 'Asia/Kolkata', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0092** `   active boolean not null default true, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0093** `   check (starts_at < ends_at) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0094** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0095** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0096** ` create table public.provider_shifts ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0097** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0098** `   provider_id uuid not null references public.providers(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0099** `   started_at timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0100** `   ended_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0101** `   started_by uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0102** `   check (ended_at is null or ended_at > started_at) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0103** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0104** ` create unique index provider_one_open_shift on public.provider_shifts(provider_id) where ended_at is null; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0105** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0106** ` create table public.provider_agreements ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0107** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0108** `   code text not null unique, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0109** `   title text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0110** `   active boolean not null default true, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0111** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0112** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0113** ` create table public.provider_agreement_versions ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0114** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0115** `   agreement_id uuid not null references public.provider_agreements(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0116** `   version integer not null check (version > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0117** `   body_sha256 text not null check (body_sha256 ~ '^[0-9a-f]{64}$'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0118** `   effective_at timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0119** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0120** `   unique (agreement_id, version) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0121** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0122** ` create table public.provider_agreement_acceptances ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0123** `   provider_id uuid not null references public.providers(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0124** `   agreement_version_id uuid not null references public.provider_agreement_versions(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0125** `   accepted_by uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0126** `   accepted_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0127** `   ip_hash text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0128** `   primary key (provider_id, agreement_version_id) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0129** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0130** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0131** ` create table public.locations ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0132** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0133** `   owner_profile_id uuid not null references public.profiles(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0134** `   label text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0135** `   address_ciphertext bytea, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0136** `   latitude numeric(9,6), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0137** `   longitude numeric(9,6), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0138** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0139** `   updated_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0140** `   check (latitude is null or latitude between -90 and 90), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0141** `   check (longitude is null or longitude between -180 and 180) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0142** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0143** ` create table public.location_history ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0144** `   id bigint generated always as identity primary key, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0145** `   location_id uuid not null references public.locations(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0146** `   latitude numeric(9,6) not null check (latitude between -90 and 90), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0147** `   longitude numeric(9,6) not null check (longitude between -180 and 180), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0148** `   accuracy_meters numeric(8,2) check (accuracy_meters >= 0), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0149** `   captured_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0150** `   source text not null default 'device' `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0151** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0152** ` create table public.tracking_consents ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0153** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0154** `   customer_profile_id uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0155** `   provider_id uuid not null references public.providers(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0156** `   booking_id uuid, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0157** `   granted_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0158** `   revoked_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0159** `   scope text not null default 'active_booking', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0160** `   check (revoked_at is null or revoked_at >= granted_at) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0161** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0162** ` create table public.tracking_sessions ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0163** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0164** `   consent_id uuid not null references public.tracking_consents(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0165** `   shift_id uuid not null references public.provider_shifts(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0166** `   state public.tracking_state not null default 'pending_consent', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0167** `   started_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0168** `   ended_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0169** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0170** `   check (ended_at is null or (started_at is not null and ended_at >= started_at)) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0171** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0172** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0173** ` create table public.bookings ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0174** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0175** `   customer_profile_id uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0176** `   provider_id uuid not null references public.providers(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0177** `   service_id uuid not null references public.services(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0178** `   location_id uuid references public.locations(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0179** `   state public.booking_state not null default 'requested', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0180** `   scheduled_start timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0181** `   scheduled_end timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0182** `   provider_price_paise bigint not null check (provider_price_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0183** `   commission_paise bigint not null check (commission_paise >= 0), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0184** `   customer_total_paise bigint not null check (customer_total_paise = provider_price_paise + commission_paise), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0185** `   currency text not null default 'INR' check (currency = 'INR'), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0186** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0187** `   updated_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0188** `   check (scheduled_end > scheduled_start) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0189** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0190** ` alter table public.contact_access_logs add constraint contact_access_booking_fk foreign key (booking_id) references public.bookings(id) on delete set null; `
+  - This changes a database drawer, often to turn on a security lock.
+- **L0191** ` alter table public.tracking_consents add constraint tracking_consent_booking_fk foreign key (booking_id) references public.bookings(id) on delete cascade; `
+  - This changes a database drawer, often to turn on a security lock.
+- **L0192** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0193** ` create table public.booking_events ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0194** `   id bigint generated always as identity primary key, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0195** `   booking_id uuid not null references public.bookings(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0196** `   from_state public.booking_state, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0197** `   to_state public.booking_state not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0198** `   actor_profile_id uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0199** `   reason text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0200** `   metadata jsonb not null default '{}'::jsonb, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0201** `   request_id text not null default private.current_request_id(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0202** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0203** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0204** ` create table public.booking_reschedules ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0205** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0206** `   booking_id uuid not null references public.bookings(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0207** `   old_start timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0208** `   old_end timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0209** `   proposed_start timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0210** `   proposed_end timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0211** `   requested_by uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0212** `   accepted_by uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0213** `   accepted_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0214** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0215** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0216** ` create table public.booking_drafts ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0217** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0218** `   customer_profile_id uuid not null references public.profiles(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0219** `   payload jsonb not null default '{}'::jsonb, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0220** `   expires_at timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0221** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0222** `   updated_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0223** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0224** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0225** ` create table public.conversations ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0226** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0227** `   booking_id uuid unique references public.bookings(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0228** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0229** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0230** ` create table public.conversation_members ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0231** `   conversation_id uuid not null references public.conversations(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0232** `   profile_id uuid not null references public.profiles(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0233** `   joined_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0234** `   left_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0235** `   primary key (conversation_id, profile_id) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0236** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0237** ` create table public.messages ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0238** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0239** `   conversation_id uuid not null references public.conversations(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0240** `   sender_profile_id uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0241** `   body text not null check (char_length(body) between 1 and 4000), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0242** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0243** `   edited_at timestamptz `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0244** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0245** ` create table public.notifications ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0246** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0247** `   recipient_profile_id uuid not null references public.profiles(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0248** `   kind text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0249** `   payload jsonb not null default '{}'::jsonb, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0250** `   read_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0251** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0252** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0253** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0254** ` create index profiles_user_id_idx on public.profiles(user_id); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0255** ` create index roles_role_idx on public.user_roles(role, profile_id); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0256** ` create index services_provider_idx on public.services(provider_id) where active; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0257** ` create index bookings_customer_idx on public.bookings(customer_profile_id, created_at desc); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0258** ` create index bookings_provider_idx on public.bookings(provider_id, state, scheduled_start); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0259** ` create index booking_events_booking_idx on public.booking_events(booking_id, created_at); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0260** ` create index location_history_lookup_idx on public.location_history(location_id, captured_at desc); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0261** ` create index messages_conversation_idx on public.messages(conversation_id, created_at); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0262** ` create index notifications_unread_idx on public.notifications(recipient_profile_id, created_at desc) where read_at is null; `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `supabase/migrations/202612100003_finance_operations.sql`
+
+This building contains **306 lines**.
+
+- **L0001** ` -- LongLiv Assist v0.4.0 - payments, maker-checker finance, support and AI metadata. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` create table public.payment_orders ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0004** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0005** `   booking_id uuid not null unique references public.bookings(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** `   amount_paise bigint not null check (amount_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** `   currency text not null default 'INR' check (currency = 'INR'), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0008** `   provider_adapter text not null default 'simulation' check (provider_adapter = 'simulation'), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0009** `   state public.payment_state not null default 'created', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** `   idempotency_key text not null unique, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** `   updated_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0014** ` create table public.payment_events ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0015** `   id bigint generated always as identity primary key, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** `   payment_order_id uuid not null references public.payment_orders(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** `   provider_event_id text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0018** `   event_type text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0019** `   payload jsonb not null default '{}'::jsonb, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** `   unique (payment_order_id, provider_event_id) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0023** ` create table public.payments ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0024** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0025** `   payment_order_id uuid not null references public.payment_orders(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `   external_reference text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** `   amount_paise bigint not null check (amount_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** `   state public.payment_state not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0029** `   captured_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0030** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0031** `   unique (payment_order_id, external_reference) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0032** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0033** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0034** ` create table public.financial_approvals ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0035** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0036** `   action_type text not null check (action_type in ('provider_payout','expense','beneficiary_change','refund','adjustment')), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** `   subject_type text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0038** `   subject_id uuid not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0039** `   frozen_amount_paise bigint check (frozen_amount_paise is null or frozen_amount_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0040** `   frozen_beneficiary_ref text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0041** `   state public.approval_state not null default 'pending', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0042** `   maker_profile_id uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0043** `   checker_profile_id uuid references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0044** `   maker_note text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0045** `   checker_note text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0046** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0047** `   checked_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0048** `   executed_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0049** `   check (checker_profile_id is null or checker_profile_id <> maker_profile_id) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0050** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0051** ` create unique index one_pending_approval_per_subject on public.financial_approvals(action_type, subject_type, subject_id) where state = 'pending'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0052** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0053** ` create table public.payout_requests ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0054** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0055** `   provider_id uuid not null references public.providers(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0056** `   booking_id uuid not null unique references public.bookings(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0057** `   amount_paise bigint not null check (amount_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0058** `   beneficiary_ref text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0059** `   state public.payout_state not null default 'pending_approval', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0060** `   requested_by uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0061** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0062** `   updated_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0063** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0064** ` create table public.payouts ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0065** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0066** `   payout_request_id uuid not null unique references public.payout_requests(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0067** `   approval_id uuid not null unique references public.financial_approvals(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0068** `   provider_adapter text not null default 'simulation' check (provider_adapter = 'simulation'), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0069** `   external_reference text not null unique, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0070** `   amount_paise bigint not null check (amount_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0071** `   beneficiary_ref text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0072** `   state public.payout_state not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0073** `   paid_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0074** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0075** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0076** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0077** ` create table public.commission_ledger ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0078** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0079** `   booking_id uuid not null unique references public.bookings(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0080** `   provider_price_paise bigint not null check (provider_price_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0081** `   commission_bps integer not null check (commission_bps between 0 and 10000), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0082** `   commission_paise bigint not null check (commission_paise >= 0), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0083** `   customer_total_paise bigint not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0084** `   beneficiary_profile_id uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0085** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0086** `   check (customer_total_paise = provider_price_paise + commission_paise) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0087** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0088** ` create table public.journals ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0089** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0090** `   reference_type text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0091** `   reference_id uuid not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0092** `   description text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0093** `   posted_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0094** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0095** `   unique (reference_type, reference_id) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0096** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0097** ` create table public.journal_entries ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0098** `   id bigint generated always as identity primary key, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0099** `   journal_id uuid not null references public.journals(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0100** `   account_code text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0101** `   direction public.ledger_direction not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0102** `   amount_paise bigint not null check (amount_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0103** `   currency text not null default 'INR' check (currency = 'INR'), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0104** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0105** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0106** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0107** ` create table public.expenses ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0108** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0109** `   category text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0110** `   description text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0111** `   amount_paise bigint not null check (amount_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0112** `   beneficiary_ref text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0113** `   incurred_at timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0114** `   created_by uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0115** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0116** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0117** ` create table public.expense_approvals ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0118** `   expense_id uuid primary key references public.expenses(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0119** `   approval_id uuid not null unique references public.financial_approvals(id) on delete restrict `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0120** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0121** ` create table public.beneficiary_changes ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0122** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0123** `   provider_id uuid not null references public.providers(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0124** `   old_beneficiary_ref text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0125** `   new_beneficiary_ref text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0126** `   requested_by uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0127** `   approval_id uuid unique references public.financial_approvals(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0128** `   applied_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0129** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0130** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0131** ` create table public.settlements ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0132** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0133** `   period_start timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0134** `   period_end timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0135** `   total_paise bigint not null check (total_paise >= 0), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0136** `   status text not null check (status in ('open','closed','reconciled')), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0137** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0138** `   check (period_end > period_start) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0139** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0140** ` create table public.reconciliation_items ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0141** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0142** `   settlement_id uuid not null references public.settlements(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0143** `   reference_type text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0144** `   reference_id uuid not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0145** `   expected_paise bigint not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0146** `   actual_paise bigint not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0147** `   reconciled boolean generated always as (expected_paise = actual_paise) stored, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0148** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0149** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0150** ` create table public.refunds ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0151** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0152** `   payment_id uuid not null references public.payments(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0153** `   amount_paise bigint not null check (amount_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0154** `   reason text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0155** `   approval_id uuid references public.financial_approvals(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0156** `   state public.payment_state not null default 'created', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0157** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0158** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0159** ` create table public.adjustments ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0160** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0161** `   booking_id uuid references public.bookings(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0162** `   amount_paise bigint not null check (amount_paise <> 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0163** `   reason text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0164** `   approval_id uuid references public.financial_approvals(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0165** `   created_by uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0166** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0167** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0168** ` create table public.webhook_events ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0169** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0170** `   provider text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0171** `   provider_event_id text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0172** `   signature_valid boolean not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0173** `   payload_sha256 text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0174** `   state public.webhook_state not null default 'received', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0175** `   attempts integer not null default 0 check (attempts >= 0), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0176** `   received_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0177** `   processed_at timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0178** `   unique (provider, provider_event_id) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0179** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0180** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0181** ` create table public.lab_pickups ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0182** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0183** `   booking_id uuid not null unique references public.bookings(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0184** `   lab_name text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0185** `   pickup_reference text not null unique, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0186** `   status text not null check (status in ('scheduled','collected','delivered','cancelled')), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0187** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0188** `   updated_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0189** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0190** ` create table public.lab_commissions ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0191** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0192** `   lab_pickup_id uuid not null unique references public.lab_pickups(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0193** `   gross_commission_paise bigint not null check (gross_commission_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0194** `   harkirat_beneficiary_ref text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0195** `   harkirat_share_paise bigint not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0196** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0197** `   check (harkirat_share_paise = gross_commission_paise) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0198** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0199** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0200** ` create table public.complaints ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0201** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0202** `   booking_id uuid not null references public.bookings(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0203** `   complainant_profile_id uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0204** `   category text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0205** `   description text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0206** `   status text not null default 'open' check (status in ('open','investigating','resolved','dismissed')), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0207** `   assigned_to uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0208** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0209** `   resolved_at timestamptz `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0210** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0211** ` create table public.ratings ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0212** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0213** `   booking_id uuid not null unique references public.bookings(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0214** `   customer_profile_id uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0215** `   provider_id uuid not null references public.providers(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0216** `   score smallint not null check (score between 1 and 5), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0217** `   review text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0218** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0219** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0220** ` create table public.audit_logs ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0221** `   id bigint generated always as identity primary key, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0222** `   actor_profile_id uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0223** `   action text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0224** `   entity_type text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0225** `   entity_id text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0226** `   old_data jsonb, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0227** `   new_data jsonb, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0228** `   request_id text not null default private.current_request_id(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0229** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0230** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0231** ` create table public.security_events ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0232** `   id bigint generated always as identity primary key, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0233** `   actor_user_id uuid, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0234** `   event_type text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0235** `   severity text not null check (severity in ('info','warning','critical')), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0236** `   ip_hash text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0237** `   metadata jsonb not null default '{}'::jsonb, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0238** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0239** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0240** ` create table public.login_rate_limits ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0241** `   subject_hash text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0242** `   window_started_at timestamptz not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0243** `   attempt_count integer not null default 0 check (attempt_count >= 0), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0244** `   blocked_until timestamptz, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0245** `   last_attempt_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0246** `   primary key (subject_hash, window_started_at) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0247** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0248** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0249** ` create table public.ai_models ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0250** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0251** `   provider text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0252** `   model_name text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0253** `   model_version text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0254** `   active boolean not null default true, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0255** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0256** `   unique (provider, model_name, model_version) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0257** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0258** ` create table public.ai_prompt_versions ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0259** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0260** `   name text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0261** `   version integer not null check (version > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0262** `   content_sha256 text not null check (content_sha256 ~ '^[0-9a-f]{64}$'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0263** `   created_by uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0264** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0265** `   unique (name, version) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0266** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0267** ` create table public.ai_runs ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0268** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0269** `   profile_id uuid references public.profiles(id) on delete set null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0270** `   model_id uuid not null references public.ai_models(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0271** `   prompt_version_id uuid references public.ai_prompt_versions(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0272** `   purpose text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0273** `   input_sha256 text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0274** `   output_sha256 text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0275** `   safety_status text not null default 'pending', `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0276** `   latency_ms integer check (latency_ms >= 0), `
+  - This stores the value on the right under the name or setting on the left.
+- **L0277** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0278** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0279** ` create table public.ai_tool_logs ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0280** `   id bigint generated always as identity primary key, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0281** `   ai_run_id uuid not null references public.ai_runs(id) on delete cascade, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0282** `   tool_name text not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0283** `   arguments_redacted jsonb not null default '{}'::jsonb, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0284** `   result_redacted jsonb, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0285** `   success boolean not null, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0286** `   created_at timestamptz not null default now() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0287** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0288** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0289** ` create index payment_events_order_idx on public.payment_events(payment_order_id, created_at); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0290** ` create index approvals_pending_idx on public.financial_approvals(state, created_at) where state = 'pending'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0291** ` create index payouts_provider_idx on public.payout_requests(provider_id, state, created_at); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0292** ` create index journal_entries_journal_idx on public.journal_entries(journal_id); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0293** ` create index audit_entity_idx on public.audit_logs(entity_type, entity_id, created_at desc); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0294** ` create index security_events_time_idx on public.security_events(created_at desc); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0295** ` create index login_rate_limit_block_idx on public.login_rate_limits(blocked_until) where blocked_until is not null; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0296** ` create index ai_runs_profile_idx on public.ai_runs(profile_id, created_at desc); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0297** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0298** ` do $$ `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0299** ` declare table_name text; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0300** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0301** `   foreach table_name in array array['profiles','providers','services','locations','booking_drafts','bookings','payment_orders','payout_requests','lab_pickups'] `
+  - This repeats the same careful job for every item in a list.
+- **L0302** `   loop `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0303** `     execute format('create trigger %I_set_updated_at before update on public.%I for each row execute function private.set_updated_at()', table_name, table_name); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0304** `   end loop; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0305** ` end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0306** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+
+## `supabase/migrations/202612100004_security_rpcs.sql`
+
+This building contains **403 lines**.
+
+- **L0001** ` -- LongLiv Assist v0.4.0 - deny-by-default RLS and authoritative RPCs. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` create or replace function public.current_profile_id() `
+  - This creates a database job that applies important rules close to the data.
+- **L0004** ` returns uuid `
+  - This hands the finished answer back to whoever asked for it.
+- **L0005** ` language sql stable security definer `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** ` set search_path = '' `
+  - This stores the value on the right under the name or setting on the left.
+- **L0007** ` as $$ `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0008** `   select p.id from public.profiles p where p.user_id = auth.uid() and p.is_active limit 1 `
+  - This asks the database to read only the requested information.
+- **L0009** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0011** ` create or replace function public.has_role(required_role public.app_role) `
+  - This creates a database job that applies important rules close to the data.
+- **L0012** ` returns boolean `
+  - This hands the finished answer back to whoever asked for it.
+- **L0013** ` language sql stable security definer `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** ` set search_path = '' `
+  - This stores the value on the right under the name or setting on the left.
+- **L0015** ` as $$ `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** `   select exists ( `
+  - This asks the database to read only the requested information.
+- **L0017** `     select 1 from public.user_roles ur `
+  - This asks the database to read only the requested information.
+- **L0018** `     where ur.profile_id = public.current_profile_id() and ur.role = required_role `
+  - This stores the value on the right under the name or setting on the left.
+- **L0019** `   ) `
+  - This closes the little box that was opened earlier.
+- **L0020** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0022** ` revoke all on function public.current_profile_id() from public; `
+  - This gives or removes a database permission.
+- **L0023** ` revoke all on function public.has_role(public.app_role) from public; `
+  - This gives or removes a database permission.
+- **L0024** ` grant execute on function public.current_profile_id() to authenticated, service_role; `
+  - This gives or removes a database permission.
+- **L0025** ` grant execute on function public.has_role(public.app_role) to authenticated, service_role; `
+  - This gives or removes a database permission.
+- **L0026** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0027** ` create or replace function private.write_audit( `
+  - This creates a database job that applies important rules close to the data.
+- **L0028** `   p_action text, p_entity_type text, p_entity_id text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0029** `   p_old jsonb default null, p_new jsonb default null `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0030** ` ) returns void `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0031** ` language sql volatile security definer `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0032** ` set search_path = '' `
+  - This stores the value on the right under the name or setting on the left.
+- **L0033** ` as $$ `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0034** `   insert into public.audit_logs(actor_profile_id, action, entity_type, entity_id, old_data, new_data) `
+  - This places a controlled record into a database drawer.
+- **L0035** `   values ( `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0036** `     public.current_profile_id(), p_action, p_entity_type, p_entity_id, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** `     private.jsonb_without_sensitive(p_old), private.jsonb_without_sensitive(p_new) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0038** `   ) `
+  - This closes the little box that was opened earlier.
+- **L0039** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0040** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0041** ` create or replace function private.require_partner() `
+  - This creates a database job that applies important rules close to the data.
+- **L0042** ` returns void language plpgsql stable security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0043** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0044** `   if not (public.has_role('partner') or public.has_role('admin')) then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0045** `     raise exception 'partner role required' using errcode = '42501'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0046** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0047** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0048** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0049** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0050** ` create or replace function public.quote_service(p_service_id uuid) `
+  - This creates a database job that applies important rules close to the data.
+- **L0051** ` returns table(provider_price_paise bigint, commission_paise bigint, customer_total_paise bigint, currency text) `
+  - This hands the finished answer back to whoever asked for it.
+- **L0052** ` language sql stable security definer set search_path = '' as $$ `
+  - This stores the value on the right under the name or setting on the left.
+- **L0053** `   select s.provider_price_paise, `
+  - This asks the database to read only the requested information.
+- **L0054** `          round(s.provider_price_paise::numeric * s.commission_bps / 10000)::bigint, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0055** `          s.provider_price_paise + round(s.provider_price_paise::numeric * s.commission_bps / 10000)::bigint, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0056** `          'INR'::text `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0057** `   from public.services s `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0058** `   join public.providers p on p.id = s.provider_id `
+  - This stores the value on the right under the name or setting on the left.
+- **L0059** `   where s.id = p_service_id and s.active and p.active and p.verification_status = 'approved' `
+  - This stores the value on the right under the name or setting on the left.
+- **L0060** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0061** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0062** ` create or replace function public.create_booking( `
+  - This creates a database job that applies important rules close to the data.
+- **L0063** `   p_service_id uuid, p_location_id uuid, p_scheduled_start timestamptz, p_scheduled_end timestamptz `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0064** ` ) returns uuid `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0065** ` language plpgsql volatile security definer set search_path = '' as $$ `
+  - This stores the value on the right under the name or setting on the left.
+- **L0066** ` declare `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0067** `   v_customer uuid := public.current_profile_id(); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0068** `   v_service public.services%rowtype; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0069** `   v_booking_id uuid; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0070** `   v_commission bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0071** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0072** `   if v_customer is null or not public.has_role('customer') then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0073** `     raise exception 'customer authentication required' using errcode = '42501'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0074** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0075** `   if p_scheduled_start <= now() or p_scheduled_end <= p_scheduled_start then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0076** `     raise exception 'invalid booking time'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0077** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0078** `   select s.* into v_service from public.services s join public.providers p on p.id=s.provider_id `
+  - This asks the database to read only the requested information.
+- **L0079** `   where s.id=p_service_id and s.active and p.active and p.verification_status='approved' for share; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0080** `   if not found then raise exception 'service unavailable'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0081** `   if p_location_id is not null and not exists ( `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0082** `     select 1 from public.locations l where l.id=p_location_id and l.owner_profile_id=v_customer `
+  - This asks the database to read only the requested information.
+- **L0083** `   ) then raise exception 'location not owned by customer' using errcode='42501'; end if; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0084** `   v_commission := round(v_service.provider_price_paise::numeric * v_service.commission_bps / 10000)::bigint; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0085** `   insert into public.bookings(customer_profile_id,provider_id,service_id,location_id,scheduled_start,scheduled_end, `
+  - This places a controlled record into a database drawer.
+- **L0086** `     provider_price_paise,commission_paise,customer_total_paise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0087** `   values (v_customer,v_service.provider_id,v_service.id,p_location_id,p_scheduled_start,p_scheduled_end, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0088** `     v_service.provider_price_paise,v_commission,v_service.provider_price_paise+v_commission) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0089** `   returning id into v_booking_id; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0090** `   insert into public.booking_events(booking_id,to_state,actor_profile_id,reason) `
+  - This places a controlled record into a database drawer.
+- **L0091** `   values(v_booking_id,'requested',v_customer,'booking created'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0092** `   insert into public.commission_ledger(booking_id,provider_price_paise,commission_bps,commission_paise,customer_total_paise) `
+  - This places a controlled record into a database drawer.
+- **L0093** `   values(v_booking_id,v_service.provider_price_paise,v_service.commission_bps,v_commission,v_service.provider_price_paise+v_commission); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0094** `   perform private.write_audit('create','booking',v_booking_id::text,null,jsonb_build_object('state','requested')); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0095** `   return v_booking_id; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0096** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0097** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0098** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0099** ` create or replace function public.transition_booking(p_booking_id uuid, p_to_state public.booking_state, p_reason text default null) `
+  - This creates a database job that applies important rules close to the data.
+- **L0100** ` returns public.booking_state `
+  - This hands the finished answer back to whoever asked for it.
+- **L0101** ` language plpgsql volatile security definer set search_path = '' as $$ `
+  - This stores the value on the right under the name or setting on the left.
+- **L0102** ` declare `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0103** `   v_booking public.bookings%rowtype; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0104** `   v_actor uuid := public.current_profile_id(); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0105** `   v_provider_profile uuid; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0106** `   v_allowed boolean := false; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0107** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0108** `   select * into v_booking from public.bookings where id=p_booking_id for update; `
+  - This asks the database to read only the requested information.
+- **L0109** `   if not found then raise exception 'booking not found'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0110** `   select profile_id into v_provider_profile from public.providers where id=v_booking.provider_id; `
+  - This asks the database to read only the requested information.
+- **L0111** `   v_allowed := case `
+  - This stores the value on the right under the name or setting on the left.
+- **L0112** `     when v_booking.state='requested' and p_to_state='accepted' then v_actor=v_provider_profile or public.has_role('admin') `
+  - This chooses one path from several clearly named possibilities.
+- **L0113** `     when v_booking.state='paid' and p_to_state='working' then v_actor=v_provider_profile or public.has_role('admin') `
+  - This chooses one path from several clearly named possibilities.
+- **L0114** `     when v_booking.state='working' and p_to_state='review' then v_actor=v_provider_profile or public.has_role('admin') `
+  - This chooses one path from several clearly named possibilities.
+- **L0115** `     when v_booking.state='review' and p_to_state='confirmed' then v_actor=v_booking.customer_profile_id or public.has_role('admin') `
+  - This chooses one path from several clearly named possibilities.
+- **L0116** `     when v_booking.state in ('requested','accepted') and p_to_state='cancelled' then v_actor=v_booking.customer_profile_id or v_actor=v_provider_profile or public.has_role('admin') `
+  - This chooses one path from several clearly named possibilities.
+- **L0117** `     else false end; `
+  - This says what to do when the earlier safety question was not true.
+- **L0118** `   if not v_allowed then raise exception 'invalid or unauthorized transition % -> %', v_booking.state, p_to_state using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0119** `   update public.bookings set state=p_to_state where id=p_booking_id; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0120** `   insert into public.booking_events(booking_id,from_state,to_state,actor_profile_id,reason) `
+  - This places a controlled record into a database drawer.
+- **L0121** `   values(p_booking_id,v_booking.state,p_to_state,v_actor,p_reason); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0122** `   perform private.write_audit('state_transition','booking',p_booking_id::text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0123** `     jsonb_build_object('state',v_booking.state),jsonb_build_object('state',p_to_state)); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0124** `   return p_to_state; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0125** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0126** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0127** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0128** ` create or replace function public.create_simulation_payment_order(p_booking_id uuid, p_idempotency_key text) `
+  - This creates a database job that applies important rules close to the data.
+- **L0129** ` returns uuid language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0130** ` declare v_booking public.bookings%rowtype; v_id uuid; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0131** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0132** `   select * into v_booking from public.bookings where id=p_booking_id for update; `
+  - This asks the database to read only the requested information.
+- **L0133** `   if not found or v_booking.customer_profile_id <> public.current_profile_id() then raise exception 'booking unavailable' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0134** `   if v_booking.state <> 'accepted' then raise exception 'booking must be accepted'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0135** `   insert into public.payment_orders(booking_id,amount_paise,idempotency_key) `
+  - This places a controlled record into a database drawer.
+- **L0136** `   values(p_booking_id,v_booking.customer_total_paise,p_idempotency_key) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0137** `   on conflict(idempotency_key) do nothing returning id into v_id; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0138** `   if v_id is null then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0139** `     select po.id into v_id from public.payment_orders po where po.idempotency_key=p_idempotency_key `
+  - This asks the database to read only the requested information.
+- **L0140** `       and po.booking_id=p_booking_id and po.amount_paise=v_booking.customer_total_paise; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0141** `     if v_id is null then raise exception 'idempotency key already belongs to another payment order'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0142** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0143** `   return v_id; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0144** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0145** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0146** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0147** ` create or replace function public.capture_simulation_payment(p_payment_order_id uuid) `
+  - This creates a database job that applies important rules close to the data.
+- **L0148** ` returns uuid language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0149** ` declare v_order public.payment_orders%rowtype; v_payment uuid; v_ref text; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0150** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0151** `   select * into v_order from public.payment_orders where id=p_payment_order_id for update; `
+  - This asks the database to read only the requested information.
+- **L0152** `   if not found then raise exception 'payment order not found'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0153** `   if not (public.has_role('partner') or public.has_role('admin')) then raise exception 'partner role required' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0154** `   if v_order.state='captured' then select id into v_payment from public.payments where payment_order_id=v_order.id and state='captured' limit 1; return v_payment; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0155** `   if v_order.state <> 'created' then raise exception 'payment order is not capturable'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0156** `   v_ref := 'sim_pay_' || replace(gen_random_uuid()::text,'-',''); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0157** `   insert into public.payments(payment_order_id,external_reference,amount_paise,state,captured_at) `
+  - This places a controlled record into a database drawer.
+- **L0158** `   values(v_order.id,v_ref,v_order.amount_paise,'captured',now()) returning id into v_payment; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0159** `   update public.payment_orders set state='captured' where id=v_order.id; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0160** `   insert into public.payment_events(payment_order_id,provider_event_id,event_type,payload) `
+  - This places a controlled record into a database drawer.
+- **L0161** `   values(v_order.id,v_ref,'simulation.payment.captured',jsonb_build_object('amount_paise',v_order.amount_paise)); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0162** `   perform public.transition_booking(v_order.booking_id,'paid','simulation payment captured'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0163** `   return v_payment; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0164** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0165** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0166** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0167** ` create or replace function public.request_provider_payout(p_booking_id uuid, p_note text default null) `
+  - This creates a database job that applies important rules close to the data.
+- **L0168** ` returns uuid language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0169** ` declare v_booking public.bookings%rowtype; v_provider public.providers%rowtype; v_beneficiary text; v_request uuid; v_approval uuid; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0170** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0171** `   perform private.require_partner(); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0172** `   select * into v_booking from public.bookings where id=p_booking_id for update; `
+  - This asks the database to read only the requested information.
+- **L0173** `   if not found or v_booking.state <> 'confirmed' then raise exception 'confirmed booking required'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0174** `   select * into v_provider from public.providers where id=v_booking.provider_id; `
+  - This asks the database to read only the requested information.
+- **L0175** `   select beneficiary_ref into v_beneficiary from public.provider_payout_accounts where provider_id=v_provider.id and active for share; `
+  - This asks the database to read only the requested information.
+- **L0176** `   if v_beneficiary is null then raise exception 'provider beneficiary missing'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0177** `   insert into public.payout_requests(provider_id,booking_id,amount_paise,beneficiary_ref,requested_by) `
+  - This places a controlled record into a database drawer.
+- **L0178** `   values(v_provider.id,v_booking.id,v_booking.provider_price_paise,v_beneficiary,public.current_profile_id()) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0179** `   returning id into v_request; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0180** `   insert into public.financial_approvals(action_type,subject_type,subject_id,frozen_amount_paise,frozen_beneficiary_ref,maker_profile_id,maker_note) `
+  - This places a controlled record into a database drawer.
+- **L0181** `   values('provider_payout','payout_request',v_request,v_booking.provider_price_paise,v_beneficiary,public.current_profile_id(),p_note) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0182** `   returning id into v_approval; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0183** `   perform private.write_audit('maker_submit','financial_approval',v_approval::text,null,jsonb_build_object('subject_id',v_request,'amount_paise',v_booking.provider_price_paise)); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0184** `   return v_approval; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0185** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0186** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0187** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0188** ` create or replace function public.check_financial_approval(p_approval_id uuid, p_approve boolean, p_note text default null) `
+  - This creates a database job that applies important rules close to the data.
+- **L0189** ` returns public.approval_state language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0190** ` declare v_approval public.financial_approvals%rowtype; v_request public.payout_requests%rowtype; v_state public.approval_state; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0191** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0192** `   perform private.require_partner(); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0193** `   select * into v_approval from public.financial_approvals where id=p_approval_id for update; `
+  - This asks the database to read only the requested information.
+- **L0194** `   if not found or v_approval.state <> 'pending' then raise exception 'pending approval not found'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0195** `   if v_approval.maker_profile_id=public.current_profile_id() then raise exception 'maker cannot check own request' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0196** `   if v_approval.action_type='provider_payout' then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0197** `     select * into v_request from public.payout_requests where id=v_approval.subject_id for share; `
+  - This asks the database to read only the requested information.
+- **L0198** `     if not found or v_request.amount_paise<>v_approval.frozen_amount_paise or v_request.beneficiary_ref<>v_approval.frozen_beneficiary_ref then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0199** `       raise exception 'frozen payout details mismatch'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0200** `     end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0201** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0202** `   v_state := case when p_approve then 'approved'::public.approval_state else 'rejected'::public.approval_state end; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0203** `   update public.financial_approvals set state=v_state,checker_profile_id=public.current_profile_id(),checker_note=p_note,checked_at=now() where id=p_approval_id; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0204** `   if v_approval.action_type='provider_payout' then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0205** `     update public.payout_requests set state=case when p_approve then 'approved'::public.payout_state else 'cancelled'::public.payout_state end where id=v_approval.subject_id; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0206** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0207** `   perform private.write_audit('checker_decision','financial_approval',p_approval_id::text,jsonb_build_object('state','pending'),jsonb_build_object('state',v_state)); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0208** `   return v_state; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0209** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0210** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0211** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0212** ` create or replace function public.execute_simulation_payout(p_approval_id uuid) `
+  - This creates a database job that applies important rules close to the data.
+- **L0213** ` returns uuid language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0214** ` declare v_approval public.financial_approvals%rowtype; v_request public.payout_requests%rowtype; v_payout uuid; v_ref text; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0215** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0216** `   perform private.require_partner(); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0217** `   select * into v_approval from public.financial_approvals where id=p_approval_id for update; `
+  - This asks the database to read only the requested information.
+- **L0218** `   if not found or v_approval.state <> 'approved' or v_approval.action_type <> 'provider_payout' then raise exception 'approved payout required'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0219** `   select * into v_request from public.payout_requests where id=v_approval.subject_id for update; `
+  - This asks the database to read only the requested information.
+- **L0220** `   if v_request.amount_paise<>v_approval.frozen_amount_paise or v_request.beneficiary_ref<>v_approval.frozen_beneficiary_ref then raise exception 'frozen payout details mismatch'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0221** `   v_ref := 'sim_payout_' || replace(gen_random_uuid()::text,'-',''); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0222** `   insert into public.payouts(payout_request_id,approval_id,external_reference,amount_paise,beneficiary_ref,state,paid_at) `
+  - This places a controlled record into a database drawer.
+- **L0223** `   values(v_request.id,v_approval.id,v_ref,v_request.amount_paise,v_request.beneficiary_ref,'paid',now()) returning id into v_payout; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0224** `   update public.payout_requests set state='paid' where id=v_request.id; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0225** `   update public.financial_approvals set state='executed',executed_at=now() where id=v_approval.id; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0226** `   update public.bookings set state='released' where id=v_request.booking_id and state='confirmed'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0227** `   if not found then raise exception 'booking is not confirmable for release'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0228** `   insert into public.booking_events(booking_id,from_state,to_state,actor_profile_id,reason) `
+  - This places a controlled record into a database drawer.
+- **L0229** `   values(v_request.booking_id,'confirmed','released',public.current_profile_id(),'approved simulation payout'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0230** `   perform private.write_audit('execute_simulation','payout',v_payout::text,null,jsonb_build_object('approval_id',v_approval.id,'amount_paise',v_request.amount_paise)); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0231** `   return v_payout; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0232** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0233** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0234** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0235** ` create or replace function private.freeze_financial_fields() `
+  - This creates a database job that applies important rules close to the data.
+- **L0236** ` returns trigger language plpgsql set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0237** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0238** `   if old.frozen_amount_paise is distinct from new.frozen_amount_paise or old.frozen_beneficiary_ref is distinct from new.frozen_beneficiary_ref `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0239** `      or old.maker_profile_id is distinct from new.maker_profile_id or old.subject_id is distinct from new.subject_id then `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0240** `     raise exception 'approval subject, maker, amount and beneficiary are immutable'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0241** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0242** `   return new; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0243** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0244** ` create trigger financial_approval_frozen before update on public.financial_approvals for each row execute function private.freeze_financial_fields(); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0245** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0246** ` create or replace function private.freeze_payout_request() `
+  - This creates a database job that applies important rules close to the data.
+- **L0247** ` returns trigger language plpgsql set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0248** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0249** `   if old.amount_paise is distinct from new.amount_paise or old.beneficiary_ref is distinct from new.beneficiary_ref `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0250** `      or old.booking_id is distinct from new.booking_id or old.provider_id is distinct from new.provider_id then `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0251** `     raise exception 'payout amount, beneficiary, booking and provider are immutable'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0252** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0253** `   return new; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0254** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0255** ` create trigger payout_request_frozen before update on public.payout_requests for each row execute function private.freeze_payout_request(); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0256** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0257** ` create or replace function public.set_own_private_contact(p_phone_e164 text, p_email text default null) `
+  - This creates a database job that applies important rules close to the data.
+- **L0258** ` returns void language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0259** ` declare v_profile uuid:=public.current_profile_id(); v_key text:=current_setting('app.settings.contact_encryption_key',true); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0260** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0261** `   if v_profile is null then raise exception 'authentication required' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0262** `   if p_phone_e164 !~ '^\\+[1-9][0-9]{7,14}$' then raise exception 'invalid E.164 phone'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0263** `   if coalesce(v_key,'')='' then raise exception 'contact encryption is not configured'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0264** `   insert into public.private_contacts(profile_id,phone_ciphertext,phone_last4,email_ciphertext) `
+  - This places a controlled record into a database drawer.
+- **L0265** `   values(v_profile,pgp_sym_encrypt(p_phone_e164,v_key),right(p_phone_e164,4),case when p_email is null then null else pgp_sym_encrypt(p_email,v_key) end) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0266** `   on conflict(profile_id) do update set phone_ciphertext=excluded.phone_ciphertext,phone_last4=excluded.phone_last4,email_ciphertext=excluded.email_ciphertext,updated_at=now(); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0267** `   perform private.write_audit('update','private_contact',v_profile::text,null,jsonb_build_object('phone_last4',right(p_phone_e164,4))); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0268** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0269** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0270** ` create or replace function public.reveal_booking_phone(p_booking_id uuid, p_reason text) `
+  - This creates a database job that applies important rules close to the data.
+- **L0271** ` returns text language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0272** ` declare v_booking public.bookings%rowtype; v_actor uuid:=public.current_profile_id(); v_provider_profile uuid; v_contact public.private_contacts%rowtype; v_key text:=current_setting('app.settings.contact_encryption_key',true); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0273** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0274** `   select * into v_booking from public.bookings where id=p_booking_id; `
+  - This asks the database to read only the requested information.
+- **L0275** `   select profile_id into v_provider_profile from public.providers where id=v_booking.provider_id; `
+  - This asks the database to read only the requested information.
+- **L0276** `   if not found or v_booking.state not in ('paid','working','review','confirmed') `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0277** `      or not (v_actor=v_provider_profile or public.has_role('admin')) then `
+  - This stores the value on the right under the name or setting on the left.
+- **L0278** `     insert into public.contact_access_logs(actor_profile_id,subject_profile_id,booking_id,reason,was_revealed) `
+  - This places a controlled record into a database drawer.
+- **L0279** `     values(v_actor,coalesce(v_booking.customer_profile_id,v_actor),p_booking_id,p_reason,false); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0280** `     raise exception 'contact access denied' using errcode='42501'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0281** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0282** `   select * into v_contact from public.private_contacts where profile_id=v_booking.customer_profile_id; `
+  - This asks the database to read only the requested information.
+- **L0283** `   if not found or coalesce(v_key,'')='' then raise exception 'contact unavailable'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0284** `   insert into public.contact_access_logs(actor_profile_id,subject_profile_id,booking_id,reason,was_revealed) `
+  - This places a controlled record into a database drawer.
+- **L0285** `   values(v_actor,v_booking.customer_profile_id,p_booking_id,p_reason,true); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0286** `   return pgp_sym_decrypt(v_contact.phone_ciphertext,v_key); `
+  - This hands the finished answer back to whoever asked for it.
+- **L0287** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0288** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0289** ` create or replace function public.grant_tracking_consent(p_booking_id uuid) `
+  - This creates a database job that applies important rules close to the data.
+- **L0290** ` returns uuid language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0291** ` declare v_booking public.bookings%rowtype; v_id uuid; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0292** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0293** `   select * into v_booking from public.bookings where id=p_booking_id; `
+  - This asks the database to read only the requested information.
+- **L0294** `   if not found or v_booking.customer_profile_id<>public.current_profile_id() then raise exception 'customer booking required' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0295** `   insert into public.tracking_consents(customer_profile_id,provider_id,booking_id) values(v_booking.customer_profile_id,v_booking.provider_id,v_booking.id) returning id into v_id; `
+  - This places a controlled record into a database drawer.
+- **L0296** `   return v_id; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0297** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0298** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0299** ` create or replace function public.start_tracking_session(p_consent_id uuid, p_shift_id uuid) `
+  - This creates a database job that applies important rules close to the data.
+- **L0300** ` returns uuid language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0301** ` declare v_consent public.tracking_consents%rowtype; v_shift public.provider_shifts%rowtype; v_provider_profile uuid; v_id uuid; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0302** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0303** `   select * into v_consent from public.tracking_consents where id=p_consent_id and revoked_at is null for share; `
+  - This asks the database to read only the requested information.
+- **L0304** `   select * into v_shift from public.provider_shifts where id=p_shift_id and ended_at is null for share; `
+  - This asks the database to read only the requested information.
+- **L0305** `   if v_consent.id is null or v_shift.id is null or v_consent.provider_id<>v_shift.provider_id then raise exception 'active consent and shift required'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0306** `   select profile_id into v_provider_profile from public.providers where id=v_shift.provider_id; `
+  - This asks the database to read only the requested information.
+- **L0307** `   if public.current_profile_id()<>v_provider_profile and not public.has_role('admin') then raise exception 'provider required' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0308** `   if not exists(select 1 from public.bookings where id=v_consent.booking_id and state in ('paid','working')) then raise exception 'active paid booking required'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0309** `   insert into public.tracking_sessions(consent_id,shift_id,state,started_at) values(v_consent.id,v_shift.id,'active',now()) returning id into v_id; `
+  - This places a controlled record into a database drawer.
+- **L0310** `   return v_id; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0311** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0312** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0313** ` create or replace function public.append_tracking_point(p_session_id uuid,p_latitude numeric,p_longitude numeric,p_accuracy_meters numeric default null) `
+  - This creates a database job that applies important rules close to the data.
+- **L0314** ` returns bigint language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0315** ` declare v_session public.tracking_sessions%rowtype; v_consent public.tracking_consents%rowtype; v_shift public.provider_shifts%rowtype; v_provider_profile uuid; v_location uuid; v_id bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0316** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0317** `   select * into v_session from public.tracking_sessions where id=p_session_id and state='active' for share; `
+  - This asks the database to read only the requested information.
+- **L0318** `   select * into v_consent from public.tracking_consents where id=v_session.consent_id and revoked_at is null for share; `
+  - This asks the database to read only the requested information.
+- **L0319** `   select * into v_shift from public.provider_shifts where id=v_session.shift_id and ended_at is null for share; `
+  - This asks the database to read only the requested information.
+- **L0320** `   select profile_id into v_provider_profile from public.providers where id=v_shift.provider_id; `
+  - This asks the database to read only the requested information.
+- **L0321** `   if v_session.id is null or v_consent.id is null or v_shift.id is null or public.current_profile_id()<>v_provider_profile then raise exception 'tracking requires provider, consent and active shift' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0322** `   select id into v_location from public.locations where owner_profile_id=v_provider_profile and label='Live tracking' limit 1; `
+  - This asks the database to read only the requested information.
+- **L0323** `   if v_location is null then insert into public.locations(owner_profile_id,label) values(v_provider_profile,'Live tracking') returning id into v_location; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0324** `   insert into public.location_history(location_id,latitude,longitude,accuracy_meters,source) `
+  - This places a controlled record into a database drawer.
+- **L0325** `   values(v_location,p_latitude,p_longitude,p_accuracy_meters,'tracking_session:'||p_session_id::text) returning id into v_id; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0326** `   return v_id; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0327** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0328** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0329** ` create or replace function public.register_login_attempt(p_subject_hash text,p_success boolean,p_max_attempts integer default 5,p_window_minutes integer default 15) `
+  - This creates a database job that applies important rules close to the data.
+- **L0330** ` returns timestamptz language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0331** ` declare v_claim_role text:=coalesce(current_setting('request.jwt.claim.role',true),''); v_window timestamptz; v_blocked timestamptz; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0332** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0333** `   if v_claim_role<>'service_role' then raise exception 'service role required' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0334** `   if p_subject_hash !~ '^[0-9a-f]{64}$' then raise exception 'subject must be SHA-256'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0335** `   v_window:=date_trunc('minute',now()) - make_interval(mins => (extract(minute from now())::integer % p_window_minutes)); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0336** `   insert into public.login_rate_limits(subject_hash,window_started_at,attempt_count,blocked_until) `
+  - This places a controlled record into a database drawer.
+- **L0337** `   values(p_subject_hash,v_window,case when p_success then 0 else 1 end,null) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0338** `   on conflict(subject_hash,window_started_at) do update set attempt_count=case when p_success then 0 else public.login_rate_limits.attempt_count+1 end,last_attempt_at=now() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0339** `   returning blocked_until into v_blocked; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0340** `   if not p_success then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0341** `     update public.login_rate_limits set blocked_until=case when attempt_count>=p_max_attempts then now()+make_interval(mins=>p_window_minutes) else blocked_until end `
+  - This stores the value on the right under the name or setting on the left.
+- **L0342** `     where subject_hash=p_subject_hash and window_started_at=v_window returning blocked_until into v_blocked; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0343** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0344** `   return v_blocked; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0345** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0346** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0347** ` revoke all on function public.quote_service(uuid) from public; `
+  - This gives or removes a database permission.
+- **L0348** ` revoke all on function public.create_booking(uuid,uuid,timestamptz,timestamptz) from public; `
+  - This gives or removes a database permission.
+- **L0349** ` revoke all on function public.transition_booking(uuid,public.booking_state,text) from public; `
+  - This gives or removes a database permission.
+- **L0350** ` revoke all on function public.create_simulation_payment_order(uuid,text) from public; `
+  - This gives or removes a database permission.
+- **L0351** ` revoke all on function public.capture_simulation_payment(uuid) from public; `
+  - This gives or removes a database permission.
+- **L0352** ` revoke all on function public.request_provider_payout(uuid,text) from public; `
+  - This gives or removes a database permission.
+- **L0353** ` revoke all on function public.check_financial_approval(uuid,boolean,text) from public; `
+  - This gives or removes a database permission.
+- **L0354** ` revoke all on function public.execute_simulation_payout(uuid) from public; `
+  - This gives or removes a database permission.
+- **L0355** ` revoke all on function public.set_own_private_contact(text,text) from public; `
+  - This gives or removes a database permission.
+- **L0356** ` revoke all on function public.reveal_booking_phone(uuid,text) from public; `
+  - This gives or removes a database permission.
+- **L0357** ` revoke all on function public.grant_tracking_consent(uuid) from public; `
+  - This gives or removes a database permission.
+- **L0358** ` revoke all on function public.start_tracking_session(uuid,uuid) from public; `
+  - This gives or removes a database permission.
+- **L0359** ` revoke all on function public.append_tracking_point(uuid,numeric,numeric,numeric) from public; `
+  - This gives or removes a database permission.
+- **L0360** ` revoke all on function public.register_login_attempt(text,boolean,integer,integer) from public; `
+  - This gives or removes a database permission.
+- **L0361** ` grant execute on function public.quote_service(uuid) to anon,authenticated; `
+  - This gives or removes a database permission.
+- **L0362** ` grant execute on function public.create_booking(uuid,uuid,timestamptz,timestamptz), public.transition_booking(uuid,public.booking_state,text), `
+  - This gives or removes a database permission.
+- **L0363** `  public.create_simulation_payment_order(uuid,text), public.capture_simulation_payment(uuid), public.request_provider_payout(uuid,text), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0364** `  public.check_financial_approval(uuid,boolean,text), public.execute_simulation_payout(uuid), public.set_own_private_contact(text,text), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0365** `  public.reveal_booking_phone(uuid,text), public.grant_tracking_consent(uuid), public.start_tracking_session(uuid,uuid), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0366** `  public.append_tracking_point(uuid,numeric,numeric,numeric) to authenticated; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0367** ` grant execute on function public.register_login_attempt(text,boolean,integer,integer) to service_role; `
+  - This gives or removes a database permission.
+- **L0368** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0369** ` -- RLS is enabled for every public table. A table without an explicit policy is `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0370** ` -- intentionally inaccessible through Supabase's exposed roles. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0371** ` do $$ declare r record; begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0372** `   for r in select tablename from pg_tables where schemaname='public' loop `
+  - This repeats the same careful job for every item in a list.
+- **L0373** `     execute format('alter table public.%I enable row level security',r.tablename); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0374** `     execute format('alter table public.%I force row level security',r.tablename); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0375** `   end loop; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0376** ` end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0377** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0378** ` create policy profiles_self_select on public.profiles for select to authenticated using (id=public.current_profile_id()); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0379** ` create policy profiles_self_update on public.profiles for update to authenticated using (id=public.current_profile_id()) with check (id=public.current_profile_id() and user_id=auth.uid()); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0380** ` create policy roles_self_select on public.user_roles for select to authenticated using (profile_id=public.current_profile_id()); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0381** ` create policy providers_active_read on public.providers for select to anon,authenticated using (active and verification_status='approved'); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0382** ` create policy provider_owner_read on public.providers for select to authenticated using (profile_id=public.current_profile_id()); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0383** ` create policy services_active_read on public.services for select to anon,authenticated using (active and exists(select 1 from public.providers p where p.id=provider_id and p.active and p.verification_status='approved')); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0384** ` create policy locations_owner_all on public.locations for all to authenticated using(owner_profile_id=public.current_profile_id()) with check(owner_profile_id=public.current_profile_id()); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0385** ` create policy bookings_parties_read on public.bookings for select to authenticated using ( `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0386** `   customer_profile_id=public.current_profile_id() or exists(select 1 from public.providers p where p.id=provider_id and p.profile_id=public.current_profile_id()) or public.has_role('partner') or public.has_role('admin')); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0387** ` create policy booking_events_parties_read on public.booking_events for select to authenticated using ( `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0388** `   exists(select 1 from public.bookings b left join public.providers p on p.id=b.provider_id where b.id=booking_id and (b.customer_profile_id=public.current_profile_id() or p.profile_id=public.current_profile_id() or public.has_role('partner') or public.has_role('admin')))); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0389** ` create policy booking_drafts_owner_all on public.booking_drafts for all to authenticated using(customer_profile_id=public.current_profile_id()) with check(customer_profile_id=public.current_profile_id()); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0390** ` create policy conversation_member_read on public.conversations for select to authenticated using(exists(select 1 from public.conversation_members cm where cm.conversation_id=id and cm.profile_id=public.current_profile_id() and cm.left_at is null)); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0391** ` create policy conversation_members_read on public.conversation_members for select to authenticated using(exists(select 1 from public.conversation_members self where self.conversation_id=conversation_id and self.profile_id=public.current_profile_id() and self.left_at is null)); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0392** ` create policy messages_member_read on public.messages for select to authenticated using(exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.profile_id=public.current_profile_id() and cm.left_at is null)); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0393** ` create policy messages_member_insert on public.messages for insert to authenticated with check(sender_profile_id=public.current_profile_id() and exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.profile_id=public.current_profile_id() and cm.left_at is null)); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0394** ` create policy notifications_owner_read on public.notifications for select to authenticated using(recipient_profile_id=public.current_profile_id()); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0395** ` create policy ratings_authenticated_read on public.ratings for select to authenticated using(true); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0396** ` create policy ratings_customer_insert on public.ratings for insert to authenticated with check(customer_profile_id=public.current_profile_id() and exists(select 1 from public.bookings b where b.id=booking_id and b.customer_profile_id=public.current_profile_id() and b.provider_id=provider_id and b.state in ('confirmed','released'))); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0397** ` create policy ai_runs_owner_read on public.ai_runs for select to authenticated using(profile_id=public.current_profile_id()); `
+  - This adds a Row Level Security rule describing exactly who may touch certain rows.
+- **L0398** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0399** ` -- Explicit table grants: RPCs own all mutations to business-critical tables. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0400** ` revoke insert,update,delete on public.bookings,public.booking_events,public.payment_orders,public.payments,public.payout_requests, `
+  - This gives or removes a database permission.
+- **L0401** `  public.payouts,public.financial_approvals,public.commission_ledger,public.journals,public.journal_entries,public.private_contacts, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0402** `  public.contact_access_logs,public.tracking_consents,public.tracking_sessions,public.location_history,public.audit_logs, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0403** `  public.security_events,public.login_rate_limits from anon,authenticated; `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `supabase/migrations/202612100005_integrity_hardening.sql`
+
+This building contains **132 lines**.
+
+- **L0001** ` -- LongLiv Assist v0.4.0 - accounting and audit hardening. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` create table public.commission_allocations ( `
+  - This creates a new locked, labelled drawer in the database.
+- **L0004** `   id uuid primary key default gen_random_uuid(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0005** `   commission_ledger_id uuid not null references public.commission_ledger(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** `   beneficiary_profile_id uuid not null references public.profiles(id) on delete restrict, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** `   allocation_kind text not null default 'partner_gross' check (allocation_kind in ('partner_gross','platform','tax','adjustment')), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0008** `   amount_paise bigint not null check (amount_paise > 0), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0009** `   created_at timestamptz not null default now(), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** `   unique (commission_ledger_id, beneficiary_profile_id, allocation_kind) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** ` ); `
+  - This closes the little box that was opened earlier.
+- **L0012** ` create index commission_allocations_ledger_idx on public.commission_allocations(commission_ledger_id); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** ` alter table public.commission_allocations enable row level security; `
+  - This changes a database drawer, often to turn on a security lock.
+- **L0014** ` alter table public.commission_allocations force row level security; `
+  - This changes a database drawer, often to turn on a security lock.
+- **L0015** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0016** ` create or replace function private.ensure_balanced_journal() `
+  - This creates a database job that applies important rules close to the data.
+- **L0017** ` returns trigger language plpgsql set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0018** ` declare v_journal uuid:=coalesce(new.journal_id,old.journal_id); v_debits bigint; v_credits bigint; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0019** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** `   select coalesce(sum(amount_paise) filter(where direction='debit'),0), `
+  - This asks the database to read only the requested information.
+- **L0021** `          coalesce(sum(amount_paise) filter(where direction='credit'),0) `
+  - This stores the value on the right under the name or setting on the left.
+- **L0022** `     into v_debits,v_credits from public.journal_entries where journal_id=v_journal; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0023** `   if v_debits<>v_credits then raise exception 'journal % is not balanced: debit %, credit %',v_journal,v_debits,v_credits; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0024** `   return null; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0025** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** ` create constraint trigger journal_must_balance after insert or update or delete on public.journal_entries `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** ` deferrable initially deferred for each row execute function private.ensure_balanced_journal(); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0029** ` create or replace function private.audit_row_change() `
+  - This creates a database job that applies important rules close to the data.
+- **L0030** ` returns trigger language plpgsql security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0031** ` declare v_old jsonb; v_new jsonb; v_id text; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0032** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `   v_old:=case when tg_op in ('UPDATE','DELETE') then to_jsonb(old) else null end; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0034** `   v_new:=case when tg_op in ('INSERT','UPDATE') then to_jsonb(new) else null end; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0035** `   v_id:=coalesce(v_new->>'id',v_old->>'id',v_new->>'profile_id',v_old->>'profile_id','unknown'); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0036** `   perform private.write_audit(lower(tg_op),tg_table_name,v_id,v_old,v_new); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** `   if tg_op='DELETE' then return old; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0038** `   return new; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0039** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0040** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0041** ` do $$ declare t text; begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0042** `   foreach t in array array['providers','provider_payout_accounts','services','bookings','payment_orders','payments','payout_requests','payouts','financial_approvals','private_contacts','tracking_consents','tracking_sessions','beneficiary_changes'] loop `
+  - This repeats the same careful job for every item in a list.
+- **L0043** `     execute format('create trigger %I_audit after insert or update or delete on public.%I for each row execute function private.audit_row_change()',t,t); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0044** `   end loop; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0045** ` end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0046** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0047** ` -- A maker/checker must be a partner. Administrative access alone is not enough. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0048** ` create or replace function private.require_partner() `
+  - This creates a database job that applies important rules close to the data.
+- **L0049** ` returns void language plpgsql stable security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0050** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0051** `   if not public.has_role('partner') then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0052** `     raise exception 'partner role required' using errcode = '42501'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0053** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0054** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0055** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0056** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0057** ` -- Add double-entry journals to payment capture and payout without changing the `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0058** ` -- public RPC signatures. These replacement definitions remain idempotent. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0059** ` create or replace function public.capture_simulation_payment(p_payment_order_id uuid) `
+  - This creates a database job that applies important rules close to the data.
+- **L0060** ` returns uuid language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0061** ` declare v_order public.payment_orders%rowtype; v_booking public.bookings%rowtype; v_payment uuid; v_ref text; v_journal uuid; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0062** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0063** `   select * into v_order from public.payment_orders where id=p_payment_order_id for update; `
+  - This asks the database to read only the requested information.
+- **L0064** `   if not found then raise exception 'payment order not found'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0065** `   if not public.has_role('partner') then raise exception 'partner role required' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0066** `   if v_order.state='captured' then select id into v_payment from public.payments where payment_order_id=v_order.id and state='captured' limit 1; return v_payment; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0067** `   if v_order.state<>'created' then raise exception 'payment order is not capturable'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0068** `   select * into v_booking from public.bookings where id=v_order.booking_id; `
+  - This asks the database to read only the requested information.
+- **L0069** `   v_ref:='sim_pay_'||replace(gen_random_uuid()::text,'-',''); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0070** `   insert into public.payments(payment_order_id,external_reference,amount_paise,state,captured_at) `
+  - This places a controlled record into a database drawer.
+- **L0071** `   values(v_order.id,v_ref,v_order.amount_paise,'captured',now()) returning id into v_payment; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0072** `   update public.payment_orders set state='captured' where id=v_order.id; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0073** `   insert into public.payment_events(payment_order_id,provider_event_id,event_type,payload) `
+  - This places a controlled record into a database drawer.
+- **L0074** `   values(v_order.id,v_ref,'simulation.payment.captured',jsonb_build_object('amount_paise',v_order.amount_paise)); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0075** `   insert into public.journals(reference_type,reference_id,description) values('payment',v_payment,'Simulation customer payment captured') returning id into v_journal; `
+  - This places a controlled record into a database drawer.
+- **L0076** `   insert into public.journal_entries(journal_id,account_code,direction,amount_paise) values `
+  - This places a controlled record into a database drawer.
+- **L0077** `     (v_journal,'cash_simulation','debit',v_booking.customer_total_paise), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0078** `     (v_journal,'provider_payable','credit',v_booking.provider_price_paise); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0079** `   if v_booking.commission_paise>0 then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0080** `     insert into public.journal_entries(journal_id,account_code,direction,amount_paise) `
+  - This places a controlled record into a database drawer.
+- **L0081** `     values(v_journal,'commission_revenue','credit',v_booking.commission_paise); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0082** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0083** `   update public.bookings set state='paid' where id=v_order.booking_id and state='accepted'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0084** `   if not found then raise exception 'accepted booking required for payment capture'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0085** `   insert into public.booking_events(booking_id,from_state,to_state,actor_profile_id,reason) `
+  - This places a controlled record into a database drawer.
+- **L0086** `   values(v_order.booking_id,'accepted','paid',public.current_profile_id(),'simulation payment captured'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0087** `   perform private.write_audit('state_transition','booking',v_order.booking_id::text, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0088** `     jsonb_build_object('state','accepted'),jsonb_build_object('state','paid')); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0089** `   return v_payment; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0090** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0091** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0092** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0093** ` create or replace function public.execute_simulation_payout(p_approval_id uuid) `
+  - This creates a database job that applies important rules close to the data.
+- **L0094** ` returns uuid language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0095** ` declare v_approval public.financial_approvals%rowtype; v_request public.payout_requests%rowtype; v_payout uuid; v_ref text; v_journal uuid; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0096** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0097** `   perform private.require_partner(); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0098** `   select * into v_approval from public.financial_approvals where id=p_approval_id for update; `
+  - This asks the database to read only the requested information.
+- **L0099** `   if not found or v_approval.state<>'approved' or v_approval.action_type<>'provider_payout' then raise exception 'approved payout required'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0100** `   select * into v_request from public.payout_requests where id=v_approval.subject_id for update; `
+  - This asks the database to read only the requested information.
+- **L0101** `   if v_request.amount_paise<>v_approval.frozen_amount_paise or v_request.beneficiary_ref<>v_approval.frozen_beneficiary_ref then raise exception 'frozen payout details mismatch'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0102** `   v_ref:='sim_payout_'||replace(gen_random_uuid()::text,'-',''); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0103** `   insert into public.payouts(payout_request_id,approval_id,external_reference,amount_paise,beneficiary_ref,state,paid_at) `
+  - This places a controlled record into a database drawer.
+- **L0104** `   values(v_request.id,v_approval.id,v_ref,v_request.amount_paise,v_request.beneficiary_ref,'paid',now()) returning id into v_payout; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0105** `   update public.payout_requests set state='paid' where id=v_request.id; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0106** `   update public.financial_approvals set state='executed',executed_at=now() where id=v_approval.id; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0107** `   update public.bookings set state='released' where id=v_request.booking_id and state='confirmed'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0108** `   if not found then raise exception 'booking is not confirmable for release'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0109** `   insert into public.booking_events(booking_id,from_state,to_state,actor_profile_id,reason) `
+  - This places a controlled record into a database drawer.
+- **L0110** `   values(v_request.booking_id,'confirmed','released',public.current_profile_id(),'approved simulation payout'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0111** `   insert into public.journals(reference_type,reference_id,description) values('payout',v_payout,'Simulation provider payout') returning id into v_journal; `
+  - This places a controlled record into a database drawer.
+- **L0112** `   insert into public.journal_entries(journal_id,account_code,direction,amount_paise) values `
+  - This places a controlled record into a database drawer.
+- **L0113** `     (v_journal,'provider_payable','debit',v_request.amount_paise), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0114** `     (v_journal,'cash_simulation','credit',v_request.amount_paise); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0115** `   perform private.write_audit('execute_simulation','payout',v_payout::text,null,jsonb_build_object('approval_id',v_approval.id,'amount_paise',v_request.amount_paise)); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0116** `   return v_payout; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0117** ` end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0118** ` $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0119** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0120** ` -- Prevent a commission breakdown from exceeding the booking's earned commission. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0121** ` create or replace function private.check_commission_allocation() `
+  - This creates a database job that applies important rules close to the data.
+- **L0122** ` returns trigger language plpgsql set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0123** ` declare v_total bigint; v_limit bigint; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0124** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0125** `   select coalesce(sum(amount_paise),0) into v_total from public.commission_allocations where commission_ledger_id=new.commission_ledger_id and id<>new.id; `
+  - This asks the database to read only the requested information.
+- **L0126** `   select commission_paise into v_limit from public.commission_ledger where id=new.commission_ledger_id; `
+  - This asks the database to read only the requested information.
+- **L0127** `   if v_total+new.amount_paise>v_limit then raise exception 'commission allocations exceed earned commission'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0128** `   return new; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0129** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0130** ` create trigger commission_allocation_limit before insert or update on public.commission_allocations for each row execute function private.check_commission_allocation(); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0131** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0132** ` revoke insert,update,delete on public.commission_allocations from anon,authenticated; `
+  - This gives or removes a database permission.
+
+## `supabase/migrations/202612100006_operational_hardening.sql`
+
+This building contains **78 lines**.
+
+- **L0001** ` -- LongLiv Assist v0.4.0 - remaining consent/shift and fixed-rate rules. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` alter table public.services add constraint services_fixed_20_percent_commission check (commission_bps = 2000); `
+  - This changes a database drawer, often to turn on a security lock.
+- **L0004** ` create unique index tracking_one_active_per_consent on public.tracking_sessions(consent_id) where state='active'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0005** ` create unique index tracking_one_active_per_shift on public.tracking_sessions(shift_id) where state='active'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0006** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0007** ` create or replace function public.start_provider_shift() `
+  - This creates a database job that applies important rules close to the data.
+- **L0008** ` returns uuid language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0009** ` declare v_profile uuid:=public.current_profile_id(); v_provider uuid; v_shift uuid; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0010** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** `   select id into v_provider from public.providers where profile_id=v_profile and active and verification_status='approved'; `
+  - This asks the database to read only the requested information.
+- **L0012** `   if not found then raise exception 'active verified provider required' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0013** `   if exists(select 1 from public.provider_shifts where provider_id=v_provider and ended_at is null) then raise exception 'provider already has an active shift'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0014** `   insert into public.provider_shifts(provider_id,started_at,started_by) values(v_provider,now(),v_profile) returning id into v_shift; `
+  - This places a controlled record into a database drawer.
+- **L0015** `   perform private.write_audit('start','provider_shift',v_shift::text,null,jsonb_build_object('provider_id',v_provider)); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** `   return v_shift; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0017** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0018** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0019** ` create or replace function public.end_provider_shift(p_shift_id uuid) `
+  - This creates a database job that applies important rules close to the data.
+- **L0020** ` returns void language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0021** ` declare v_profile uuid:=public.current_profile_id(); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0022** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0023** `   update public.provider_shifts s set ended_at=now() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0024** `   where s.id=p_shift_id and s.ended_at is null and exists(select 1 from public.providers p where p.id=s.provider_id and (p.profile_id=v_profile or public.has_role('admin'))); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0025** `   if not found then raise exception 'active owned shift required' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0026** `   update public.tracking_sessions set state='ended',ended_at=now() where shift_id=p_shift_id and state='active'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0027** `   perform private.write_audit('end','provider_shift',p_shift_id::text,null,jsonb_build_object('ended_at',now())); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0029** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0030** ` create or replace function public.revoke_tracking_consent(p_consent_id uuid) `
+  - This creates a database job that applies important rules close to the data.
+- **L0031** ` returns void language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0032** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `   update public.tracking_consents set revoked_at=now() `
+  - This stores the value on the right under the name or setting on the left.
+- **L0034** `   where id=p_consent_id and customer_profile_id=public.current_profile_id() and revoked_at is null; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0035** `   if not found then raise exception 'active owned consent required' using errcode='42501'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0036** `   update public.tracking_sessions set state='revoked',ended_at=now() where consent_id=p_consent_id and state in ('active','paused','pending_consent'); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0037** `   perform private.write_audit('revoke','tracking_consent',p_consent_id::text,null,jsonb_build_object('revoked_at',now())); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0038** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0039** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0040** ` revoke all on function public.start_provider_shift() from public; `
+  - This gives or removes a database permission.
+- **L0041** ` revoke all on function public.end_provider_shift(uuid) from public; `
+  - This gives or removes a database permission.
+- **L0042** ` revoke all on function public.revoke_tracking_consent(uuid) from public; `
+  - This gives or removes a database permission.
+- **L0043** ` grant execute on function public.start_provider_shift(),public.end_provider_shift(uuid),public.revoke_tracking_consent(uuid) to authenticated; `
+  - This gives or removes a database permission.
+- **L0044** ` revoke insert,update,delete on public.provider_shifts from anon,authenticated; `
+  - This gives or removes a database permission.
+- **L0045** ` revoke select,insert,update,delete on public.provider_payout_accounts from anon,authenticated; `
+  - This gives or removes a database permission.
+- **L0046** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0047** ` -- Denied phone lookups return NULL after recording the denial. Raising an `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0048** ` -- exception here would roll back the very access log needed for investigation. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0049** ` create or replace function public.reveal_booking_phone(p_booking_id uuid, p_reason text) `
+  - This creates a database job that applies important rules close to the data.
+- **L0050** ` returns text language plpgsql volatile security definer set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0051** ` declare v_booking public.bookings%rowtype; v_actor uuid:=public.current_profile_id(); v_provider_profile uuid; v_contact public.private_contacts%rowtype; v_key text:=current_setting('app.settings.contact_encryption_key',true); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0052** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0053** `   if v_actor is null then return null; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0054** `   select * into v_booking from public.bookings where id=p_booking_id; `
+  - This asks the database to read only the requested information.
+- **L0055** `   if not found then return null; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0056** `   select profile_id into v_provider_profile from public.providers where id=v_booking.provider_id; `
+  - This asks the database to read only the requested information.
+- **L0057** `   if v_booking.state not in ('paid','working','review','confirmed') or not (v_actor=v_provider_profile or public.has_role('admin')) then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0058** `     insert into public.contact_access_logs(actor_profile_id,subject_profile_id,booking_id,reason,was_revealed) `
+  - This places a controlled record into a database drawer.
+- **L0059** `     values(v_actor,v_booking.customer_profile_id,p_booking_id,p_reason,false); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0060** `     return null; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0061** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0062** `   select * into v_contact from public.private_contacts where profile_id=v_booking.customer_profile_id; `
+  - This asks the database to read only the requested information.
+- **L0063** `   if not found or coalesce(v_key,'')='' then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0064** `     insert into public.contact_access_logs(actor_profile_id,subject_profile_id,booking_id,reason,was_revealed) `
+  - This places a controlled record into a database drawer.
+- **L0065** `     values(v_actor,v_booking.customer_profile_id,p_booking_id,p_reason,false); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0066** `     return null; `
+  - This hands the finished answer back to whoever asked for it.
+- **L0067** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0068** `   insert into public.contact_access_logs(actor_profile_id,subject_profile_id,booking_id,reason,was_revealed) `
+  - This places a controlled record into a database drawer.
+- **L0069** `   values(v_actor,v_booking.customer_profile_id,p_booking_id,p_reason,true); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0070** `   return pgp_sym_decrypt(v_contact.phone_ciphertext,v_key); `
+  - This hands the finished answer back to whoever asked for it.
+- **L0071** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0072** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0073** ` create or replace function private.freeze_lab_commission() `
+  - This creates a database job that applies important rules close to the data.
+- **L0074** ` returns trigger language plpgsql set search_path = '' as $$ `
+  - This hands the finished answer back to whoever asked for it.
+- **L0075** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0076** `   raise exception 'lab commission beneficiary and amount are immutable'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0077** ` end; $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0078** ` create trigger lab_commission_immutable before update or delete on public.lab_commissions for each row execute function private.freeze_lab_commission(); `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `supabase/seed.sql`
+
+This building contains **65 lines**.
+
+- **L0001** ` -- Synthetic local/demo fixtures. No auth.users rows, passwords, real phone `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` -- numbers, email addresses, payment credentials, or production identifiers. `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` insert into public.profiles(id,display_name) values `
+  - This places a controlled record into a database drawer.
+- **L0005** `   ('00000000-0000-4000-8000-000000000001','Demo Customer'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** `   ('00000000-0000-4000-8000-000000000002','Demo Care Provider'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** `   ('00000000-0000-4000-8000-000000000003','Demo Partner Maker'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0008** `   ('00000000-0000-4000-8000-000000000004','Demo Partner Checker'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0009** `   ('00000000-0000-4000-8000-000000000005','Harkirat (beneficiary only)') `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0010** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0011** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0012** ` insert into public.user_roles(profile_id,role) values `
+  - This places a controlled record into a database drawer.
+- **L0013** `   ('00000000-0000-4000-8000-000000000001','customer'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `   ('00000000-0000-4000-8000-000000000002','provider'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0015** `   ('00000000-0000-4000-8000-000000000003','partner'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** `   ('00000000-0000-4000-8000-000000000004','partner') `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** ` on conflict do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0018** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0019** ` insert into public.providers(id,profile_id,legal_name,public_bio,verification_status,active) `
+  - This places a controlled record into a database drawer.
+- **L0020** ` values('10000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','Demo Care Services','Synthetic verified provider for local testing.','approved',true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** ` insert into public.provider_payout_accounts(provider_id,beneficiary_ref) `
+  - This places a controlled record into a database drawer.
+- **L0023** ` values('10000000-0000-4000-8000-000000000001','sim_beneficiary_provider_001') `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0024** ` on conflict(provider_id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0025** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0026** ` insert into public.provider_verifications(id,provider_id,status,notes,reviewed_at) `
+  - This places a controlled record into a database drawer.
+- **L0027** ` values('11000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','approved','Synthetic verification only.',now()) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0029** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0030** ` insert into public.services(id,provider_id,name,description,provider_price_paise,commission_bps,duration_minutes) `
+  - This places a controlled record into a database drawer.
+- **L0031** ` values('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','Demo Home Visit','Synthetic one-hour home-care visit.',100000,2000,60) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0032** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0034** ` insert into public.provider_availability(id,provider_id,weekday,starts_at,ends_at) `
+  - This places a controlled record into a database drawer.
+- **L0035** ` select ('21000000-0000-4000-8000-00000000000'||d)::uuid,'10000000-0000-4000-8000-000000000001',d,'09:00','17:00' `
+  - This asks the database to read only the requested information.
+- **L0036** ` from generate_series(1,6) d on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0038** ` insert into public.provider_agreements(id,code,title) `
+  - This places a controlled record into a database drawer.
+- **L0039** ` values('22000000-0000-4000-8000-000000000001','provider-terms','Provider Terms') on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0040** ` insert into public.provider_agreement_versions(id,agreement_id,version,body_sha256,effective_at) `
+  - This places a controlled record into a database drawer.
+- **L0041** ` values('23000000-0000-4000-8000-000000000001','22000000-0000-4000-8000-000000000001',1,repeat('0',64),now()) on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0042** ` insert into public.provider_agreement_acceptances(provider_id,agreement_version_id,accepted_by) `
+  - This places a controlled record into a database drawer.
+- **L0043** ` values('10000000-0000-4000-8000-000000000001','23000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002') on conflict do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0044** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0045** ` insert into public.bookings(id,customer_profile_id,provider_id,service_id,state,scheduled_start,scheduled_end,provider_price_paise,commission_paise,customer_total_paise) `
+  - This places a controlled record into a database drawer.
+- **L0046** ` values('30000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','requested','2027-01-15 04:30:00+00','2027-01-15 05:30:00+00',100000,20000,120000) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0047** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0048** ` insert into public.booking_events(booking_id,to_state,reason) `
+  - This places a controlled record into a database drawer.
+- **L0049** ` select '30000000-0000-4000-8000-000000000001','requested','synthetic seed' `
+  - This asks the database to read only the requested information.
+- **L0050** ` where not exists(select 1 from public.booking_events where booking_id='30000000-0000-4000-8000-000000000001'); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0051** ` insert into public.commission_ledger(id,booking_id,provider_price_paise,commission_bps,commission_paise,customer_total_paise) `
+  - This places a controlled record into a database drawer.
+- **L0052** ` values('31000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',100000,2000,20000,120000) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0053** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0054** ` insert into public.commission_allocations(id,commission_ledger_id,beneficiary_profile_id,amount_paise) values `
+  - This places a controlled record into a database drawer.
+- **L0055** `  ('32000000-0000-4000-8000-000000000001','31000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000003',10000), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0056** `  ('32000000-0000-4000-8000-000000000002','31000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000004',10000) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0057** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0058** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0059** ` insert into public.lab_pickups(id,booking_id,lab_name,pickup_reference,status) `
+  - This places a controlled record into a database drawer.
+- **L0060** ` values('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','Demo Diagnostics Lab','SIM-LAB-001','scheduled') on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0061** ` insert into public.lab_commissions(id,lab_pickup_id,gross_commission_paise,harkirat_beneficiary_ref,harkirat_share_paise) `
+  - This places a controlled record into a database drawer.
+- **L0062** ` values('41000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001',5000,'sim_beneficiary_harkirat_only',5000) on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0063** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0064** ` insert into public.ai_models(id,provider,model_name,model_version) `
+  - This places a controlled record into a database drawer.
+- **L0065** ` values('50000000-0000-4000-8000-000000000001','simulation','no-network-demo','0.4.0') on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `supabase/tests/database_spec.sql`
+
+This building contains **64 lines**.
+
+- **L0001** ` -- Run after migrations with: psql -v ON_ERROR_STOP=1 -f supabase/tests/database_spec.sql `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` begin; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` do $$ `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0005** ` declare missing_rls integer; missing_force integer; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** `   select count(*) into missing_rls from pg_class c join pg_namespace n on n.oid=c.relnamespace `
+  - This asks the database to read only the requested information.
+- **L0008** `   where n.nspname='public' and c.relkind='r' and not c.relrowsecurity; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0009** `   select count(*) into missing_force from pg_class c join pg_namespace n on n.oid=c.relnamespace `
+  - This asks the database to read only the requested information.
+- **L0010** `   where n.nspname='public' and c.relkind='r' and not c.relforcerowsecurity; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0011** `   if missing_rls<>0 or missing_force<>0 then raise exception 'RLS incomplete: enabled %, forced %',missing_rls,missing_force; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0012** ` end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0014** ` insert into public.profiles(id,display_name) values `
+  - This places a controlled record into a database drawer.
+- **L0015** `  ('90000000-0000-4000-8000-000000000001','SQL Test Provider'), `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0016** `  ('90000000-0000-4000-8000-000000000002','SQL Test Maker') `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0017** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0018** ` insert into public.providers(id,profile_id,legal_name,verification_status,active) `
+  - This places a controlled record into a database drawer.
+- **L0019** ` values('91000000-0000-4000-8000-000000000001','90000000-0000-4000-8000-000000000001','SQL Test Provider','approved',true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0020** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0021** ` insert into public.services(id,provider_id,name,provider_price_paise,commission_bps,duration_minutes) `
+  - This places a controlled record into a database drawer.
+- **L0022** ` values('92000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001','SQL Test Service',100000,2000,60) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0023** ` on conflict(id) do nothing; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0024** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0025** ` do $$ declare q record; begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `   select * into q from public.quote_service('92000000-0000-4000-8000-000000000001'); `
+  - This asks the database to read only the requested information.
+- **L0027** `   if q.provider_price_paise<>100000 or q.commission_paise<>20000 or q.customer_total_paise<>120000 then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0028** `     raise exception '20 percent quote invariant failed: %',to_jsonb(q); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0029** `   end if; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0030** ` end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0031** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0032** ` do $$ begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0033** `   begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0034** `     insert into public.services(provider_id,name,provider_price_paise,commission_bps,duration_minutes) `
+  - This places a controlled record into a database drawer.
+- **L0035** `     values('91000000-0000-4000-8000-000000000001','Bad Rate',100000,1900,60); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0036** `     raise exception 'non-20-percent service unexpectedly accepted'; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** `   exception when check_violation then null; end; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0038** ` end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0039** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0040** ` insert into public.financial_approvals(id,action_type,subject_type,subject_id,frozen_amount_paise,frozen_beneficiary_ref,maker_profile_id) `
+  - This places a controlled record into a database drawer.
+- **L0041** ` values('93000000-0000-4000-8000-000000000001','provider_payout','test','93000000-0000-4000-8000-000000000099',100000,'sim_frozen','90000000-0000-4000-8000-000000000002'); `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0042** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0043** ` do $$ declare blocked boolean:=false; begin `
+  - This stores the value on the right under the name or setting on the left.
+- **L0044** `   begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0045** `     update public.financial_approvals set frozen_amount_paise=100001 where id='93000000-0000-4000-8000-000000000001'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0046** `   exception when raise_exception then blocked:=true; end; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0047** `   if not blocked then raise exception 'frozen approval amount unexpectedly changed'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0048** `   blocked:=false; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0049** `   begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0050** `     update public.financial_approvals set checker_profile_id=maker_profile_id where id='93000000-0000-4000-8000-000000000001'; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0051** `   exception when check_violation then blocked:=true; end; `
+  - This stores the value on the right under the name or setting on the left.
+- **L0052** `   if not blocked then raise exception 'self approval unexpectedly accepted'; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0053** ` end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0054** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0055** ` do $$ `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0056** ` declare insecure integer; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0057** ` begin `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0058** `   select count(*) into insecure from pg_proc p join pg_namespace n on n.oid=p.pronamespace `
+  - This asks the database to read only the requested information.
+- **L0059** `   where n.nspname in ('public','private') and p.prosecdef `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0060** `     and not exists(select 1 from unnest(coalesce(p.proconfig,array[]::text[])) cfg where cfg in ('search_path=','search_path=""')); `
+  - This stores the value on the right under the name or setting on the left.
+- **L0061** `   if insecure<>0 then raise exception '% security-definer functions lack empty search_path',insecure; end if; `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0062** ` end $$; `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0063** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0064** ` rollback; `
+  - This is one small instruction that helps the surrounding block finish its job.
+
+## `tests/build.gradle.kts`
+
+This building contains **30 lines**.
+
+- **L0001** ` plugins { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `     kotlin("jvm") version "2.4.10" `
+  - This chooses one exact build helper and pins its version when shown.
+- **L0003** ` } `
+  - This closes the little box that was opened earlier.
+- **L0004** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0005** ` kotlin { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0006** `     jvmToolchain(17) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0007** ` } `
+  - This closes the little box that was opened earlier.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` sourceSets { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `     main { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0011** `         kotlin { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0012** `             srcDir("../core/common/src/main/kotlin") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0013** `             include("in/bsocio/longliv/core/common/Models.kt") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0014** `         } `
+  - This closes the little box that was opened earlier.
+- **L0015** `     } `
+  - This closes the little box that was opened earlier.
+- **L0016** ` } `
+  - This closes the little box that was opened earlier.
+- **L0017** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0018** ` dependencies { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0019** `     testImplementation(kotlin("test-junit5")) `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0020** `     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2") `
+  - This adds a tool used only by tests, not by the normal app.
+- **L0021** `     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0022** ` } `
+  - This closes the little box that was opened earlier.
+- **L0023** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0024** ` tasks.test { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0025** `     useJUnitPlatform() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `     testLogging { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0027** `         events("failed", "skipped") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0028** `         exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL `
+  - This stores the value on the right under the name or setting on the left.
+- **L0029** `     } `
+  - This closes the little box that was opened earlier.
+- **L0030** ` } `
+  - This closes the little box that was opened earlier.
+
+## `tests/run-contract-tests.ps1`
+
+This building contains **16 lines**.
+
+- **L0001** ` [CmdletBinding()] `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0002** ` param() `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` $ErrorActionPreference = 'Stop' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0005** ` $Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0006** ` $Wrapper = Join-Path $Root 'gradlew.bat' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0007** ` if (Test-Path -LiteralPath $Wrapper -PathType Leaf) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0008** `     $Gradle = $Wrapper `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0009** ` } elseif (Get-Command gradle -ErrorAction SilentlyContinue) { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `     $Gradle = 'gradle' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0011** ` } else { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0012** `     throw 'Neither gradlew.bat nor Gradle on PATH was found.' `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0013** ` } `
+  - This closes the little box that was opened earlier.
+- **L0014** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0015** ` & $Gradle -p (Join-Path $Root 'tests') --no-daemon --stacktrace test `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0016** ` if ($LASTEXITCODE -ne 0) { throw "Contract tests failed with exit code $LASTEXITCODE." } `
+  - This is a safety gate: the next instruction runs only when the question is true.
+
+## `tests/run-contract-tests.sh`
+
+This building contains **14 lines**.
+
+- **L0001** ` #!/usr/bin/env bash `
+  - This is a note for people. The computer does not treat it as an app instruction.
+- **L0002** ` set -euo pipefail `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0003** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0004** ` ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)" `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0005** ` if [[ -x "$ROOT/gradlew" ]]; then `
+  - This is a safety gate: the next instruction runs only when the question is true.
+- **L0006** `   GRADLE=("$ROOT/gradlew") `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0007** ` elif command -v gradle >/dev/null 2>&1; then `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0008** `   GRADLE=(gradle) `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0009** ` else `
+  - This says what to do when the earlier safety question was not true.
+- **L0010** `   printf 'ERROR: Neither an executable Gradle wrapper nor Gradle on PATH was found.\n' >&2 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0011** `   exit 1 `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0012** ` fi `
+  - This is one step in an automation recipe for checking or building the project.
+- **L0013** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0014** ` "${GRADLE[@]}" -p "$ROOT/tests" --no-daemon --stacktrace test `
+  - This is one step in an automation recipe for checking or building the project.
+
+## `tests/settings.gradle.kts`
+
+This building contains **15 lines**.
+
+- **L0001** ` pluginManagement { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0002** `     repositories { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0003** `         google() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0004** `         mavenCentral() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0005** `         gradlePluginPortal() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0006** `     } `
+  - This closes the little box that was opened earlier.
+- **L0007** ` } `
+  - This closes the little box that was opened earlier.
+- **L0008** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0009** ` dependencyResolutionManagement { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0010** `     repositories { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0011** `         mavenCentral() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0012** `     } `
+  - This closes the little box that was opened earlier.
+- **L0013** ` } `
+  - This closes the little box that was opened earlier.
+- **L0014** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0015** ` rootProject.name = "longliv-policy-contracts" `
+  - This stores the value on the right under the name or setting on the left.
+
+## `tests/src/test/kotlin/in/bsocio/longliv/contracts/PolicyContractTest.kt`
+
+This building contains **181 lines**.
+
+- **L0001** ` package ˋinˋ.bsocio.longliv.contracts `
+  - This tells Android which named drawer this Kotlin file belongs in.
+- **L0002** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0003** ` import ˋinˋ.bsocio.longliv.core.common.ApprovalRequest `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0004** ` import ˋinˋ.bsocio.longliv.core.common.BookingStatus `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0005** ` import ˋinˋ.bsocio.longliv.core.common.DemoCoordinator `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0006** ` import ˋinˋ.bsocio.longliv.core.common.DemoFixtures `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0007** ` import ˋinˋ.bsocio.longliv.core.common.FinanceRules `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0008** ` import ˋinˋ.bsocio.longliv.core.common.ProviderCard `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0009** ` import ˋinˋ.bsocio.longliv.core.common.ProviderStatus `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0010** ` import ˋinˋ.bsocio.longliv.core.common.UserRole `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0011** ` import kotlin.test.Test `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0012** ` import kotlin.test.assertEquals `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0013** ` import kotlin.test.assertFailsWith `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0014** ` import kotlin.test.assertFalse `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0015** ` import kotlin.test.assertNotEquals `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0016** ` import kotlin.test.assertTrue `
+  - This brings in a ready-made tool so this file can use it without spelling its whole address.
+- **L0017** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0018** ` class FinanceArithmeticContractTest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0019** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0020** `     fun ˋcompany charge is twenty percent and customer total reconcilesˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0021** `         val quote = FinanceRules.quote(providerFeePaise = 100_000) `
+  - This gives a name to a value that this code will read later.
+- **L0022** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0023** `         assertEquals(100_000L, quote.providerFeePaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0024** `         assertEquals(20_000L, quote.companyChargePaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0025** `         assertEquals(120_000L, quote.customerTotalPaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0026** `         assertEquals(quote.companyChargePaise, quote.partnerAGrossPaise + quote.partnerBGrossPaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0027** `     } `
+  - This closes the little box that was opened earlier.
+- **L0028** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0029** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0030** `     fun ˋrounding keeps every paise assigned exactly onceˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0031** `         val quote = FinanceRules.quote(providerFeePaise = 103) `
+  - This gives a name to a value that this code will read later.
+- **L0032** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0033** `         assertEquals(21L, quote.companyChargePaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0034** `         assertEquals(124L, quote.customerTotalPaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0035** `         assertEquals(21L, quote.partnerAGrossPaise + quote.partnerBGrossPaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0036** `         assertNotEquals(0L, quote.partnerBGrossPaise) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0037** `     } `
+  - This closes the little box that was opened earlier.
+- **L0038** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0039** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0040** `     fun ˋnegative provider fee is rejectedˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0041** `         assertFailsWith<IllegalArgumentException> { FinanceRules.quote(-1) } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0042** `     } `
+  - This closes the little box that was opened earlier.
+- **L0043** ` } `
+  - This closes the little box that was opened earlier.
+- **L0044** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0045** ` class BookingStateMachineContractTest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0046** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0047** `     fun ˋbooking follows the permitted lifecycleˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0048** `         val coordinator = DemoCoordinator() `
+  - This gives a name to a value that this code will read later.
+- **L0049** `         val booking = coordinator.requestBooking(DemoFixtures.providers.first()) `
+  - This gives a name to a value that this code will read later.
+- **L0050** `         val lifecycle = listOf( `
+  - This gives a name to a value that this code will read later.
+- **L0051** `             BookingStatus.ACCEPTED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0052** `             BookingStatus.PAID, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0053** `             BookingStatus.WORKING, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0054** `             BookingStatus.REVIEW, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0055** `             BookingStatus.CONFIRMED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0056** `             BookingStatus.RELEASED, `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0057** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0058** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0059** `         lifecycle.forEach { next -> coordinator.transitionBooking(booking.id, next) } `
+  - This repeats the same careful job for every item in a list.
+- **L0060** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0061** `         assertEquals(BookingStatus.RELEASED, coordinator.state.bookings.single().status) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0062** `     } `
+  - This closes the little box that was opened earlier.
+- **L0063** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0064** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0065** `     fun ˋbooking cannot skip from requested directly to paidˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0066** `         val coordinator = DemoCoordinator() `
+  - This gives a name to a value that this code will read later.
+- **L0067** `         val booking = coordinator.requestBooking(DemoFixtures.providers.first()) `
+  - This gives a name to a value that this code will read later.
+- **L0068** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0069** `         assertFailsWith<IllegalArgumentException> { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0070** `             coordinator.transitionBooking(booking.id, BookingStatus.PAID) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0071** `         } `
+  - This closes the little box that was opened earlier.
+- **L0072** `         assertEquals(BookingStatus.REQUESTED, coordinator.state.bookings.single().status) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0073** `     } `
+  - This closes the little box that was opened earlier.
+- **L0074** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0075** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0076** `     fun ˋonly a client can request a booking and provider must be eligibleˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0077** `         val providerCoordinator = DemoCoordinator().apply { switchRole(UserRole.PROVIDER) } `
+  - This gives a name to a value that this code will read later.
+- **L0078** `         assertFailsWith<IllegalArgumentException> { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0079** `             providerCoordinator.requestBooking(DemoFixtures.providers.first()) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0080** `         } `
+  - This closes the little box that was opened earlier.
+- **L0081** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0082** `         val unavailableProvider = DemoFixtures.providers.first().copy(available = false) `
+  - This gives a name to a value that this code will read later.
+- **L0083** `         assertFailsWith<IllegalArgumentException> { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0084** `             DemoCoordinator().requestBooking(unavailableProvider) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0085** `         } `
+  - This closes the little box that was opened earlier.
+- **L0086** `     } `
+  - This closes the little box that was opened earlier.
+- **L0087** ` } `
+  - This closes the little box that was opened earlier.
+- **L0088** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0089** ` class DualApprovalContractTest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0090** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0091** `     fun ˋmaker cannot approve own payout and checker canˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0092** `         val pending = ApprovalRequest( `
+  - This gives a name to a value that this code will read later.
+- **L0093** `             id = "approval-1", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0094** `             bookingId = "booking-1", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0095** `             amountPaise = 100_000, `
+  - This stores the value on the right under the name or setting on the left.
+- **L0096** `             beneficiaryProviderId = "provider-1", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0097** `             initiatedByPartnerId = "partner-a", `
+  - This stores the value on the right under the name or setting on the left.
+- **L0098** `         ) `
+  - This closes the little box that was opened earlier.
+- **L0099** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0100** `         assertFailsWith<IllegalArgumentException> { pending.approve("partner-a") } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0101** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0102** `         val approved = pending.approve("partner-b") `
+  - This gives a name to a value that this code will read later.
+- **L0103** `         assertEquals("partner-b", approved.approvedByPartnerId) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0104** `         assertFalse(approved.released, "Approval must not pretend a real payout was released") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0105** `         assertFailsWith<IllegalArgumentException> { approved.approve("partner-c") } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0106** `     } `
+  - This closes the little box that was opened earlier.
+- **L0107** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0108** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0109** `     fun ˋpayout cannot be initiated before work is confirmedˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0110** `         val coordinator = DemoCoordinator() `
+  - This gives a name to a value that this code will read later.
+- **L0111** `         val booking = coordinator.requestBooking(DemoFixtures.providers.first()) `
+  - This gives a name to a value that this code will read later.
+- **L0112** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0113** `         assertFailsWith<IllegalArgumentException> { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0114** `             coordinator.initiatePayout(booking.id, "partner-a") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0115** `         } `
+  - This closes the little box that was opened earlier.
+- **L0116** `     } `
+  - This closes the little box that was opened earlier.
+- **L0117** ` } `
+  - This closes the little box that was opened earlier.
+- **L0118** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0119** ` class ContactPrivacyContractTest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0120** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0121** `     fun ˋprovider cards expose no direct contact or address fieldˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0122** `         val forbiddenTokens = listOf("phone", "mobile", "email", "contact", "address") `
+  - This gives a name to a value that this code will read later.
+- **L0123** `         val exposedFields = ProviderCard::class.java.declaredFields.map { it.name.lowercase() } `
+  - This draws a reusable blueprint for making a particular kind of thing.
+- **L0124** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0125** `         forbiddenTokens.forEach { forbidden -> `
+  - This repeats the same careful job for every item in a list.
+- **L0126** `             assertTrue(exposedFields.none { forbidden in it }, "ProviderCard exposes forbidden field: $forbidden") `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0127** `         } `
+  - This closes the little box that was opened earlier.
+- **L0128** `     } `
+  - This closes the little box that was opened earlier.
+- **L0129** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0130** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0131** `     fun ˋfixtures use masked display namesˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0132** `         DemoFixtures.providers.forEach { provider -> `
+  - This repeats the same careful job for every item in a list.
+- **L0133** `             assertTrue(provider.displayName.matches(Regex("^[A-Za-z]+ [A-Z]\\.$"))) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0134** `         } `
+  - This closes the little box that was opened earlier.
+- **L0135** `     } `
+  - This closes the little box that was opened earlier.
+- **L0136** ` } `
+  - This closes the little box that was opened earlier.
+- **L0137** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0138** ` class TrackingAuthorizationContractTest { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0139** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0140** `     fun ˋshift requires both policy consent and location permissionˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0141** `         val noConsent = DemoCoordinator() `
+  - This gives a name to a value that this code will read later.
+- **L0142** `         assertFailsWith<IllegalArgumentException> { noConsent.startShift() } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0143** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0144** `         val consentOnly = DemoCoordinator().apply { setTrackingConsent(true) } `
+  - This gives a name to a value that this code will read later.
+- **L0145** `         assertFailsWith<IllegalArgumentException> { consentOnly.startShift() } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0146** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0147** `         val permissionOnly = DemoCoordinator().apply { setLocationPermission(true) } `
+  - This gives a name to a value that this code will read later.
+- **L0148** `         assertFailsWith<IllegalArgumentException> { permissionOnly.startShift() } `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0149** `     } `
+  - This closes the little box that was opened earlier.
+- **L0150** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0151** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0152** `     fun ˋrevoking permission immediately stops trackingˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0153** `         val coordinator = DemoCoordinator().apply { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0154** `             setTrackingConsent(true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0155** `             setLocationPermission(true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0156** `             startShift() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0157** `         } `
+  - This closes the little box that was opened earlier.
+- **L0158** `         assertTrue(coordinator.state.shift.active) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0159** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0160** `         coordinator.setLocationPermission(false) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0161** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0162** `         assertFalse(coordinator.state.shift.active) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0163** `         assertFalse(coordinator.state.shift.locationPermissionGranted) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0164** `         assertEquals(ProviderStatus.OFFLINE, coordinator.state.shift.providerStatus) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0165** `     } `
+  - This closes the little box that was opened earlier.
+- **L0166** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0167** `     @Test `
+  - This is a small label that tells Android or Kotlin to handle the next piece in a special way.
+- **L0168** `     fun ˋwithdrawing tracking consent clears active shift stateˋ() { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0169** `         val coordinator = DemoCoordinator().apply { `
+  - This opens a little box that keeps the next related instructions together.
+- **L0170** `             setTrackingConsent(true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0171** `             setLocationPermission(true) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0172** `             startShift() `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0173** `         } `
+  - This closes the little box that was opened earlier.
+- **L0174** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0175** `         coordinator.setTrackingConsent(false) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0176** ` (blank) `
+  - This empty line gives the code some breathing room, like a space between picture-book pages.
+- **L0177** `         assertFalse(coordinator.state.shift.active) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0178** `         assertFalse(coordinator.state.shift.consentAccepted) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0179** `         assertEquals(ProviderStatus.OFFLINE, coordinator.state.shift.providerStatus) `
+  - This is one small instruction that helps the surrounding block finish its job.
+- **L0180** `     } `
+  - This closes the little box that was opened earlier.
+- **L0181** ` } `
+  - This closes the little box that was opened earlier.
+

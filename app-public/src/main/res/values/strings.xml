@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LongLiv Assist</string>
+    <string name="tagline">Everyday support.</string>
+    <string name="tracking_channel_name">On-shift location</string>
+    <string name="tracking_notification_title">LongLiv shift is active</string>
+    <string name="tracking_notification_text">Location sharing is visible and stops when you end the shift.</string>
+</resources>
