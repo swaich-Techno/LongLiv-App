@@ -18,8 +18,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install only the required Android SDK packages
+        run: |
+          set -eu
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
       - run: bash gradlew -p connected/android --no-daemon :app:assembleDebug
       - run: bash connected/verify-apks.sh
       - uses: actions/upload-artifact@v4
@@ -43,4 +46,32 @@ jobs:
           node-version: '24'
       - run: npm ci
       - run: npm run build
-      - run: node --test ../tests/*.test.mjs
+      - run: node --test --test-isolation=none ../tests/*.test.mjs
+  staging-check:
+    if: github.ref == 'refs/heads/codex/connected-prototype-v1'
+    permissions: {}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Verify optional staging credential without logging project data
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          token = os.getenv("SUPABASE_ACCESS_TOKEN")
+          if not token:
+              print("::notice::No Supabase repository secret. Hosted checks skipped.")
+              raise SystemExit(0)
+          ref = "pwlusueiytnuvzmkfimt"
+          request = urllib.request.Request("https://api.supabase.com/v1/projects/" + ref,
+              headers={"Authorization": "Bearer " + token})
+          try:
+              with urllib.request.urlopen(request, timeout=15) as response:
+                  project = json.load(response)
+          except urllib.error.HTTPError as error:
+              raise SystemExit("Supabase API HTTP " + str(error.code))
+          if project.get("id") != ref or "longliv" not in project.get("name","").lower().replace(" ", ""):
+              raise SystemExit("Project identity not established")
+          print("Authorised LongLiv project confirmed. No database changes made.")
+          PY
