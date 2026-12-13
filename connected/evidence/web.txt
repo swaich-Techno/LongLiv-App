@@ -1,0 +1,12 @@
+PASS UI sign-in, shared booking, layout, logout client
+PASS UI sign-in, shared booking, layout, logout provider
+PASS UI sign-in, shared booking, layout, logout admin
+PASS UI sign-in, shared booking, layout, logout super
+PASS 35 live assistant skills and management boundary
+PASS sixth API attempt blocked for 898 seconds
+LIMITATION direct Auth accepted a correct password while gateway limited
+PASS independent client and admin pages detected the provider shift without manual refresh
+PASS live provider matching and ATLAS gross report
+PASS provider offline propagated via authorised polling
+PASS unverified login denied, email confirmation, fake Super registration stayed client, no uninvited claim
+PASS password recovery via local inbox, previous password denied

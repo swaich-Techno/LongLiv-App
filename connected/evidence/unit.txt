@@ -1,0 +1,12 @@
+✔ PDFs match migration and native agreement text matches reviewed source (7.764256ms)
+✔ 35 unique scoped skill documents (1.327392ms)
+✔ Verify exact webhook bytes, reject tampering and stale Cashfree timestamps (1.250886ms)
+✔ Reconcile exact paise and refuse mixed currencies (0.673175ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.841296

@@ -1,0 +1,30 @@
+PASS Authenticated client
+PASS Authenticated provider
+PASS Authenticated admin
+PASS Authenticated super
+PASS Authenticated outsider
+PASS Denied verify
+PASS Denied verify
+PASS Denied agree
+PASS Agreement and provider verification
+PASS Denied location
+PASS Denied disclose
+PASS Private contacts withheld and exceptional release audited
+PASS Denied book
+PASS Denied book
+PASS Denied message
+PASS Denied pay
+PASS Denied accept
+PASS Denied message
+PASS Denied pay
+PASS One booking across accounts through Confirmed, ₹1,200 simulated collection
+PASS Denied request
+PASS Denied approve
+PASS Denied approve
+PASS Denied approve
+PASS Self and duplicate approval blocked, ₹1,000 paid, shared ₹200 split ₹100 each
+PASS Denied lab
+PASS Restricted laboratory commission
+PASS Denied location
+PASS Off-shift writes rejected and cross-account Realtime table RLS enforced
+Booking 65f9866a-9e00-4984-81db-a3694edf469e

@@ -1,0 +1,215 @@
+package `in`.longliv.v1
+
+import android.app.Application
+import android.content.Context
+import android.os.Bundle
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.*
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.compose.*
+import kotlinx.coroutines.*
+import org.json.JSONObject
+import java.net.URL
+import java.security.KeyStore
+import java.time.*
+import javax.crypto.*
+import javax.crypto.spec.GCMParameterSpec
+import javax.net.ssl.HttpsURLConnection
+
+fun json(vararg pairs: Pair<String,Any?>)=JSONObject().apply { pairs.forEach { put(it.first,it.second) } }
+fun JSONObject.rows(key:String): List<JSONObject> {
+    val arr=optJSONArray(key) ?: return emptyList()
+    return List(arr.length()){ arr.getJSONObject(it) }
+}
+fun rupees(p:Long)="₹"+java.math.BigDecimal.valueOf(p,2).toPlainString()
+fun paise(x:String)=runCatching { x.toBigDecimal().movePointRight(2).longValueExact() }.getOrNull()
+fun instant(text:String)=runCatching { LocalDateTime.parse(text.trim().replace(" ","T")).atZone(ZoneId.systemDefault()).toInstant().toString() }.getOrNull()
+fun local(text:String)=runCatching { Instant.parse(text).atZone(ZoneId.systemDefault()).toLocalDateTime().toString().replace("T"," ").take(16) }.getOrDefault(text)
+
+class Session(context:Context){
+    private val prefs=context.getSharedPreferences("private",Context.MODE_PRIVATE)
+    private val alias="longliv-v1"
+    private fun key():SecretKey{
+        val ks=KeyStore.getInstance("AndroidKeyStore").apply{load(null)}
+        return (ks.getKey(alias,null) as? SecretKey) ?: KeyGenerator.getInstance("AES","AndroidKeyStore").apply{
+            init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())
+        }.generateKey()
+    }
+    fun save(jwt:String){
+        val cipher=Cipher.getInstance("AES/GCM/NoPadding").apply{init(Cipher.ENCRYPT_MODE,key())}
+        prefs.edit().putString("session",Base64.encodeToString(cipher.iv+cipher.doFinal(jwt.toByteArray()),Base64.NO_WRAP)).apply()
+    }
+    fun token()=runCatching{
+        val bytes=Base64.decode(prefs.getString("session",null)?:return@runCatching "",Base64.NO_WRAP)
+        val cipher=Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,bytes,0,12))
+        cipher.doFinal(bytes,12,bytes.size-12).decodeToString()
+    }.getOrDefault("")
+    fun clear(){prefs.edit().remove("session").apply()}
+}
+
+class Rejected(val status:Int,message:String):Exception(message)
+suspend fun send(op:String,d:JSONObject,token:String,workspace:String="client")=withContext(Dispatchers.IO){
+    require(BuildConfig.ENDPOINT.startsWith("https://")){"Staging URL required"}
+    val con=URL(BuildConfig.ENDPOINT+"/api").openConnection() as HttpsURLConnection
+    try{
+        con.connectTimeout=10000;con.readTimeout=15000;con.instanceFollowRedirects=false
+        con.requestMethod="POST";con.doOutput=true
+        con.setRequestProperty("Content-Type","application/json")
+        if(token.isNotEmpty())con.setRequestProperty("Authorization","Bearer $token")
+        val body=json("op" to op,"d" to d,"native" to true,"workspace" to workspace,"management" to management)
+        con.outputStream.use{ it.write(body.toString().toByteArray()) }
+        val status=con.responseCode
+        val stream=if(status==200) con.inputStream else con.errorStream
+        val raw=stream?.bufferedReader()?.use{it.readText()}.orEmpty()
+        val response=runCatching{JSONObject(raw)}.getOrNull()?:throw Rejected(status,"Staging server unavailable or protected")
+        if(status!=200)throw Rejected(status,response.optString("error","Request failed"))
+        response
+    }finally{con.disconnect()}
+}
+
+class Model(private val app:Application):AndroidViewModel(app){
+    val session=Session(app)
+    var data by mutableStateOf<JSONObject?>(null)
+    var busy by mutableStateOf(false)
+    var note by mutableStateOf("")
+    var pa by mutableStateOf(false)
+    var workspace by mutableStateOf("client")
+    fun t(en:String,punjabi:String)=if(pa)punjabi else en
+    fun clear(){stopSharing(app);session.clear();data=null;note=""}
+    init{if(session.token().isNotBlank())call("read")}
+    fun call(op:String,d:JSONObject=json(),success:(JSONObject)->Unit={}){
+        if(busy)return
+        busy=true
+        if(op!="read")note=""
+        if(op=="offline"||op=="logout")stopSharing(app)
+        viewModelScope.launch{
+            try{
+                val result=send(op,d,session.token(),workspace)
+                if(op=="login")session.save(result.getString("token"))
+                if(result.has("me")){
+                    data=result
+                    if(op!="read")note=t("Saved","ਸੰਭਾਲਿਆ")
+                }else note=result.optString("reply",result.optString("notice",""))
+                success(result)
+            }catch(e:Exception){
+                if(e is Rejected && e.status in listOf(401,403))clear()
+                note=if(e is Rejected)e.message.orEmpty() else "Connection failed. Refresh to check the result."
+            }finally{
+                if(op=="logout")clear()
+                busy=false
+            }
+        }
+    }
+}
+
+class MainActivity:ComponentActivity(){
+    override fun onCreate(state:Bundle?){
+        super.onCreate(state)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        setContent{
+            MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFF087F68),onPrimary=Color.White,
+                background=Color(0xFFFAF8F2),surface=Color.White,onSurface=Color(0xFF183C35),
+                secondaryContainer=Color(0xFFEAF5EF),onBackground=Color(0xFF183C35))){
+                Shell()
+            }
+        }
+    }
+}
+
+@Composable fun Title(text:String){ Text(text,style=MaterialTheme.typography.titleLarge,color=Color(0xFF06483E)) }
+@Composable fun Tile(content:@Composable ColumnScope.()->Unit){
+    Card(modifier=Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White)){
+        Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
+    }
+}
+@Composable fun Field(label:String,initial:String="",hide:Boolean=false):String{
+    var text by remember{mutableStateOf(initial)}
+    OutlinedTextField(value=text,onValueChange={text=it},label={Text(label)},modifier=Modifier.fillMaxWidth(),
+        singleLine=true,visualTransformation=if(hide)PasswordVisualTransformation() else VisualTransformation.None)
+    return text
+}
+@Composable fun Action(label:String,ask:Boolean=false,click:()->Unit){
+    var dialog by remember{mutableStateOf(false)}
+    Button(onClick={if(ask)dialog=true else click()},modifier=Modifier.heightIn(min=48.dp)){Text(label)}
+    if(dialog)AlertDialog(onDismissRequest={dialog=false},title={Text("$label?")},confirmButton={
+        Button(onClick={dialog=false;click()}){Text("Confirm · ਹਾਂ")}
+    },dismissButton={TextButton(onClick={dialog=false}){Text("Cancel · ਨਹੀਂ")}})
+}
+@Composable fun Choices(items:List<String>,selected:String,change:(String)->Unit){
+    Column{items.forEach {item-> FilterChip(selected==item,{change(item)},{Text(item)}) }}
+}
+@Composable fun Shell(vm:Model=viewModel()){
+    val state=vm.data
+    Surface(Modifier.fillMaxSize()){
+        Column(Modifier.safeDrawingPadding().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
+            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                Text(if(management)"LongLiv Management" else "LongLiv Assist",style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=12.dp))
+                TextButton(onClick={vm.pa=!vm.pa}){Text(vm.t("ਪੰਜਾਬੀ","English"))}
+            }
+            Text(vm.t("Prototype 1.0 · All payments simulated","ਨਮੂਨਾ 1.0 · ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ"),color=Color(0xFF087F68))
+            if(vm.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            if(vm.note.isNotBlank())Text(vm.note,modifier=Modifier.heightIn(max=110.dp).verticalScroll(rememberScrollState()))
+            if(state==null){
+                Column(Modifier.verticalScroll(rememberScrollState())){
+                    Tile{
+                        Title(if(management)vm.t("Partner access","ਭਾਈਵਾਲਾਂ ਲਈ") else vm.t("Everyday support.","ਹਰ ਰੋਜ਼ ਸਹਾਇਤਾ।"))
+                        val email=Field(vm.t("Email","ਈਮੇਲ"))
+                        val password=Field(vm.t("Password","ਪਾਸਵਰਡ"),hide=true)
+                        val credentials=json("email" to email.trim(),"password" to password)
+                        Action(vm.t("Sign in","ਸਾਈਨ ਇਨ")){vm.call("login",credentials)}
+                        Registration(vm,credentials)
+                        TextButton(onClick={vm.call("reset",json("email" to email))}){Text(vm.t("Reset password","ਪਾਸਵਰਡ ਬਦਲੋ"))}
+                    }
+                }
+            }else{
+                val me=state.getJSONObject("me")
+                val role=me.getString("role")
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
+                    TextButton(onClick={vm.call("read")}){Text("↻ "+me.getString("code"))}
+                    TextButton(onClick={vm.call("logout")}){Text(vm.t("Log out","ਬਾਹਰ ਜਾਓ"))}
+                }
+                val nav=rememberNavController()
+                val tabs=sections(role)
+                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+                    val entry by nav.currentBackStackEntryAsState()
+                    tabs.forEach { (k,v)->FilterChip(entry?.destination?.route==k,{nav.navigate(k){launchSingleTop=true;popUpTo("Home")}}, {Text(vm.t(k,v))}) }
+                }
+                NavHost(nav,"Home",Modifier.weight(1f)){
+                    tabs.forEach { (tab,_)->composable(tab){
+                        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)){
+                            Panel(vm,state,tab,role)
+                            Spacer(Modifier.height(20.dp))
+                        }
+                    }}
+                }
+                LaunchedEffect(me.getString("id")){while(true){delay(8000);vm.call("read")}}
+            }
+        }
+    }
+}
+
+@Composable fun Alerts(data:JSONObject){
+    data.rows("alerts").forEach{ Text(local(it.getString("created"))+" · "+it.getString("event")) }
+}
+@Composable fun Assistant(vm:Model,names:List<String>){
+    Tile{
+        Title("Deterministic · Read only")
+        names.forEach { name-> TextButton(onClick={vm.call("assistant",json("value" to name))}){Text(name)} }
+    }
+}

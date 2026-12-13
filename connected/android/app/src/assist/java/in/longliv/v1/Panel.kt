@@ -1,0 +1,158 @@
+package `in`.longliv.v1
+
+import android.content.*
+import android.net.Uri
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import org.json.JSONObject
+
+const val management=false
+fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁਕਿੰਗਾਂ","Profile" to "ਪ੍ਰੋਫ਼ਾਈਲ","LIVA" to "ਲੀਵਾ","Support" to "ਸਹਾਇਤਾ","Alerts" to "ਸੂਚਨਾਵਾਂ")
+@Composable fun Registration(vm:Model,credentials:JSONObject){
+    Text("New account · Verify by email · 12+ characters")
+    Choices(listOf("Client","Day Care"),if(vm.workspace=="client")"Client" else "Day Care"){
+        vm.workspace=if(it=="Client")"client" else "provider"
+    }
+    Action(vm.t("Create account","ਖਾਤਾ ਬਣਾਓ")){vm.call("register",credentials)}
+}
+@Composable fun Panel(vm:Model,data:JSONObject,tab:String,role:String){
+    val client=role=="client"
+    val providers=data.rows("providers")
+    val own=providers.firstOrNull()
+    val me=data.getJSONObject("me")
+    val ctx=LocalContext.current
+    when(tab){
+        "Home"->if(client){
+            Title(vm.t("Find support","ਸੇਵਾ ਲੱਭੋ"))
+            val search=Field(vm.t("Search by service or name","ਸੇਵਾ ਜਾਂ ਨਾਮ"))
+            var category by remember{mutableStateOf("All")}
+            Choices(listOf("All")+data.rows("services").map{it.getString("title")},category){category=it}
+            if(providers.isEmpty())Text("No verified providers yet")
+            providers.filter{(category=="All"||it.getString("title")==category)&&
+                (it.getString("title")+it.getString("name")).contains(search,true)}.forEach{p->
+                val id=p.getString("id")
+                key(id){Tile{
+                    Title(p.getString("name")+" · "+p.getString("code"))
+                    Text("✓ Verified · "+p.getString("title")+" · "+p.getString("state"))
+                    Text(p.optInt("experience").toString()+" years · "+p.optInt("radius")+" km")
+                    val fee=p.getLong("fee")
+                    Text(rupees(fee)+" + 20% "+rupees(fee/5)+" / hour")
+                    data.rows("hours").filter{it.getString("provider")==id}.forEach{Text(local(it.getString("starts"))+" – "+local(it.getString("ends")))}
+                    if(p.getString("state")=="Available"&&data.getJSONObject("config").getBoolean("bookings_open")){
+                        val time=Field("Local time YYYY-MM-DD HH:mm")
+                        Action(vm.t("Book for ","ਬੁੱਕ ਕਰੋ ")+rupees(fee+fee/5),true){
+                            if(instant(time)==null)vm.note="Check the date and time"
+                            else vm.call("book",json("id" to id,"amount" to fee,"confirm" to "yes","starts" to instant(time)))
+                        }
+                    }
+                }}
+            }
+        }else{
+            if(own==null)Text("Complete your Day Care profile")
+            else{
+                Tile{
+                    Title("Day Care · "+own.getString("state"))
+                    if(own.getBoolean("verified"))ShiftControls(vm,own) else Text("Pending agreement and verification")
+                }
+                Tile{
+                    Title(vm.t("Availability","ਉਪਲਬਧਤਾ"))
+                    val start=Field("From YYYY-MM-DD HH:mm")
+                    val end=Field("Until YYYY-MM-DD HH:mm")
+                    Action("Add hours"){vm.call("hours",json("starts" to instant(start),"ends" to instant(end)))}
+                    data.rows("hours").forEach{Text(local(it.getString("starts"))+" – "+local(it.getString("ends")))}
+                }
+                Tile{
+                    Title("Earnings · "+rupees(data.rows("payouts").sumOf{it.getLong("amount")}))
+                    data.rows("payouts").forEach{Text(local(it.getString("created"))+" · "+rupees(it.getLong("amount")))}
+                }
+            }
+        }
+        "Profile"->{
+            Tile{
+                val name=Field(vm.t("Name","ਨਾਮ"),me.getString("name"))
+                val phone=Field("Optional private phone")
+                Action(vm.t("Save profile","ਸੰਭਾਲੋ")){vm.call("profile",json("value" to name,"phone" to phone))}
+            }
+            if(!client){
+                Tile{
+                    val services=data.rows("services")
+                    var title by remember{ mutableStateOf(own?.optString("title")?:services.first().getString("title")) }
+                    Choices(services.map{it.getString("title")},title){title=it}
+                    val years=Field("Years of experience",own?.optString("experience").orEmpty())
+                    val radius=Field("Radius km",own?.optString("radius").orEmpty())
+                    val fee=Field("Hourly fee ₹",own?.let{rupees(it.getLong("fee")).drop(1)}.orEmpty())
+                    var daily by remember{mutableStateOf(own?.optBoolean("daily")?:false)}
+                    FilterChip(daily,{daily=!daily},{Text("Daily payouts")})
+                    Action("Save offer"){vm.call("offer",json("id" to services.first{it.getString("title")==title}.getString("id"),
+                        "years" to years,"amount" to paise(fee),"radius" to radius,"daily" to daily))}
+                }
+                Tile{
+                    Title("Physical verification")
+                    Text("Aadhaar Card · PAN Card · blank cheque · notary-attested mishap affidavit · experience letter · professional qualifications")
+                    Text("Never provide a signed blank cheque. Seek legal advice on safer options. No document uploads.")
+                    Text(if(own?.optBoolean("verified")==true)"Verified" else "Pending")
+                }
+                val lang=if(vm.pa)"PA" else "EN"
+                val text=remember(lang){ctx.assets.open("$lang.md").bufferedReader().use{it.readText()}}
+                Tile{
+                    Title("Agreement 1.0 · "+lang)
+                    Text(text.replace("#","").replace("**",""))
+                    Action("Download PDF"){ctx.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(BuildConfig.ENDPOINT+"/$lang.pdf")))}
+                    if(own?.optBoolean("agreed")==false)Action(vm.t("I agree","ਮੈਂ ਸਹਿਮਤ ਹਾਂ"),true){
+                        val doc=data.rows("agreements").first{it.getString("lang")==lang}
+                        vm.call("agree",json("value" to doc.getString("hash")))
+                    }else if(own!=null)Text("Accepted")
+                }
+            }
+        }
+        "Bookings"->{
+            Text("Keep payments in LongLiv. Never share phone numbers. Call emergency services directly for urgent help.")
+            if(data.rows("bookings").isEmpty())Text("No bookings yet")
+            data.rows("bookings").forEach{b->
+                val id=b.getString("id")
+                val status=b.getString("status")
+                fun run(op:String,value:String?=null){vm.call(op,json("id" to id,"value" to value))}
+                key(id){Tile{
+                    Title(b.getString("title")+" · "+status)
+                    Text(local(b.getString("starts"))+" · "+rupees(b.getLong("total")))
+                    if(client&&status=="Accepted")Action("Simulate payment",true){run("pay")}
+                    if(client&&status=="Review")Action("Confirm completion",true){run("confirm")}
+                    if(!client&&status=="Requested"){
+                        Action("Accept"){run("accept")}
+                        Action("Reject",true){run("reject")}
+                    }
+                    if(!client&&status=="Paid")Action("Start service"){run("start")}
+                    if(!client&&status=="Working")Action("Finish service",true){run("finish")}
+                    if(status in listOf("Requested","Accepted")){
+                        Action("Cancel",true){run("cancel")}
+                        if(client){
+                            val time=Field("New time YYYY-MM-DD HH:mm")
+                            Action("Reschedule",true){vm.call("reschedule",json("id" to id,"starts" to instant(time)))}
+                        }
+                    }
+                    if(client&&status in listOf("Confirmed","Released")&&b.isNull("stars")){
+                        val stars=Field("Stars 1–5")
+                        Action("Rate"){run("rate",stars)}
+                    }
+                    data.rows("messages").filter{it.optString("booking")==id}.forEach{Text((if(it.getBoolean("mine"))"You · " else "Reply · ")+it.getString("body"))}
+                    val message=Field("Message · words only")
+                    Action("Send"){run("message",message)}
+                    Action("Report complaint",true){run("complain",message)}
+                }}
+            }
+        }
+        "Support"->Tile{
+            Title("Company support")
+            data.rows("messages").filter{!it.isNull("owner")}.forEach{Text(it.getString("body"))}
+            val message=Field("Words only · no private details")
+            Action("Send"){vm.call("support",json("value" to message))}
+            data.rows("complaints").forEach{Text((if(it.getBoolean("resolved"))"Closed · " else "Open · ")+it.getString("body"))}
+        }
+        "LIVA"->Assistant(vm,(if(client)listOf("Service Navigator","Provider Matcher","Booking Assistant","Appointment Coordinator","Price Explainer","Customer Booking Tracker")
+            else listOf("Provider Registration Assistant","Verification Assistant","Provider Policy Assistant","Shift and Availability Assistant","Location Privacy Assistant","Earnings Assistant"))+
+            listOf("Secure Communication Assistant","Complaint Assistant","Safety and Emergency Assistant"))
+        "Alerts"->Alerts(data)
+    }
+}

@@ -1,0 +1,1103 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import {
+  HeartHandshake,
+  Stethoscope,
+  Car,
+  KeyRound,
+  CalendarDays,
+  Sparkles,
+  ShieldCheck,
+  Users,
+  Leaf,
+  LogOut,
+  Wallet,
+  Bell,
+  MessageCircle,
+  Settings,
+  ChevronRight,
+  Search,
+} from "lucide-react";
+import { skills, allowed } from "./skills";
+type Row = Record<string, any>;
+const money = (n: number) =>
+  "₹" + (n / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+const when = (s: string) =>
+  new Date(s).toLocaleString("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+const sum = (rows: Row[], key = "amount") =>
+  rows.reduce((n, row) => n + row[key], 0);
+const list = [
+  "Day Care Helper",
+  "Physiotherapy",
+  "Driver with taxi",
+  "Driver only",
+];
+const checks = [
+  "Aadhaar Card",
+  "PAN Card",
+  "Blank cheque • unsigned only",
+  "Notary-attested mishap affidavit",
+  "Experience letter",
+  "Applicable professional qualifications / licence",
+];
+const icons = [HeartHandshake, Stethoscope, Car, KeyRound];
+const field = (
+  name: string,
+  label: string,
+  type = "text",
+  value?: any,
+  required = true,
+) => (
+  <label>
+    {label}
+    <input
+      name={name}
+      type={type}
+      required={required}
+      defaultValue={value}
+      step={type === "number" ? "0.1" : undefined}
+    />
+  </label>
+);
+const notice =
+  "Use company payments. Never share phone numbers or arrange private payments. Messages use words only. For emergencies call local services directly.";
+export default function Portal({ management: m }: { management: boolean }) {
+  const [unconfigured, offline] = useState(false);
+  const [pa, P] = useState(false),
+    [mode, M] = useState("login"),
+    [workspace, W] = useState("client"),
+    [page, G] = useState("Home"),
+    [info, I] = useState<Row>(),
+    [msg, E] = useState(""),
+    [busy, B] = useState(false),
+    [term, T] = useState(""),
+    [service, S] = useState(""),
+    [reply, A] = useState(""),
+    [recovery, R] = useState("");
+  const sequence = useRef(0),
+    pending = useRef(false);
+  const t = (en: string, punjabi: string) => (pa ? punjabi : en);
+  const titles = pa
+    ? ["ਦਿਨ ਦੀ ਦੇਖਭਾਲ", "ਫਿਜ਼ੀਓਥੈਰੇਪੀ", "ਟੈਕਸੀ ਸਮੇਤ ਡਰਾਈਵਰ", "ਸਿਰਫ਼ ਡਰਾਈਵਰ"]
+    : list;
+  async function api(op: string, d: Row = {}, quiet = false) {
+    if (pending.current) return;
+    const id = ++sequence.current;
+    if (!quiet) {
+      pending.current = true;
+      B(true);
+      E("");
+    }
+    try {
+      const response = await fetch("/api", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(op === "password" ? { Authorization: "Bearer " + recovery } : {}),
+        },
+        body: JSON.stringify({ op, d, management: m, workspace }),
+      });
+      const payload = await response.json();
+      if (id !== sequence.current) return;
+      if (!response.ok) {
+        if (payload.error === "Staging connection unavailable") offline(true);
+        if ([401, 403].includes(response.status)) {
+          I(undefined);
+          A("");
+        }
+        if (!quiet || info || response.status === 503) E(payload.error);
+        return;
+      }
+      if (op === "logout") {
+        I(undefined);
+        G("Home");
+        A("");
+        return;
+      }
+      if (op === "assistant") {
+        A(payload.reply);
+        return;
+      }
+      if (op === "disclose") {
+        window.alert(payload.phone);
+        return;
+      }
+      if (payload.notice) {
+        M("login");
+        E(payload.notice);
+        return;
+      }
+      I(payload);
+      if (!quiet && op !== "login") E(t("Saved", "ਸੰਭਾਲਿਆ"));
+      if (op === "book") G("Bookings");
+    } catch {
+      E(
+        t(
+          "Offline. Reconnect and refresh to check the latest changes.",
+          "ਇੰਟਰਨੈੱਟ ਨਾਲ ਮੁੜ ਜੁੜੋ।",
+        ),
+      );
+    } finally {
+      if (!quiet) {
+        pending.current = false;
+        B(false);
+      }
+    }
+  }
+  useEffect(() => {
+    const hash = new URLSearchParams(location.hash.slice(1));
+    if (hash.get("type") === "recovery") {
+      R(hash.get("access_token") || "");
+      M("password");
+      history.replaceState({}, "", location.pathname);
+    } else void api("read", {}, true);
+  }, []);
+  useEffect(() => {
+    if (!info) return;
+    let live = true;
+    async function listen() {
+      while (live) {
+        try {
+          const res = await fetch("/api", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ op: "watch", management: m }),
+          });
+          if (!res.ok || (await res.json()).poll)
+            await new Promise((r) => setTimeout(r, 5000));
+        } catch {
+          await new Promise((r) => setTimeout(r, 6000));
+        }
+        if (live && !document.hidden) await api("read", {}, true);
+      }
+    }
+    listen();
+    return () => {
+      live = false;
+    };
+  }, [info?.me.id]);
+  const form = (
+    op: string,
+    children: React.ReactNode,
+    title: string,
+    fixed: Row = {},
+  ) => (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const d: Row = {
+          ...Object.fromEntries(new FormData(e.currentTarget)),
+          ...fixed,
+        };
+        if (d.amount !== undefined && !fixed.amount)
+          d.amount = Math.round(Number(d.amount) * 100);
+        for (const k of ["starts", "ends"])
+          if (d[k]) d[k] = new Date(d[k]).toISOString();
+        if (op === "offer") d.daily = !!d.daily;
+        if (op === "verify") d.checks = checks.map((_, i) => !!d[i]);
+        if (
+          [
+            "book",
+            "pay",
+            "approve",
+            "request",
+            "start",
+            "finish",
+            "confirm",
+            "verify",
+            "suspend",
+            "cancel",
+            "agree",
+          ].includes(op) &&
+          !window.confirm(title + "?")
+        )
+          return;
+        void api(op, d);
+      }}
+    >
+      {children}
+      <button disabled={busy}>
+        {title}
+        <ChevronRight size={16} />
+      </button>
+    </form>
+  );
+  const act = (op: string, title: string, id?: string, value?: string) =>
+    form(op, null, title, { id, value });
+  const hero = (
+    <section className="hero">
+      <small>
+        {m ? "LONG​LIV MANAGEMENT" : t("LONG​LIV ASSIST", "ਲੌਂਗਲਿਵ ਅਸਿਸਟ")}
+      </small>
+      <h1>
+        {m
+          ? t("Operations centre", "ਪ੍ਰਬੰਧ ਕੇਂਦਰ")
+          : t("Everyday support.", "ਹਰ ਰੋਜ਼ ਸਹਾਇਤਾ।")}
+      </h1>
+      {m ? (
+        <p>
+          {t(
+            "Private workspace for invited partners.",
+            "ਸਿਰਫ਼ ਸੱਦੇ ਗਏ ਭਾਈਵਾਲਾਂ ਲਈ।",
+          )}
+        </p>
+      ) : (
+        <div className="services">
+          {icons.map((Icon, i) => (
+            <div key={i}>
+              <Icon />
+              {titles[i]}
+            </div>
+          ))}
+        </div>
+      )}
+      <svg viewBox="0 0 220 260" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2">
+          {[
+            0, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325,
+          ].map((a) => (
+            <path
+              key={a}
+              transform={"rotate(" + a + " 110 130)"}
+              d="M110 130Q40 70 110 12Q180 70 110 130Z"
+            />
+          ))}
+        </g>
+      </svg>
+    </section>
+  );
+  const role = info?.me.role,
+    client = role === "client",
+    provider = role === "provider",
+    superuser = role === "super",
+    p = info?.providers[0];
+  const sections: any[] = [
+    ["Home", t("Overview", "ਮੁੱਖ"), Leaf],
+    ["Bookings", t("Bookings", "ਬੁਕਿੰਗਾਂ"), CalendarDays],
+    ...(m
+      ? [
+          ["Team", t("Operations", "ਸੰਚਾਲਨ"), Users],
+          ["Finance", t("Finance", "ਵਿੱਤ"), Wallet],
+        ]
+      : [["Profile", t("Profile", "ਪ੍ਰੋਫ਼ਾਈਲ"), Users]]),
+    ["Support", t("Support", "ਸਹਾਇਤਾ"), MessageCircle],
+    ["Assistant", m ? "ATLAS" : "LIVA", Sparkles],
+    ["Alerts", t("Alerts", "ਸੂਚਨਾਵਾਂ"), Bell],
+    ...(superuser ? [["System", t("System", "ਸਿਸਟਮ"), Settings]] : []),
+  ];
+  const metrics =
+    m && info
+      ? [
+          [
+            "Collections",
+            sum(info.journal.filter((j: Row) => j.credit === "Service escrow")),
+          ],
+          [
+            "Liabilities",
+            sum(
+              info.bookings.filter((b: Row) => b.status === "Confirmed"),
+              "fee",
+            ),
+          ],
+          [
+            "Pending",
+            sum(
+              info.requests.filter(
+                (f: Row) => !f.checker && f.kind === "Payout",
+              ),
+            ),
+          ],
+          ["Released", sum(info.payouts)],
+          ["Company gross", sum(info.ledger, "gross")],
+          ["Harkirat Singh", sum(info.ledger, "harkirat")],
+          ["Gurpreet Singh Benipal", sum(info.ledger, "gurpreet")],
+          ...["Expense", "Refund", "Adjustment"].map((k) => [
+            k,
+            sum(info.requests.filter((f: Row) => f.kind === k && f.checker)),
+          ]),
+          [
+            "Discrepancies",
+            sum(info.reconciliation, "expected") -
+              sum(info.reconciliation, "actual"),
+          ],
+        ]
+      : [];
+  const members = info?.providers.filter(
+    (a: Row) =>
+      (!service || a.title === service) &&
+      [a.code, a.name, a.title]
+        .join(" ")
+        .toLowerCase()
+        .includes(term.toLowerCase()),
+  );
+  const dashboard = info && (
+    <>
+      <nav>
+        {sections.map(([key, title, Icon]) => (
+          <button
+            key={key}
+            aria-current={page === key}
+            onClick={() => {
+              G(key);
+              E("");
+            }}
+          >
+            <Icon size={19} />
+            {title}
+          </button>
+        ))}
+      </nav>
+      <div className="intro">
+        <div>
+          <small>
+            {role === "provider" ? "DAY CARE" : role.toUpperCase()}　/　
+            {info.me.code}
+          </small>
+          <h1>
+            {page === "Home"
+              ? t("Welcome, ", "ਜੀ ਆਇਆਂ ਨੂੰ, ") + info.me.name
+              : sections.find((a) => a[0] === page)?.[1]}
+          </h1>
+        </div>
+        <button className="light" onClick={() => api("read")}>
+          {t("Refresh", "ਤਾਜ਼ਾ ਕਰੋ")}
+        </button>
+      </div>
+      {page === "Home" && client && (
+        <>
+          <div className="grid">
+            {icons.map((Icon, i) => (
+              <button
+                className="tile"
+                aria-pressed={service === list[i]}
+                key={i}
+                onClick={() => S(service === list[i] ? "" : list[i])}
+              >
+                <Icon />
+                {titles[i]}
+              </button>
+            ))}
+          </div>
+          <label className="search">
+            <Search />
+            <input
+              aria-label="Search"
+              placeholder={t(
+                "Search providers or services",
+                "ਸੇਵਾ ਜਾਂ ਪ੍ਰਦਾਤਾ ਲੱਭੋ",
+              )}
+              value={term}
+              onChange={(e) => T(e.target.value)}
+            />
+          </label>
+          {!members.length && (
+            <article>
+              {t("No matching verified providers yet.", "ਕੋਈ ਪ੍ਰਦਾਤਾ ਨਹੀਂ ਮਿਲਿਆ।")}
+            </article>
+          )}
+          <div className="grid">
+            {members.map((a: Row) => (
+              <article key={a.id}>
+                <small>
+                  <ShieldCheck size={16} /> {t("Verified", "ਤਸਦੀਕਸ਼ੁਦਾ")} ·{" "}
+                  {a.state}
+                </small>
+                <h2>{a.name}</h2>
+                {a.code} · {a.title}
+                <p>
+                  {a.experience} years · {a.radius} km
+                </p>
+                <p>
+                  Fee {money(a.fee)} + 20% {money(a.fee / 5)}
+                </p>
+                <h2>{money(a.fee * 1.2)} / hour</h2>
+                {info.hours
+                  .filter((h: Row) => h.provider === a.id)
+                  .map((h: Row) => (
+                    <p key={h.id}>
+                      {when(h.starts)} – {when(h.ends)}
+                    </p>
+                  ))}
+                {a.state === "Available" &&
+                  info.config.bookings_open &&
+                  form(
+                    "book",
+                    field(
+                      "starts",
+                      t("Appointment", "ਮੁਲਾਕਾਤ"),
+                      "datetime-local",
+                    ),
+                    t("Confirm booking", "ਬੁਕਿੰਗ ਪੱਕੀ ਕਰੋ") +
+                      " · " +
+                      money(a.fee * 1.2),
+                    { id: a.id, amount: a.fee, confirm: "yes" },
+                  )}
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+      {page === "Profile" && (
+        <div className="grid">
+          <article>
+            <h2>{info.me.code}</h2>
+            {form(
+              "profile",
+              <>
+                {field("value", t("Name", "ਨਾਮ"), "text", info.me.name)}
+                {field("phone", "Private phone (optional)", "tel", "", false)}
+              </>,
+              t("Save profile", "ਸੰਭਾਲੋ"),
+            )}
+          </article>
+          {provider && (
+            <>
+              <article>
+                <h2>Day Care</h2>
+                {form(
+                  "offer",
+                  <>
+                    <label>
+                      Service
+                      <select name="id" defaultValue={p?.service}>
+                        {info.services.map((a: Row) => (
+                          <option key={a.id} value={a.id}>
+                            {a.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {field(
+                      "years",
+                      "Experience in years",
+                      "number",
+                      p?.experience,
+                    )}
+                    {field(
+                      "amount",
+                      "Hourly fee ₹",
+                      "number",
+                      p && p.fee / 100,
+                    )}
+                    {field("radius", "Radius km", "number", p?.radius)}
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="daily"
+                        defaultChecked={p?.daily}
+                      />
+                      Daily payout preference
+                    </label>
+                  </>,
+                  "Save offer",
+                )}
+              </article>
+              {p && (
+                <article>
+                  <h2>Verification · {p.verified ? "Approved" : "Pending"}</h2>
+                  {checks.map((x) => (
+                    <p key={x}>{x}</p>
+                  ))}
+                  Signed blank cheques are unsafe. Seek legal advice on
+                  alternatives. Never upload identity records.
+                </article>
+              )}
+            </>
+          )}
+        </div>
+      )}
+      {provider && page === "Profile" && p && (
+        <article>
+          <h2>{t("Provider agreement", "ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਸਮਝੌਤਾ")} · 1.0</h2>
+          <iframe title="Agreement" src={"/" + (pa ? "PA" : "EN") + ".pdf"} />
+          <div className="row">
+            {info.agreements.map((a: Row) => (
+              <div key={a.lang}>
+                <a download href={"/" + a.lang + ".pdf"}>
+                  Download {a.lang}
+                </a>
+                {!p.agreed &&
+                  act("agree", "I agree · " + a.lang, undefined, a.hash)}
+              </div>
+            ))}
+          </div>
+          {p.agreed && "Accepted"}
+        </article>
+      )}
+      {page === "Home" && provider && (
+        <div className="grid">
+          <article>
+            <small>Day Care</small>
+            <h2>{p?.state || "Set up your profile"}</h2>
+            {!p?.verified ? (
+              <button onClick={() => G("Profile")}>
+                Complete verification
+              </button>
+            ) : !p.shift ? (
+              act(
+                "shift",
+                t("Start shift without GPS", "ਬਿਨਾਂ ਟਿਕਾਣੇ ਸ਼ਿਫ਼ਟ ਸ਼ੁਰੂ ਕਰੋ"),
+              )
+            ) : (
+              <>
+                {form(
+                  "state",
+                  <select name="value">
+                    {[
+                      "Available",
+                      "Assigned",
+                      "Travelling",
+                      "Arrived",
+                      "On break",
+                    ].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>,
+                  "Set status",
+                )}
+                {act("offline", t("End shift", "ਸ਼ਿਫ਼ਟ ਖਤਮ ਕਰੋ"))}
+              </>
+            )}
+          </article>
+          {p && (
+            <article>
+              <h2>{t("Availability", "ਉਪਲਬਧਤਾ")}</h2>
+              {form(
+                "hours",
+                <>
+                  {field("starts", "From", "datetime-local")}
+                  {field("ends", "Until", "datetime-local")}
+                </>,
+                "Add availability",
+              )}
+              {info.hours.map((h: Row) => (
+                <p key={h.id}>
+                  {when(h.starts)} – {when(h.ends)}
+                </p>
+              ))}
+            </article>
+          )}
+          <article>
+            <small>Simulated earnings</small>
+            <h2>{money(sum(info.payouts))} released</h2>
+            {info.payouts.map((f: Row) => (
+              <p key={f.request}>
+                {when(f.created)} · {money(f.amount)}
+              </p>
+            ))}
+          </article>
+        </div>
+      )}
+      {(page === "Home" || page === "Finance") && m && (
+        <>
+          <section className="summary">
+            <small>LIVE DATABASE · SIMULATED MONEY</small>
+            <h2>
+              {info.bookings.length} bookings　·　
+              {
+                info.providers.filter((x: Row) => x.state === "Available")
+                  .length
+              }{" "}
+              available
+            </h2>
+            {info.complaints.filter((x: Row) => !x.resolved).length} open
+            complaints
+          </section>
+          <div className="grid">
+            {metrics.map(([k, v]) => (
+              <article key={k}>
+                <small>{k}</small>
+                <h2>{money(v)}</h2>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+      {page === "Bookings" && (
+        <>
+          <p>{notice}</p>
+          {!info.bookings.length && <article>No bookings yet</article>}
+          {info.bookings.map((b: Row) => (
+            <article key={b.id}>
+              <small>
+                {b.status} · {b.id.slice(0, 8)}
+              </small>
+              <h2>
+                {b.title} · {money(b.total)}
+              </h2>
+              <p>
+                {when(b.starts)} · {b.client_code} / {b.provider_code}
+              </p>
+              <p>
+                Provider {money(b.fee)} · Company {money(b.charge)}
+              </p>
+              <div className="row">
+                {client &&
+                  b.status === "Accepted" &&
+                  act("pay", "Simulate payment " + money(b.total), b.id)}
+                {client &&
+                  b.status === "Review" &&
+                  act("confirm", "Confirm completion", b.id)}
+                {provider && b.status === "Requested" && (
+                  <>
+                    {act("accept", "Accept", b.id)}
+                    {act("reject", "Reject", b.id)}
+                  </>
+                )}
+                {provider &&
+                  b.status === "Paid" &&
+                  act("start", "Start service", b.id)}
+                {provider &&
+                  b.status === "Working" &&
+                  act("finish", "Finish service", b.id)}
+                {!m && ["Requested", "Accepted"].includes(b.status) && (
+                  <>
+                    {act("cancel", "Cancel", b.id)}
+                    {client &&
+                      form(
+                        "reschedule",
+                        field("starts", "New time", "datetime-local"),
+                        "Reschedule",
+                        { id: b.id },
+                      )}
+                  </>
+                )}
+                {m &&
+                  ["Confirmed", "Paid"].includes(b.status) &&
+                  !info.requests.some((x: Row) => x.booking === b.id) &&
+                  form(
+                    "request",
+                    null,
+                    b.status === "Paid" ? "Request refund" : "Request payout",
+                    {
+                      id: b.id,
+                      kind: b.status === "Paid" ? "Refund" : "Payout",
+                      value: "Booking settlement",
+                    },
+                  )}
+              </div>
+              <details>
+                <summary>Activity</summary>
+                {info.events
+                  .filter((a: Row) => a.booking === b.id)
+                  .map((a: Row) => (
+                    <p key={a.id}>
+                      {when(a.created)} · {a.status}
+                    </p>
+                  ))}
+              </details>
+              {!m && (
+                <details>
+                  <summary>Messages, rating and support</summary>
+                  {info.messages
+                    .filter((x: Row) => x.booking === b.id)
+                    .map((x: Row, i: number) => (
+                      <p key={i}>
+                        {x.mine ? "You" : "Participant"} · {x.body}
+                      </p>
+                    ))}
+                  {form("message", field("value", "Message"), "Send", {
+                    id: b.id,
+                  })}
+                  {form(
+                    "complain",
+                    field("value", "Complaint"),
+                    "Request human review",
+                    { id: b.id },
+                  )}
+                  {client &&
+                    !b.stars &&
+                    ["Confirmed", "Released"].includes(b.status) &&
+                    form(
+                      "rate",
+                      <select name="value">
+                        {[5, 4, 3, 2, 1].map((x) => (
+                          <option key={x}>{x}</option>
+                        ))}
+                      </select>,
+                      "Rate",
+                      { id: b.id },
+                    )}
+                </details>
+              )}
+            </article>
+          ))}
+        </>
+      )}
+
+      {page === "Team" && (
+        <div className="grid">
+          {members.map((a: Row) => {
+            const loc = info.locations.find((l: Row) => l.provider === a.id);
+            return (
+              <article key={a.id}>
+                <small>
+                  {a.code} · {a.state}
+                </small>
+                <h2>{a.name}</h2>
+                <p>
+                  {a.title} · {money(a.fee)}
+                </p>
+                <p>
+                  {loc
+                    ? (loc.stale ? "Stale · " : "") +
+                      loc.lat +
+                      ", " +
+                      loc.lon +
+                      " ±" +
+                      loc.accuracy +
+                      " m " +
+                      when(loc.recorded)
+                    : "No location shared"}
+                </p>
+                {a.verified
+                  ? "Verified"
+                  : !a.agreed
+                    ? "Agreement pending"
+                    : form(
+                        "verify",
+                        <>
+                          {checks.map((x, i) => (
+                            <label key={x}>
+                              <input
+                                type="checkbox"
+                                name={String(i)}
+                                required
+                              />
+                              {x}
+                            </label>
+                          ))}
+                          <p>
+                            Signed blank cheques are unsafe. Obtain legal review
+                            of alternatives. Store status only.
+                          </p>
+                        </>,
+                        "Verify provider",
+                        { id: a.id },
+                      )}
+              </article>
+            );
+          })}
+          {info.people.map((x: Row) => (
+            <article key={x.id}>
+              <small>
+                {x.code} · {x.role}
+              </small>
+              <h2>{x.name}</h2>
+              {x.masked && (
+                <details>
+                  <summary>{x.masked} · Audited disclosure</summary>
+                  {form(
+                    "disclose",
+                    <select name="value">
+                      <option>Support escalation</option>
+                      <option>Emergency safety</option>
+                    </select>,
+                    "Reveal for support",
+                    { id: x.id },
+                  )}
+                </details>
+              )}
+              {superuser &&
+                ["provider", "client"].includes(x.role) &&
+                act("suspend", x.active ? "Suspend" : "Reactivate", x.id)}
+            </article>
+          ))}
+        </div>
+      )}
+      {page === "Finance" && (
+        <>
+          <a
+            download="longliv-simulation.csv"
+            href={
+              "data:text/csv;charset=utf-8," +
+              encodeURIComponent(
+                "Simulation reference,Date,Debit,Credit,Paise\n" +
+                  info.journal
+                    .map((a: Row) =>
+                      [a.ref, a.created, a.debit, a.credit, a.amount].join(","),
+                    )
+                    .join("\n"),
+              )
+            }
+          >
+            Download simulated journal · CSV
+          </a>
+          <article>
+            <h2>New joint request</h2>
+            {form(
+              "request",
+              <>
+                <select name="kind">
+                  {[
+                    "Expense",
+                    "Withdrawal",
+                    "Distribution",
+                    "Beneficiary",
+                    "Adjustment",
+                  ].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+                {field("amount", "Value or limit ₹", "number")}
+                {field("value", "Reason · no bank details")}
+              </>,
+              "Request approval",
+            )}
+          </article>
+          {info.requests.map((a: Row) => (
+            <article key={a.id}>
+              <small>
+                {a.checker ? "Settled · simulation" : "Pending"} ·{" "}
+                {a.id.slice(0, 8)}
+              </small>
+              <h2>
+                {a.kind} · {money(a.amount)}
+              </h2>
+              {a.memo} · {when(a.created)}
+              {!a.checker &&
+                (a.maker === info.me.id ? (
+                  <p>Waiting for your partner</p>
+                ) : (
+                  act("approve", "Approve simulation", a.id)
+                ))}
+            </article>
+          ))}
+        </>
+      )}
+      {page === "Support" && (
+        <>
+          <p>{notice}</p>
+          {info.complaints.map((a: Row) => (
+            <article key={a.id}>
+              {a.body} · {a.resolved ? "Resolved" : "Open"}
+              {m && !a.resolved && act("resolve", "Resolve", a.id)}
+            </article>
+          ))}
+          {(m
+            ? info.people.filter((a: Row) =>
+                info.messages.some((b: Row) => b.owner === a.id),
+              )
+            : [info.me]
+          ).map((a: Row) => (
+            <article key={a.id}>
+              <h2>{m ? a.code : "Company support"}</h2>
+              {info.messages
+                .filter((x: Row) => x.owner === a.id)
+                .map((x: Row, i: number) => (
+                  <p key={i}>
+                    {x.mine ? "You" : "Reply"} · {x.body}
+                  </p>
+                ))}
+              {form("support", field("value", "Message"), "Send", { id: a.id })}
+            </article>
+          ))}
+        </>
+      )}
+      {page === "Assistant" && (
+        <article>
+          <small>Deterministic · Read only · Live data</small>
+          {form(
+            "assistant",
+            <select name="value">
+              {skills
+                .filter(
+                  ([n, s]) =>
+                    allowed(role, s) &&
+                    !info.config.disabled_skills.includes(n),
+                )
+                .map(([n]) => (
+                  <option key={n}>{n}</option>
+                ))}
+            </select>,
+            m ? "Ask ATLAS" : "Ask LIVA",
+          )}
+          <h2 aria-live="polite">{reply}</h2>
+        </article>
+      )}
+      {page === "Alerts" &&
+        info.alerts.map((a: Row) => (
+          <article key={a.id}>
+            {when(a.created)} · {a.event}
+          </article>
+        ))}
+      {page === "System" && superuser && (
+        <>
+          <article>
+            <small>Database connected · authenticated</small>
+            {act(
+              "toggle",
+              info.config.bookings_open
+                ? "Pause new bookings"
+                : "Resume bookings",
+            )}
+            <details>
+              <summary>Manage skills</summary>
+              {skills.map(([n]) => (
+                <div key={n}>
+                  {act(
+                    "skill",
+                    (info.config.disabled_skills.includes(n)
+                      ? "Enable "
+                      : "Disable ") + n,
+                    undefined,
+                    n,
+                  )}
+                </div>
+              ))}
+            </details>
+          </article>
+          <article>
+            <h2>Benipal Laboratory</h2>
+            {form(
+              "lab",
+              <>
+                <select name="value">
+                  <option>Blood</option>
+                  <option>Urine</option>
+                </select>
+                {field("amount", "Pickup fee ₹", "number")}
+              </>,
+              "Record simulation",
+            )}
+            {info.lab.map((a: Row) => (
+              <p key={a.id}>
+                {a.sample} · {money(a.fee)} · {money(a.amount)} for {a.owner}
+              </p>
+            ))}
+          </article>
+          <article>
+            <h2>Security audit</h2>
+            {info.audit.map((a: Row) => (
+              <p key={a.id}>
+                {when(a.created)} · {a.op} · {a.actor.slice(0, 8)} {a.reason}
+              </p>
+            ))}
+          </article>
+        </>
+      )}
+    </>
+  );
+  const action: Row = {
+    login: t("Sign in", "ਸਾਈਨ ਇਨ"),
+    register: t("Create account", "ਖਾਤਾ ਬਣਾਓ"),
+    reset: t("Send reset link", "ਲਿੰਕ ਭੇਜੋ"),
+    password: t("Save new password", "ਨਵਾਂ ਪਾਸਵਰਡ ਸੰਭਾਲੋ"),
+  };
+  return (
+    <main lang={pa ? "pa" : "en"}>
+      <header>
+        <strong>
+          <span>
+            <Leaf />
+          </span>
+          LongLiv <em>{m ? "Management" : "Assist"}</em>
+        </strong>
+        <div className="row">
+          <button className="light" onClick={() => P(!pa)}>
+            {pa ? "English" : "ਪੰਜਾਬੀ"}
+          </button>
+          {info && (
+            <button aria-label="Logout" onClick={() => api("logout")}>
+              <LogOut size={18} />
+            </button>
+          )}
+        </div>
+      </header>
+      {(msg || busy) && (
+        <aside role="status">
+          {busy ? t("Connecting…", "ਜੁੜ ਰਿਹਾ ਹੈ…") : msg}
+        </aside>
+      )}
+      {info ? (
+        dashboard
+      ) : (
+        <div className="welcome">
+          {hero}
+          {unconfigured ? (
+            <article className="login">
+              <small>PROTOTYPE 1.0</small>
+              <h2>{t("Staging is offline", "ਸਰਵਰ ਬੰਦ ਹੈ")}</h2>
+              <p>
+                {t(
+                  "Sign-in and bookings are paused until the staging database is connected.",
+                  "ਡਾਟਾਬੇਸ ਜੁੜਨ ਤੱਕ ਸਾਈਨ ਇਨ ਅਤੇ ਬੁਕਿੰਗਾਂ ਬੰਦ ਹਨ।",
+                )}
+              </p>
+              <button onClick={() => location.reload()}>Retry</button>
+            </article>
+          ) : (
+            <article className="login">
+              <small>
+                <ShieldCheck size={17} />{" "}
+                {m ? "INVITATION ONLY" : t("SECURE ACCESS", "ਸੁਰੱਖਿਅਤ ਪਹੁੰਚ")}
+              </small>
+              <h2>
+                {mode === "login"
+                  ? t("Welcome back", "ਜੀ ਆਇਆਂ ਨੂੰ")
+                  : action[mode]}
+              </h2>
+              {!m && mode === "register" && (
+                <div className="row">
+                  {["client", "provider"].map((x) => (
+                    <button
+                      key={x}
+                      className={workspace === x ? "" : "light"}
+                      onClick={() => W(x)}
+                    >
+                      {x === "client"
+                        ? t("Client", "ਗਾਹਕ")
+                        : t("Day Care", "ਡੇਅ ਕੇਅਰ")}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {form(
+                mode,
+                <>
+                  {mode !== "password" &&
+                    field("email", t("Email", "ਈਮੇਲ"), "email")}
+                  {mode !== "reset" &&
+                    field(
+                      "password",
+                      t("Password", "ਪਾਸਵਰਡ") +
+                        (mode === "register" ? " · 12+" : ""),
+                      "password",
+                    )}
+                </>,
+                action[mode],
+              )}
+              <div className="row">
+                {mode === "login" ? (
+                  <>
+                    {!m && (
+                      <button className="link" onClick={() => M("register")}>
+                        {action.register}
+                      </button>
+                    )}
+                    <button className="link" onClick={() => M("reset")}>
+                      {t("Forgot password?", "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?")}
+                    </button>
+                  </>
+                ) : (
+                  <button className="link" onClick={() => M("login")}>
+                    {action.login}
+                  </button>
+                )}
+              </div>
+            </article>
+          )}
+        </div>
+      )}
+      <footer>
+        {t(
+          "Prototype 1.0　 /　 Synthetic accounts only　 /　 All payments simulated",
+          "ਨਮੂਨਾ 1.0　 /　 ਸਿਰਫ਼ ਟੈਸਟ ਖਾਤੇ　 /　 ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ ਹਨ",
+        )}
+      </footer>
+    </main>
+  );
+}

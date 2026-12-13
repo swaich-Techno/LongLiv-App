@@ -1,0 +1,194 @@
+package `in`.longliv.v1
+
+import android.content.Context
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import org.json.JSONArray
+import org.json.JSONObject
+import org.osmdroid.config.Configuration
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.util.GeoPoint
+
+const val management=true
+fun stopSharing(ctx:Context){}
+@Composable fun Registration(vm:Model,credentials:JSONObject){Text("Invitation only · ਸਿਰਫ਼ ਸੱਦੇ ਲਈ")}
+fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Live" to "ਨਕਸ਼ਾ","Team" to "ਟੀਮ","Bookings" to "ਬੁਕਿੰਗਾਂ","Finance" to "ਵਿੱਤ",
+    "Support" to "ਸਹਾਇਤਾ","ATLAS" to "ਐਟਲਸ","Alerts" to "ਸੂਚਨਾਵਾਂ")+
+    if(role=="super") listOf("System" to "ਸਿਸਟਮ") else emptyList()
+
+private val atlas=listOf("Executive Briefing","Operations Manager","Live Workforce Intelligence","Recruitment Manager","Verification Auditor",
+    "Financial Analyst","Payment Reconciliation Auditor","Payout Inspector","Dual Approval Monitor","Expense Controller","Partnership Transparency Auditor",
+    "Policy Compliance Assistant","Complaint Analyst","Business Growth Strategist","Marketing Assistant","Report Generator","Technology Assistant","Financial Risk Assistant")
+private val extra=listOf("Laboratory Accountant","Security Monitor")
+private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned only","Notary-attested mishap affidavit","Experience letter","Applicable professional licence / qualifications")
+
+@Composable fun LiveMap(locations:List<JSONObject>,providers:List<JSONObject>){
+    if(locations.isEmpty()){Text("No shared GPS positions. List view below.");return}
+    AndroidView(modifier=Modifier.fillMaxWidth().height(270.dp),factory={ctx->
+        Configuration.getInstance().userAgentValue="LongLivManagement/1.0 ("+BuildConfig.APPLICATION_ID+")"
+        MapView(ctx).apply{
+            setMultiTouchControls(true)
+            controller.setZoom(13.0)
+            controller.setCenter(GeoPoint(locations.first().getDouble("lat"),locations.first().getDouble("lon")))
+        }
+    },onRelease={it.onDetach()},update={map->
+        map.overlays.clear()
+        locations.forEach{row->
+            val provider=providers.firstOrNull{it.optString("id")==row.optString("provider")}
+            map.overlays.add(Marker(map).apply{
+                position=GeoPoint(row.getDouble("lat"),row.getDouble("lon"))
+                title=provider?.optString("code")+" · "+(if(row.getBoolean("stale"))"STALE" else provider?.optString("state"))
+            })
+        }
+        map.invalidate()
+    })
+    Text("© OpenStreetMap contributors · openstreetmap.org/copyright")
+}
+
+@Composable fun Panel(vm:Model,data:JSONObject,tab:String,role:String){
+    val bookings=data.rows("bookings")
+    val providers=data.rows("providers")
+    val requests=data.rows("requests")
+    val locations=data.rows("locations")
+    val superuser=role=="super"
+    val me=data.getJSONObject("me").getString("id")
+    fun act(op:String,id:String?=null,value:String?=null){vm.call(op,json("id" to id,"value" to value))}
+    when(tab){
+        "Home"->Tile{
+            Title(vm.t("Operations centre","ਪ੍ਰਬੰਧ ਕੇਂਦਰ"))
+            Text(providers.count{it.getString("state")=="Available"}.toString()+" available")
+            Text(providers.count{!it.getBoolean("verified")}.toString()+" pending verification")
+            Text(bookings.size.toString()+" bookings")
+            Text(requests.count{it.isNull("checker")}.toString()+" pending joint requests")
+            Text(data.rows("complaints").count{!it.getBoolean("resolved")}.toString()+" open complaints")
+            Text("Database connected · "+role)
+        }
+        "Live"->{
+            LiveMap(locations,providers)
+            providers.forEach{p->Tile{
+                Title(p.getString("code")+" · "+p.getString("state"))
+                val loc=locations.firstOrNull{it.getString("provider")==p.getString("id")}
+                if(loc==null)Text("No GPS shared") else{
+                    if(loc.getBoolean("stale"))Title("Stale position")
+                    Text(local(loc.getString("recorded"))+" ±"+loc.optDouble("accuracy").toInt()+" m")
+                }
+                bookings.filter{it.getString("provider")==p.getString("id")&&it.getString("status") in listOf("Requested","Paid","Accepted","Working","Review")}.forEach{
+                    Text(local(it.getString("starts"))+" "+it.getString("status"))
+                }
+            }}
+        }
+        "Team"->{
+            providers.forEach{p->
+                val id=p.getString("id")
+                key(id){Tile{
+                    Title(p.getString("name")+" · "+p.getString("code"))
+                    Text(p.getString("title")+" · "+p.getInt("experience")+" years · "+rupees(p.getLong("fee")))
+                    if(p.getBoolean("verified"))Text("Verified")
+                    else if(!p.getBoolean("agreed"))Text("Awaiting agreement")
+                    else{
+                        Text("Physical checks only. Never request signed blank cheques or identity uploads. Review safer alternatives with counsel.")
+                        val flags=remember{mutableStateListOf(*Array(checks.size){false})}
+                        checks.forEachIndexed{i,label->FilterChip(flags[i],{flags[i]=!flags[i]},{Text(label)})}
+                        if(flags.all{it})Action("Verify provider",true){vm.call("verify",json("id" to id,"checks" to JSONArray(flags.toList())))}
+                    }
+                }}
+            }
+            data.rows("people").forEach{person->
+                val id=person.getString("id")
+                key(id){Tile{
+                    Title(person.getString("code")+" · "+person.getString("role"))
+                    if(!person.isNull("masked")){
+                        Text(person.getString("masked"))
+                        var number by remember{mutableStateOf("")}
+                        Action("Emergency safety disclosure · audited",true){
+                            vm.call("disclose",json("id" to id,"value" to "Emergency safety")){number=it.optString("phone")}
+                        }
+                        if(number.isNotEmpty()){
+                            AlertDialog(onDismissRequest={number=""},text={Text(number)},confirmButton={TextButton(onClick={number=""}){Text("Hide")}})
+                            LaunchedEffect(number){kotlinx.coroutines.delay(15000);number=""}
+                        }
+                    }
+                    if(superuser&&person.getString("role") in listOf("client","provider")){
+                        Action(if(person.getBoolean("active"))"Suspend" else "Reactivate",true){act("suspend",id)}
+                    }
+                }}
+            }
+        }
+        "Bookings"->bookings.forEach{b->
+            val id=b.getString("id")
+            key(id){Tile{
+                Title(b.getString("status")+" · "+rupees(b.getLong("total")))
+                Text(b.getString("title")+" · "+local(b.getString("starts")))
+                Text(b.getString("provider_code")+" / "+b.getString("client_code"))
+                val kind=when(b.getString("status")){"Paid"->"Refund";"Confirmed"->"Payout";else->null}
+                if(kind!=null&&requests.none{it.optString("booking")==id}){
+                    Action("Request "+kind+" · "+rupees(b.getLong(if(kind=="Payout")"fee" else "total")),true){
+                        vm.call("request",json("kind" to kind,"id" to id,"value" to "Booking settlement"))
+                    }
+                }
+            }}
+        }
+        "Finance"->{
+            Tile{
+                Title(vm.t("Shared finances","ਸਾਂਝਾ ਵਿੱਤ"))
+                val ledger=data.rows("ledger")
+                Text("Collected "+rupees(data.rows("journal").filter{it.getString("credit")=="Service escrow"}.sumOf{it.getLong("amount")}))
+                Text("Liabilities "+rupees(bookings.filter{it.getString("status")=="Confirmed"}.sumOf{it.getLong("fee")}))
+                Text("Released "+rupees(data.rows("payouts").sumOf{it.getLong("amount")}))
+                Text("Gross "+rupees(ledger.sumOf{it.getLong("gross")}))
+                Text("Harkirat Singh "+rupees(ledger.sumOf{it.getLong("harkirat")}))
+                Text("Gurpreet Singh Benipal "+rupees(ledger.sumOf{it.getLong("gurpreet")}))
+                Text("Differences "+rupees(data.rows("reconciliation").sumOf{it.getLong("expected")-it.getLong("actual")}))
+            }
+            Tile{
+                var kind by remember{mutableStateOf("Expense")}
+                Choices(listOf("Expense","Withdrawal","Distribution","Adjustment","Beneficiary"),kind){kind=it}
+                val amount=Field("Value or limit ₹")
+                val memo=Field("Reason · no bank details")
+                Action("Request joint approval",true){vm.call("request",json("kind" to kind,"amount" to paise(amount),"value" to memo))}
+            }
+            requests.forEach{f->key(f.getString("id")){Tile{
+                Title(f.getString("kind")+" · "+rupees(f.getLong("amount")))
+                Text(f.getString("memo")+" · "+local(f.getString("created")))
+                if(!f.isNull("checker"))Text("Approved · simulated")
+                else if(f.getString("maker")==me)Text("Waiting for partner")
+                else Action("Approve simulation",true){act("approve",f.getString("id"))}
+            }}}
+        }
+        "Support"->{
+            data.rows("complaints").forEach{c->Tile{
+                Text(c.getString("body"))
+                if(!c.getBoolean("resolved"))Action("Resolve",true){act("resolve",c.getString("id"))}
+            }}
+            data.rows("messages").groupBy{it.getString("owner")}.forEach{(id,thread)->key(id){Tile{
+                Title("Support · "+id.take(8))
+                thread.forEach{Text(it.getString("body"))}
+                val reply=Field("Reply · no private details")
+                Action("Send"){act("support",id,reply)}
+            }}}
+        }
+        "ATLAS"->Assistant(vm,atlas+if(superuser)extra else emptyList())
+        "Alerts"->Alerts(data)
+        "System"->if(superuser){
+            Tile{
+                Title("Benipal Laboratory")
+                val fee=Field("Pickup fee ₹")
+                listOf("Blood","Urine").forEach{type->Action("Record "+type,true){vm.call("lab",json("amount" to paise(fee),"value" to type))}}
+                Text("Harkirat Singh · "+rupees(data.rows("lab").sumOf{it.getLong("amount")}))
+            }
+            Tile{
+                val config=data.getJSONObject("config")
+                Action(if(config.getBoolean("bookings_open"))"Pause bookings" else "Resume bookings",true){act("toggle")}
+                Title("ATLAS skills")
+                (atlas+extra).forEach{name->Action((if(config.getJSONArray("disabled_skills").toString().contains(name))"Enable " else "Disable ")+name,true){act("skill",value=name)}}
+            }
+            Title("Audit log")
+            data.rows("audit").forEach{Text(local(it.getString("created"))+" · "+it.getString("op")+" · "+it.getString("actor").take(8))}
+        }
+    }
+}

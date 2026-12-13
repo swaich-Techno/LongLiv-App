@@ -1,0 +1,6 @@
+.next/
+*.tsbuildinfo
+*.iml
+.kotlin/
+.vercel/
+artifacts/

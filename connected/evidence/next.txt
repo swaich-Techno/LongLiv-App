@@ -1,0 +1,7 @@
+✓ Compiled successfully in 4.9s
+  Finished TypeScript in 4.4s ...
+✓ Generating static pages using 1 worker (4/4) in 864ms
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api
+└ ○ /management

@@ -1,0 +1,46 @@
+name: Connected prototype v1
+on:
+  push:
+    branches: [codex/connected-prototype-v1]
+    paths: ['connected/**', '.github/workflows/connected-v1.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - run: bash gradlew -p connected/android --no-daemon :app:assembleDebug
+      - run: bash connected/verify-apks.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LongLiv-Prototype-v1.0
+          path: connected/artifacts/
+          if-no-files-found: error
+          retention-days: 7
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: connected/web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run build
+      - run: node --test ../tests/*.test.mjs
