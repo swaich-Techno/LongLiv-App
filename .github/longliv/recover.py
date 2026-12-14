@@ -44,6 +44,24 @@ def verify():
     digest=hashlib.sha256('|'.join(sorted(r['id'] for r in matches)).encode()).hexdigest()
     require(digest=='b3c24213f4b66a870026986e95e1a11ea7740cfdae583ca625cd5aa477c8a31f','synthetic identity mismatch')
     print('STAGE PASS all five original identities, both assigned seats, eight migration checksums',flush=True)
+    upgrade=Path('connected/db/009_gateway_sessions.sql')
+    if upgrade.name in recorded:
+        require(recorded[upgrade.name]==hashlib.sha256(upgrade.read_bytes()).hexdigest(),'session checksum drift')
+        print('STAGE session migration checksum verified')
+    checks=sql("""select
+       (select count(*) from ll.agreement_acceptances) agreements,
+       (select count(*) from ll.providers where verified) verified_providers,
+       (select count(*) from ll.provider_locations) locations,
+       (select count(*) from ll.financial_approvals a join ll.payout_requests f on f.id=a.request where f.maker=a.checker) self_approvals,
+       (select count(*) from ll.reconciliation_records where actual<>expected) discrepancies,
+       (select count(*) from ll.bookings b join ll.payments p on p.booking=b.id
+          join ll.payouts t on t.booking=b.id join ll.commission_ledger l on l.booking=b.id
+          join ll.financial_approvals a on a.request=t.request join ll.payout_requests f on f.id=a.request
+          where b.status='Released' and b.fee=100000 and p.amount=120000 and t.amount=100000
+          and l.gross=20000 and l.harkirat=10000 and l.gurpreet=10000 and a.checker<>f.maker) reconciled_demo
+       """)[0]
+    print('STAGE operational checks',checks,flush=True)
+    require(checks['self_approvals']==0 and checks['discrepancies']==0,'financial discrepancy')
     return recorded
 
 if __name__=='__main__':

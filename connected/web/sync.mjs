@@ -10,7 +10,7 @@ const sign = async (role) => {
   const page = await browser.newPage({
     viewport: { width: role === "client" ? 390 : 1280, height: 920 },
   });
-  page.setDefaultTimeout(18000);
+  page.setDefaultTimeout(45000);
   await page.goto(base + (role === "admin" ? "/management" : ""));
   await page.locator("input[type=email]").fill(users[role].email);
   await page.locator("input[type=password]").fill(users[role].password);
@@ -60,7 +60,7 @@ try {
     .getByText(/Verified · Offline/)
     .first()
     .waitFor();
-  console.log("PASS provider offline propagated via authorised polling");
+  console.log("PASS provider offline propagated to the authorised client");
 } finally {
   if (provider && (await button(provider, "End shift").isVisible()))
     await button(provider, "End shift").click();

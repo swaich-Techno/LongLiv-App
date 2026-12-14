@@ -28,3 +28,6 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: python3 .github/longliv/session_upgrade.py
+      - name: Verify limiter on a fresh runner without account credentials
+        if: "contains(github.event.head_commit.message, '[gateway test]')"
+        run: python3 .github/longliv/limit_check.py

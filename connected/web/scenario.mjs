@@ -12,19 +12,55 @@ const call = async (db, op, d = {}) => {
   return data;
 };
 const clients = {};
+const sessions = [];
+const origin = process.env.WEB_ORIGIN;
+if (
+  origin &&
+  (origin !== "https://longliv-connected-v1.vercel.app" ||
+    process.env.SUPABASE_URL !== "https://pwlusueiytnuvzmkfimt.supabase.co" ||
+    Object.values(users).some((u) => !u.email.endsWith("@longliv.test")))
+)
+  throw Error("Use only the approved synthetic staging accounts");
 for (const [role, user] of Object.entries(users)) {
+  const credentials = { email: user.email, password: user.password };
+  const management = ["admin", "super"].includes(role);
+  let token;
+  if (origin) {
+    const res = await fetch(origin + "/api", {
+      method: "POST",
+      redirect: "error",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        op: "login",
+        management,
+        native: true,
+        d: credentials,
+      }),
+    });
+    if (!res.ok) throw Error("Gateway login " + role + " HTTP " + res.status);
+    token = (await res.json()).token;
+    assert(token);
+    sessions.push({ token, management });
+  }
   const db = createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_ANON_KEY,
-    { auth: { persistSession: false, autoRefreshToken: false } },
+    {
+      auth: { persistSession: false, autoRefreshToken: false },
+      ...(token
+        ? { global: { headers: { Authorization: "Bearer " + token } } }
+        : {}),
+    },
   );
-  const { error } = await db.auth.signInWithPassword({
-    email: user.email,
-    password: user.password,
-  });
-  if (error) throw error;
+  if (!origin) {
+    const { error } = await db.auth.signInWithPassword(credentials);
+    if (error) throw error;
+  }
   const data = await call(db, "read");
   assert.equal(data.me.role, role === "outsider" ? "client" : role);
+  assert.equal(data.me.id, user.id);
+  if (origin && (data.bookings.length || data.lab.length))
+    throw Error("Existing scenario data. Refusing to duplicate transactions.");
   clients[role] = db;
   pass("Authenticated " + role);
 }
@@ -140,3 +176,17 @@ assert.deepEqual(alerts.data, []);
 assert((await p.from("ll_notifications").select("*")).data.length);
 pass("Off-shift writes rejected and cross-account Realtime table RLS enforced");
 console.log("Booking", id);
+
+await Promise.all(
+  sessions.map(async ({ token, management }) => {
+    const result = await fetch(origin + "/api", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + token,
+      },
+      body: JSON.stringify({ op: "logout", management, native: true }),
+    });
+    assert.equal(result.status, 200);
+  }),
+);

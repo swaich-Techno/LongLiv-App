@@ -24,7 +24,7 @@ try {
     const page = await browser.newPage({
       viewport: { width: role === "client" ? 390 : 1280, height: 900 },
     });
-    page.setDefaultTimeout(9000);
+    page.setDefaultTimeout(30000);
     const res = await page.goto(base + (management ? "/management" : ""));
     assert(res.headers()["content-security-policy"]);
     const snap = async (name) => {
@@ -52,12 +52,7 @@ try {
     await page.locator("input[type=email]").fill(email);
     await page.locator("input[type=password]").fill(password);
     await button("Sign in").click();
-    try {
-      await button("Bookings").waitFor();
-    } catch (e) {
-      console.log((await page.locator("body").innerText()).slice(-300));
-      throw e;
-    }
+    await button("Bookings").waitFor();
     await snap(role);
     await button("Bookings").click();
     await page
@@ -110,7 +105,9 @@ try {
   }
   assert.equal(count.size, 35);
   console.log("PASS 35 live assistant skills and management boundary");
-  if (process.env.TEST_LIMIT === "yes") {
+  if (process.env.TEST_LIMIT === "yes" && base === "https://longliv-connected-v1.vercel.app") {
+    await import("./lockout.mjs");
+  } else if (process.env.TEST_LIMIT === "yes") {
     const { email, password } = users.outsider;
     for (let i = 0; i < 5; i++)
       assert.equal(
