@@ -1,0 +1,43 @@
+name: Publish signed Android downloads
+on:
+  push:
+    branches: [codex/longliv-v1.2]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  download-assets:
+    if: github.repository == 'swaich-Techno/LongLiv-App' && contains(github.event.head_commit.message, '[publish 1.1.1 APKs]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          name: LongLiv-1.1.1
+          run-id: 49206355968
+          path: packages
+      - name: Verify exact signed files
+        working-directory: packages
+        run: |
+          sha256sum --check <<'CHECKSUMS'
+          87b0f2fe2247c16a216206fc4dab3947606ad6ca3781852dab4c959f2db8145c  LongLiv_Assist_v1.1.1.apk
+          149bf2be83e18c988102a2581529c62ee1d4469c4058cd4f60762dd70e7a93ac  LL_Management_v1.1.1.apk
+          CHECKSUMS
+      - name: Publish direct APK files to the staging prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: swaich-Techno/LongLiv-App
+        run: |
+          set -eu
+          tag=v1.1.1-staging
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" packages/LongLiv_Assist_v1.1.1.apk packages/LL_Management_v1.1.1.apk packages/SHA256SUMS
+            if [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then
+              gh release edit "$tag" --draft=false --latest=false
+            fi
+          else
+            gh release create "$tag" packages/LongLiv_Assist_v1.1.1.apk packages/LL_Management_v1.1.1.apk packages/SHA256SUMS \
+              --prerelease --latest=false --target 6cbbf5dbd260f313e243f0c7ae00a7f34a3a39fa \
+              --title "LongLiv 1.1.1 staging APKs" --notes "Verified signed Android installers for LongLiv staging."
+          fi
