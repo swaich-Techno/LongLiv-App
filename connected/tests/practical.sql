@@ -44,6 +44,14 @@ begin
  perform public.ll11_action('accept',jsonb_build_object('id',item));
  perform set_config('request.jwt.claims',current_setting('v11.claim1'),true);
  begin perform public.ll11_action('order',jsonb_build_object('id',item));raise exception 'pilot open';exception when others then if sqlerrm='pilot open' then raise;end if;end;
+ if i=1 then
+   insert into checkout_orders(booking,version,seat,holder,destination,amount,created,expires)
+   values(item,1,1,'Test','NONROUTABLE',120000,now()-interval '16 min',now()-interval '1 min') returning id into oid;
+   begin
+     perform public.ll11_action('reference',jsonb_build_object('id',oid,'ref','EXPIREDTEST01'));
+     raise exception 'accepted expired order';
+   exception when raise_exception then if sqlerrm<>'Expired or unavailable' then raise;end if;end;
+ end if;
  perform public.ll11_action('pay',jsonb_build_object('id',item));
  perform set_config('request.jwt.claims',current_setting('v11.claim2'),true);
  perform public.ll11_action('start',jsonb_build_object('id',item));
@@ -70,7 +78,19 @@ begin
  perform set_config('request.jwt.claims',current_setting('v11.claim3'),true);
  perform public.ll11_action('sign_settlement',jsonb_build_object('id',req));
  if (balances(ist())->0->>'net')::bigint<>0 then raise exception 'cash';end if;
+ begin
+   perform public.ll11_action('sign_settlement',jsonb_build_object('id',req));
+   raise exception 'settled twice';
+ exception when raise_exception then if sqlerrm<>'Other partner and current balance required' then raise;end if;end;
  perform public.ll11_action('close','{}');
+ begin perform public.ll11_action('close','{}');raise exception 'duplicate closing';exception when unique_violation then null;end;
+ perform public.ll11_action('configure',quote||jsonb_build_object('override_day',anchor+1,'override_seat',1));
+ if seat_at(anchor+1)<>2 then raise exception 'unsigned override';end if;
+ perform set_config('request.jwt.claims',current_setting('v11.claim4'),true);
+ perform public.ll11_action('decide','{"version":2,"approve":true}');
+ if seat_at(anchor+1) is distinct from 1 or seat_at(anchor+3) is distinct from 2 then raise exception 'override changed anchor';end if;
+ begin perform public.ll11_action('configure',quote||'{"pilot":true}');
+ raise exception 'pilot enabled';exception when raise_exception then if sqlerrm<>'Real payments are disabled for this deployment' then raise;end if;end;
  -- Database invariants with a non-routable marker. No VPA or QR is created.
  insert into checkout_orders(booking,version,seat,holder,destination,amount) values(item,1,1,'Test','NONROUTABLE',120000) returning id into oid;
  insert into payment_refs(order_id,ref) values(oid,'TESTREFERENCE');
