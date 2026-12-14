@@ -29,13 +29,13 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
             val search=Field(vm.t("Search by service or name","ਸੇਵਾ ਜਾਂ ਨਾਮ"))
             var category by remember{mutableStateOf("All")}
             Choices(listOf("All")+data.rows("services").map{it.getString("title")},category){category=it}
-            if(providers.isEmpty())Text("No verified providers yet")
+            if(providers.isEmpty())Text("No test approvals yet · ਅਜੇ ਕੋਈ ਮਨਜ਼ੂਰੀ ਨਹੀਂ")
             providers.filter{(category=="All"||it.getString("title")==category)&&
                 (it.getString("title")+it.getString("name")).contains(search,true)}.forEach{p->
                 val id=p.getString("id")
                 key(id){Tile{
                     Title(p.getString("name")+" · "+p.getString("code"))
-                    Text("✓ Verified · "+p.getString("title")+" · "+p.getString("state"))
+                    Text("✓ Test approved · "+p.getString("title")+" · "+p.getString("state"))
                     Text(p.optInt("experience").toString()+" years · "+p.optInt("radius")+" km")
                     val fee=p.getLong("fee")
                     Text(rupees(fee)+" + 20% "+rupees(fee/5)+" / hour")
@@ -92,7 +92,7 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                     Title("Physical verification")
                     Text("Aadhaar Card · PAN Card · blank cheque · notary-attested mishap affidavit · experience letter · professional qualifications")
                     Text("Never provide a signed blank cheque. Seek legal advice on safer options. No document uploads.")
-                    Text(if(own?.optBoolean("verified")==true)"Verified" else "Pending")
+                    Text(if(own?.optBoolean("verified")==true)"Test approved" else "Pending")
                 }
                 val lang=if(vm.pa)"PA" else "EN"
                 val text=remember(lang){ctx.assets.open("$lang.md").bufferedReader().use{it.readText()}}
@@ -117,7 +117,11 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                 key(id){Tile{
                     Title(b.getString("title")+" · "+status)
                     Text(local(b.getString("starts"))+" · "+rupees(b.getLong("total")))
-                    if(client&&status=="Accepted")Action("Simulate payment",true){run("pay")}
+                    if(client&&status=="Accepted")PaymentPanel(vm,data,b)
+                    if(!client&&status=="Confirmed"){
+                        if(data.getJSONArray("signals").toString().contains(id)) Text("Payout requested")
+                        else Action("Request payout",true){run("payout_signal")}
+                    }
                     if(client&&status=="Review")Action("Confirm completion",true){run("confirm")}
                     if(!client&&status=="Requested"){
                         Action("Accept"){run("accept")}

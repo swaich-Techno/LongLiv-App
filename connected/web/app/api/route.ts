@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
     const raw = await req.text();
     if (raw.length > 5000) return fail("Request too large");
     const { op, d = {}, workspace, management, native } = JSON.parse(raw);
-    const cookie = management ? "ll_manage" : "ll_public";
+    const cookie = management ? "ll11_manage" : "ll11_public";
     const token =
       req.headers.get("authorization")?.replace(/^Bearer /, "") ||
       (!native && req.cookies.get(cookie)?.value);
@@ -66,12 +66,12 @@ export async function POST(req: NextRequest) {
         hash("network:" + ip),
       ];
       const { data: wait, error } = gateway
-        ? await admin.rpc("ll_gateway_limit", {
+        ? await admin.rpc("ll11_gateway_limit", {
             proof: gateway,
             keys,
             success: false,
           })
-        : await admin.rpc("ll_limit", { keys });
+        : await admin.rpc("ll11_limit", { keys });
       if (error || typeof wait !== "number")
         return fail("Login protection unavailable", 503);
       if (wait > 0)
@@ -89,7 +89,10 @@ export async function POST(req: NextRequest) {
         const { error } = await auth.signUp({
           email,
           password,
-          options: { data: { workspace } },
+          options: {
+            data: { workspace, cohort: "practical11" },
+            emailRedirectTo: "https://longliv-assist-v11.vercel.app/",
+          },
         });
         return error
           ? fail(error.message)
@@ -98,7 +101,9 @@ export async function POST(req: NextRequest) {
             });
       }
       if (op === "reset") {
-        const { error } = await auth.resetPasswordForEmail(email);
+        const { error } = await auth.resetPasswordForEmail(email, {
+          redirectTo: "https://longliv-assist-v11.vercel.app/",
+        });
         return error
           ? fail("Recovery unavailable")
           : NextResponse.json({ notice: "Check your email for a reset link." });
@@ -113,20 +118,20 @@ export async function POST(req: NextRequest) {
       if (gateway) {
         // Use only the freshly issued password grant, never a supplied bearer/cookie.
         const grant = await client(key, data.session.access_token).rpc(
-          "ll_authorize_session",
+          "ll11_authorize_session",
           { proof: gateway },
         );
         if (grant.error || grant.data !== true) {
           await auth.signOut({ scope: "local" });
           return fail("Session authorization unavailable", 503);
         }
-        await admin.rpc("ll_gateway_limit", {
+        await admin.rpc("ll11_gateway_limit", {
           proof: gateway,
           keys,
           success: true,
         });
       } else
-        await admin.rpc("ll_success", {
+        await admin.rpc("ll11_success", {
           account: keys[0],
           pair: keys[1],
           network: keys[2],
@@ -155,16 +160,16 @@ export async function POST(req: NextRequest) {
         : fail("Invalid or expired recovery link");
     }
     if (op === "logout") {
-      await db.rpc("ll_action", { op: "offline", d: {} });
+      await db.rpc("ll11_action", { op: "offline", d: {} });
       const signedOut = await auth.admin.signOut(jwt, "local");
       if (signedOut.error) return fail("Could not end session", 502);
       return session("", {});
     }
     if (op === "login" && management) {
-      const claim = await db.rpc("ll_claim_invitation");
+      const claim = await db.rpc("ll11_claim_invitation");
       if (claim.error) return fail("Invitation unavailable", 403);
     }
-    const read = () => db.rpc("ll_read");
+    const read = () => db.rpc("ll11_read");
     const { data, error } = await read();
     if (error || !data) return fail(error?.message || "Access denied", 403);
     if (Boolean(management) !== ["admin", "super"].includes(data.me.role))
@@ -188,7 +193,7 @@ export async function POST(req: NextRequest) {
             "postgres_changes",
             {
               schema: "public",
-              table: "ll_notifications",
+              table: "ll11_notifications",
               event: "INSERT",
               filter: "recipient=eq." + user.id,
             },
@@ -202,8 +207,14 @@ export async function POST(req: NextRequest) {
       await db.removeAllChannels();
       return NextResponse.json({ signal });
     }
-    const action = await db.rpc("ll_action", { op, d });
-    if (action.error) return fail(action.error.message);
+    const action = await db.rpc("ll11_action", { op, d });
+    if (action.error) {
+      if (action.error.code === "23505")
+        return fail("Duplicate request or reference. Check history.");
+      if (action.error.code === "23514")
+        return fail("Check the entered values.");
+      return fail(action.error.message);
+    }
     if (op === "disclose") return NextResponse.json(action.data);
     const after = await read();
     return after.error

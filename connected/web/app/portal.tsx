@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import {
+  ArrowLeftRight,
   HeartHandshake,
   Stethoscope,
   Car,
@@ -18,6 +19,7 @@ import {
   ChevronRight,
   Search,
 } from "lucide-react";
+import { Collections, Checkout } from "./collections";
 import { skills, allowed } from "./skills";
 type Row = Record<string, any>;
 const money = (n: number) =>
@@ -197,7 +199,7 @@ export default function Portal({ management: m }: { management: boolean }) {
         for (const k of ["starts", "ends"])
           if (d[k]) d[k] = new Date(d[k]).toISOString();
         if (op === "offer") d.daily = !!d.daily;
-        if (op === "verify") d.checks = checks.map((_, i) => !!d[i]);
+        if (op === "verify") d.scope = "simulation";
         if (
           [
             "book",
@@ -229,9 +231,7 @@ export default function Portal({ management: m }: { management: boolean }) {
     form(op, null, title, { id, value });
   const hero = (
     <section className="hero">
-      <small>
-        {m ? "LONG​LIV MANAGEMENT" : t("LONG​LIV ASSIST", "ਲੌਂਗਲਿਵ ਅਸਿਸਟ")}
-      </small>
+      <small>{m ? "LL MANAGEMENT" : t("LONG​LIV ASSIST", "ਲੌਂਗਲਿਵ ਅਸਿਸਟ")}</small>
       <h1>
         {m
           ? t("Operations centre", "ਪ੍ਰਬੰਧ ਕੇਂਦਰ")
@@ -281,6 +281,7 @@ export default function Portal({ management: m }: { management: boolean }) {
       ? [
           ["Team", t("Operations", "ਸੰਚਾਲਨ"), Users],
           ["Finance", t("Finance", "ਵਿੱਤ"), Wallet],
+          ["Collections", t("UPI & closing", "ਯੂਪੀਆਈ ਅਤੇ ਹਿਸਾਬ"), ArrowLeftRight],
         ]
       : [["Profile", t("Profile", "ਪ੍ਰੋਫ਼ਾਈਲ"), Users]]),
     ["Support", t("Support", "ਸਹਾਇਤਾ"), MessageCircle],
@@ -353,7 +354,7 @@ export default function Portal({ management: m }: { management: boolean }) {
       <div className="intro">
         <div>
           <small>
-            {role === "provider" ? "DAY CARE" : role.toUpperCase()}　/　
+            TEST · {role === "provider" ? "DAY CARE" : role.toUpperCase()}　/　
             {info.me.code}
           </small>
           <h1>
@@ -395,14 +396,17 @@ export default function Portal({ management: m }: { management: boolean }) {
           </label>
           {!members.length && (
             <article>
-              {t("No matching verified providers yet.", "ਕੋਈ ਪ੍ਰਦਾਤਾ ਨਹੀਂ ਮਿਲਿਆ।")}
+              {t(
+                "No approved test providers yet. Complete a provider agreement and request a test review.",
+                "ਕੋਈ ਪ੍ਰਦਾਤਾ ਨਹੀਂ ਮਿਲਿਆ।",
+              )}
             </article>
           )}
           <div className="grid">
             {members.map((a: Row) => (
               <article key={a.id}>
                 <small>
-                  <ShieldCheck size={16} /> {t("Verified", "ਤਸਦੀਕਸ਼ੁਦਾ")} ·{" "}
+                  <ShieldCheck size={16} /> {t("Test approval", "ਟੈਸਟ ਮਨਜ਼ੂਰੀ")} ·{" "}
                   {a.state}
                 </small>
                 <h2>{a.name}</h2>
@@ -616,6 +620,9 @@ export default function Portal({ management: m }: { management: boolean }) {
           </div>
         </>
       )}
+      {page === "Collections" && m && (
+        <Collections data={info} send={api} pa={pa} />
+      )}
       {page === "Bookings" && (
         <>
           <p>{notice}</p>
@@ -635,12 +642,19 @@ export default function Portal({ management: m }: { management: boolean }) {
                 Provider {money(b.fee)} · Company {money(b.charge)}
               </p>
               <div className="row">
-                {client &&
-                  b.status === "Accepted" &&
-                  act("pay", "Simulate payment " + money(b.total), b.id)}
+                {client && b.status === "Accepted" && (
+                  <Checkout data={info} send={api} pa={pa} b={b} />
+                )}
                 {client &&
                   b.status === "Review" &&
                   act("confirm", "Confirm completion", b.id)}
+                {b.status === "Confirmed" && info.signals.includes(b.id) && (
+                  <small>Payout requested</small>
+                )}
+                {provider &&
+                  b.status === "Confirmed" &&
+                  !info.signals.includes(b.id) &&
+                  act("payout_signal", "Request payout", b.id)}
                 {provider && b.status === "Requested" && (
                   <>
                     {act("accept", "Accept", b.id)}
@@ -754,28 +768,19 @@ export default function Portal({ management: m }: { management: boolean }) {
                     : "No location shared"}
                 </p>
                 {a.verified
-                  ? "Verified"
+                  ? "Prototype approval only"
                   : !a.agreed
                     ? "Agreement pending"
                     : form(
                         "verify",
                         <>
-                          {checks.map((x, i) => (
-                            <label key={x}>
-                              <input
-                                type="checkbox"
-                                name={String(i)}
-                                required
-                              />
-                              {x}
-                            </label>
-                          ))}
-                          <p>
-                            Signed blank cheques are unsafe. Obtain legal review
-                            of alternatives. Store status only.
-                          </p>
+                          <label>
+                            <input required type="checkbox" /> Prototype
+                            approval only. No real documents or professional
+                            credentials are verified.
+                          </label>
                         </>,
-                        "Verify provider",
+                        "Approve for testing",
                         { id: a.id },
                       )}
               </article>
@@ -991,10 +996,8 @@ export default function Portal({ management: m }: { management: boolean }) {
     <main lang={pa ? "pa" : "en"}>
       <header>
         <strong>
-          <span>
-            <Leaf />
-          </span>
-          LongLiv <em>{m ? "Management" : "Assist"}</em>
+          <span>{m ? <ShieldCheck /> : <HeartHandshake />}</span>
+          {m ? "LL" : "LongLiv"} <em>{m ? "Management" : "Assist"}</em>
         </strong>
         <div className="row">
           <button className="light" onClick={() => P(!pa)}>
@@ -1019,7 +1022,7 @@ export default function Portal({ management: m }: { management: boolean }) {
           {hero}
           {unconfigured ? (
             <article className="login">
-              <small>PROTOTYPE 1.0</small>
+              <small>PROTOTYPE 1.1</small>
               <h2>{t("Staging is offline", "ਸਰਵਰ ਬੰਦ ਹੈ")}</h2>
               <p>
                 {t(
@@ -1094,8 +1097,8 @@ export default function Portal({ management: m }: { management: boolean }) {
       )}
       <footer>
         {t(
-          "Prototype 1.0　 /　 Synthetic accounts only　 /　 All payments simulated",
-          "ਨਮੂਨਾ 1.0　 /　 ਸਿਰਫ਼ ਟੈਸਟ ਖਾਤੇ　 /　 ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ ਹਨ",
+          "Prototype 1.1　 /　 Synthetic accounts only　 /　 All payments simulated",
+          "ਨਮੂਨਾ 1.1　 /　 ਸਿਰਫ਼ ਟੈਸਟ ਖਾਤੇ　 /　 ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ ਹਨ",
         )}
       </footer>
     </main>

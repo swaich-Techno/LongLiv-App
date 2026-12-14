@@ -10,16 +10,16 @@ android {
         applicationId="in.longliv.v1"
         minSdk=28
         targetSdk=36
-        versionCode=100
-        versionName="1.0"
-        val api = providers.gradleProperty("longlivUrl").getOrElse("https://longliv-connected-v1.vercel.app")
+        versionCode=110
+        versionName="1.1"
+        val api = providers.gradleProperty("longlivUrl").getOrElse("https://longliv-assist-v11.vercel.app")
         require(api.isEmpty() || api.matches(Regex("https://[a-z0-9.-]+")))
         buildConfigField("String","ENDPOINT","\"$api\"")
     }
     flavorDimensions+="panel"
     productFlavors {
-        create("assist") { dimension="panel"; applicationIdSuffix=".assist"; resValue("string","app_name","LongLiv Assist · Demo") }
-        create("management") { dimension="panel"; applicationIdSuffix=".management"; resValue("string","app_name","LongLiv Management · Demo") }
+        create("assist") { dimension="panel"; applicationIdSuffix=".assist.stage11" }
+        create("management") { dimension="panel"; applicationIdSuffix=".management.stage11" }
     }
     compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
     buildFeatures { compose=true; buildConfig=true; resValues=true }
@@ -32,5 +32,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     implementation("androidx.navigation:navigation-compose:2.9.5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    "assistImplementation"("com.google.zxing:core:3.5.3")
     "managementImplementation"("org.osmdroid:osmdroid-android:6.1.20")
 }

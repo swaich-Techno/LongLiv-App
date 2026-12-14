@@ -231,7 +231,7 @@ export function answer(data: any, name: string) {
         (available[0].fee * 6) / 500
       : "Select a provider for a quote",
     profile: p[0]?.title || "Profile incomplete",
-    verify: p[0]?.verified ? "Verified" : "Pending",
+    verify: p[0]?.verified ? "Test only" : "Pending",
     agreement: p.filter((x: any) => x.agreed).length + " accepted",
     tracking: p[0]?.tracking ? "Sharing enabled" : "Sharing off",
     paid,
@@ -277,5 +277,65 @@ export function answer(data: any, name: string) {
       " pending · " +
       diff,
   };
-  return row[2] + ". " + output[row[3]];
+  let more = "";
+  if (["price", "next", "paid", "threads"].includes(row[3])) {
+    const o = data.orders?.[0];
+    more =
+      " · " +
+      data.mode +
+      " · " +
+      (o ? o.status + " · expires " + o.expires : "No pending manual order") +
+      (b[0]
+        ? " · Customer payable " +
+          sum([b[0]], "total") +
+          " · Provider fee " +
+          sum([b[0]], "fee") +
+          " · " +
+          b[0].status
+        : "") +
+      " · Never share a PIN or pay outside the approved order.";
+  }
+  if (
+    data.rotation &&
+    [
+      "gross",
+      "report",
+      "differences",
+      "risk",
+      "approvals",
+      "expenses",
+      "summary",
+      "paid",
+    ].includes(row[3])
+  ) {
+    const r = data.rotation;
+    more =
+      " · Today " +
+      (r.active ? "P" + r.active : "unconfigured") +
+      " · Next " +
+      (r.next ? "P" + r.next : "unconfigured") +
+      " · Daily IST rotation" +
+      " · Pending settlements " +
+      data.settlements.filter((s: any) => !s.checker).length +
+      " · Unique references enforced · Daily closings " +
+      data.closings.length +
+      data.balances
+        .map(
+          (s: any) =>
+            " · P" +
+            s.seat +
+            " simulated " +
+            sum([s], "simulated") +
+            ", verified " +
+            sum([s], "verified") +
+            ", liabilities " +
+            sum([s], "liabilities") +
+            ", balance " +
+            sum([s], "net") +
+            ", unreconciled " +
+            s.unreconciled,
+        )
+        .join("");
+  }
+  return row[2] + ". " + output[row[3]] + more;
 }

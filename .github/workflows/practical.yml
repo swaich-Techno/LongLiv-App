@@ -27,3 +27,28 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           PYTHONPATH: .github/longliv
         run: python3 .github/v11/install.py
+  native:
+    if: contains(github.event.head_commit.message, '[android]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install only the required Android SDK packages
+        run: |
+          set -eu
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner"
+      - run: bash gradlew -p connected/android --no-daemon :app:assembleDebug
+      - run: bash connected/verify-apks.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LongLiv-Practical-v1.1
+          path: connected/artifacts/
+          if-no-files-found: error
+          retention-days: 7

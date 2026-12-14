@@ -159,11 +159,11 @@ class MainActivity:ComponentActivity(){
     Surface(Modifier.fillMaxSize()){
         Column(Modifier.safeDrawingPadding().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                Text(if(management)"LongLiv Management" else "LongLiv Assist",style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=12.dp))
+                Text(if(management)vm.t("LL Management","ਐੱਲਐੱਲ ਪ੍ਰਬੰਧਨ") else vm.t("LongLiv Assist","ਲੌਂਗਲਿਵ ਅਸਿਸਟ"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=12.dp))
                 TextButton(onClick={vm.pa=!vm.pa}){Text(vm.t("ਪੰਜਾਬੀ","English"))}
             }
-            Text(vm.t("Prototype 1.0 · All payments simulated","ਨਮੂਨਾ 1.0 · ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ"),color=Color(0xFF087F68))
-            if(vm.busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+            Text(vm.t("Test 1.1 · Simulated payments","ਨਮੂਨਾ 1.1 · ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ"),color=Color(0xFF087F68))
+            androidx.compose.animation.AnimatedVisibility(visible=vm.busy){LinearProgressIndicator(Modifier.fillMaxWidth())}
             if(vm.note.isNotBlank())Text(vm.note,modifier=Modifier.heightIn(max=110.dp).verticalScroll(rememberScrollState()))
             if(state==null){
                 Column(Modifier.verticalScroll(rememberScrollState())){
@@ -184,6 +184,7 @@ class MainActivity:ComponentActivity(){
                     TextButton(onClick={vm.call("read")}){Text("↻ "+me.getString("code"))}
                     TextButton(onClick={vm.call("logout")}){Text(vm.t("Log out","ਬਾਹਰ ਜਾਓ"))}
                 }
+                Text(me.getString("name")+" · "+role,style=MaterialTheme.typography.labelLarge)
                 val nav=rememberNavController()
                 val tabs=sections(role)
                 Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -205,6 +206,7 @@ class MainActivity:ComponentActivity(){
 }
 
 @Composable fun Alerts(data:JSONObject){
+    if(data.rows("alerts").isEmpty()) Text("No new alerts · ਕੋਈ ਨਵੀਂ ਸੂਚਨਾ ਨਹੀਂ")
     data.rows("alerts").forEach{ Text(local(it.getString("created"))+" · "+it.getString("event")) }
 }
 @Composable fun Assistant(vm:Model,names:List<String>){

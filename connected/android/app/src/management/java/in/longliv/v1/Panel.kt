@@ -17,7 +17,7 @@ import org.osmdroid.util.GeoPoint
 const val management=true
 fun stopSharing(ctx:Context){}
 @Composable fun Registration(vm:Model,credentials:JSONObject){Text("Invitation only · ਸਿਰਫ਼ ਸੱਦੇ ਲਈ")}
-fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Live" to "ਨਕਸ਼ਾ","Team" to "ਟੀਮ","Bookings" to "ਬੁਕਿੰਗਾਂ","Finance" to "ਵਿੱਤ",
+fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Live" to "ਨਕਸ਼ਾ","Team" to "ਟੀਮ","Bookings" to "ਬੁਕਿੰਗਾਂ","Finance" to "ਵਿੱਤ","UPI" to "ਯੂਪੀਆਈ",
     "Support" to "ਸਹਾਇਤਾ","ATLAS" to "ਐਟਲਸ","Alerts" to "ਸੂਚਨਾਵਾਂ")+
     if(role=="super") listOf("System" to "ਸਿਸਟਮ") else emptyList()
 
@@ -30,7 +30,7 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
 @Composable fun LiveMap(locations:List<JSONObject>,providers:List<JSONObject>){
     if(locations.isEmpty()){Text("No shared GPS positions. List view below.");return}
     AndroidView(modifier=Modifier.fillMaxWidth().height(270.dp),factory={ctx->
-        Configuration.getInstance().userAgentValue="LongLivManagement/1.0 ("+BuildConfig.APPLICATION_ID+")"
+        Configuration.getInstance().userAgentValue="LLManagement/1.1 ("+BuildConfig.APPLICATION_ID+")"
         MapView(ctx).apply{
             setMultiTouchControls(true)
             controller.setZoom(13.0)
@@ -88,13 +88,11 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 key(id){Tile{
                     Title(p.getString("name")+" · "+p.getString("code"))
                     Text(p.getString("title")+" · "+p.getInt("experience")+" years · "+rupees(p.getLong("fee")))
-                    if(p.getBoolean("verified"))Text("Verified")
+                    if(p.getBoolean("verified"))Text("Test approval only")
                     else if(!p.getBoolean("agreed"))Text("Awaiting agreement")
                     else{
-                        Text("Physical checks only. Never request signed blank cheques or identity uploads. Review safer alternatives with counsel.")
-                        val flags=remember{mutableStateListOf(*Array(checks.size){false})}
-                        checks.forEachIndexed{i,label->FilterChip(flags[i],{flags[i]=!flags[i]},{Text(label)})}
-                        if(flags.all{it})Action("Verify provider",true){vm.call("verify",json("id" to id,"checks" to JSONArray(flags.toList())))}
+                        Text(vm.t("Simulation only. No documents or qualifications verified.","ਸਿਰਫ਼ ਟੈਸਟ। ਕੋਈ ਅਸਲੀ ਤਸਦੀਕ ਨਹੀਂ।"))
+                        Action(vm.t("Approve for testing","ਟੈਸਟ ਮਨਜ਼ੂਰ ਕਰੋ"),true){vm.call("verify",json("id" to id,"scope" to "simulation"))}
                     }
                 }}
             }
@@ -119,12 +117,13 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 }}
             }
         }
-        "Bookings"->bookings.forEach{b->
+        "Bookings"->if(bookings.isEmpty())Text("No bookings yet · ਅਜੇ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ") else bookings.forEach{b->
             val id=b.getString("id")
             key(id){Tile{
                 Title(b.getString("status")+" · "+rupees(b.getLong("total")))
                 Text(b.getString("title")+" · "+local(b.getString("starts")))
                 Text(b.getString("provider_code")+" / "+b.getString("client_code"))
+                if(data.getJSONArray("signals").toString().contains(id)) Text("Provider requested payout")
                 val kind=when(b.getString("status")){"Paid"->"Refund";"Confirmed"->"Payout";else->null}
                 if(kind!=null&&requests.none{it.optString("booking")==id}){
                     Action("Request "+kind+" · "+rupees(b.getLong(if(kind=="Payout")"fee" else "total")),true){
@@ -133,6 +132,7 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 }
             }}
         }
+        "UPI"->CollectionsPanel(vm,data)
         "Finance"->{
             Tile{
                 Title(vm.t("Shared finances","ਸਾਂਝਾ ਵਿੱਤ"))
