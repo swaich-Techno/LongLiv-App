@@ -48,8 +48,8 @@ for role in ['client','provider','admin','super','outsider']:
     ids[role]=str(uuid.UUID(user['id']))
     seal(role,dict(creds,id=ids[role]))
     print('STAGE created synthetic',role,flush=True)
-sql(f"""begin;
+api('/database/migrations',{'name':'longliv_demo_seats','query':f"""
 update ll.user_roles set role='admin',partner='Gurpreet Singh Benipal' where id='{ids["admin"]}' and role='client';
 update ll.user_roles set role='super',partner='Harkirat Singh' where id='{ids["super"]}' and role='client';
-commit;""",False)
+"""})
 print("STAGE verified roles",sql("select role,count(*) n from ll.user_roles r join auth.users u on r.id=u.id where email_confirmed_at is not null group by role"),flush=True)

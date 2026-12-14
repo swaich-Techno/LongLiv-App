@@ -19,7 +19,7 @@ print("STAGE project read only",flags['enabled'],"temporary override",flags['ove
 print("STAGE database status",sql("""select current_user='postgres' is_postgres,pg_database_size(current_database())/1024/1024 mb, (select source from pg_settings where name='default_transaction_read_only') source,(select count(*) from pg_db_role_setting s,unnest(s.setconfig) opt where opt like 'default_transaction_read_only=%') presets""",False),flush=True)
 if flags['enabled'] or flags['override_enabled']:
     raise SystemExit("STAGE permanent writes unavailable")
-parts=["""begin read write;
+parts=["""
 set local lock_timeout='5s';
 do $$begin
  if to_regnamespace('ll') is not null or exists(select from auth.users)
@@ -35,6 +35,6 @@ for p in files:
     parts.append(body)
 for name,digest in hashes.items():
     parts.append(f"insert into ll.migrations(filename,sha256) values('{name}','{digest}');")
-parts.append(f"insert into ll.gateway_keys(digest) values('{gateway_digest}'); commit;")
-sql('\n'.join(parts),False)
+parts.append(f"insert into ll.gateway_keys(digest) values('{gateway_digest}');")
+api('/database/migrations',{'name':'longliv_staging_v1','query':'\n'.join(parts)})
 print("STAGE migrations committed",flush=True)
