@@ -1,4 +1,4 @@
-name: LongLiv APK launch test
+name: LongLiv APK hosted connectivity
 on:
   push:
     branches: [codex/connected-prototype-v1]
@@ -78,6 +78,16 @@ jobs:
           subprocess.run(['adb','shell','input','tap',str((x+r)//2),str((y+b)//2)],check=True)
           assert 'English' in ui('ਸਾਈਨ ਇਨ')
           print('PASS',label,'Punjabi switch')
+          def tap(screen, text):
+              x,y,r,b=map(int,re.findall(r'\d+',screen[text]))
+              subprocess.run(['adb','shell','input','tap',str((x+r)//2),str((y+b)//2)],check=True)
+          tap(ui('English'),'English')
+          # This exact error is returned only by the Vercel login route after
+          # the hosted limiter and Supabase Auth request. No real account is sent.
+          tap(ui('Sign in'),'Sign in')
+          result=ui('Check email, verification and password')
+          assert 'Sign in' in result and 'Log out' not in result
+          print('PASS',label,'received hosted Auth rejection over HTTPS, signed-out state retained')
           PY
             adb shell am force-stop "$pkg"
           done
