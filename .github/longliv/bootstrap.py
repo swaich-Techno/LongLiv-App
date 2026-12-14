@@ -14,7 +14,12 @@ assert not any(info[k] for k in ('public_tables','users','ll_exists','files','au
 config=api('/config/auth')
 assert config['site_url'].startswith(('http://localhost',origin)) and not config.get('hook_password_verification_attempt_enabled')
 print("STAGE write connection",sql("select pg_is_in_recovery() as replica,current_setting('transaction_read_only') as read_only,current_setting('default_transaction_read_only') as default_read_only",False),flush=True)
-parts=["""begin;
+flags=api("/readonly")
+print("STAGE project read only",flags['enabled'],"temporary override",flags['override_enabled'],flush=True)
+print("STAGE database status",sql("""select current_user='postgres' is_postgres,pg_database_size(current_database())/1024/1024 mb, (select source from pg_settings where name='default_transaction_read_only') source,(select count(*) from pg_db_role_setting s,unnest(s.setconfig) opt where opt like 'default_transaction_read_only=%') presets""",False),flush=True)
+if flags['enabled'] or flags['override_enabled']:
+    raise SystemExit("STAGE permanent writes unavailable")
+parts=["""begin read write;
 set local lock_timeout='5s';
 do $$begin
  if to_regnamespace('ll') is not null or exists(select from auth.users)
