@@ -25,10 +25,12 @@ def api(path="", body=None, method=None):
         reason=ex.read().decode(errors="replace")
         codes=re.findall(r'ERROR:\s+([A-Z0-9]{5})\b',reason)
         print("Management request",path.split('?')[0],"HTTP",ex.code,"SQLSTATE",codes[:1],flush=True)
+        if path=="/database/query":
+            print("STAGE sql category",re.findall(r'cannot execute [A-Z ]+ in a read-only transaction|permission denied for [a-z ]+|extension "[a-z_]+" is not available|must be owner of [a-z_ ]+|relation "[a-z_.]+" does not exist|syntax error at or near "[a-z_]+"',reason.replace(chr(92),''))[:1])
         raise SystemExit(1) from None
 
 def sql(text, read_only=True):
-    return api("/database/query", {"query": text, "read_only":read_only})
+    return api("/database/query", {"query": text, **({"read_only":True} if read_only else {})})
 
 def inspect():
     p=api()

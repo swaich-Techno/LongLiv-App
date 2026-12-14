@@ -13,6 +13,7 @@ info=inspect()
 assert not any(info[k] for k in ('public_tables','users','ll_exists','files','auth_triggers','ll_functions')) and info['realtime'] and not info.get('migrations')
 config=api('/config/auth')
 assert config['site_url'].startswith(('http://localhost',origin)) and not config.get('hook_password_verification_attempt_enabled')
+print("STAGE write connection",sql("select pg_is_in_recovery() as replica,current_setting('transaction_read_only') as read_only,current_setting('default_transaction_read_only') as default_read_only",False),flush=True)
 parts=["""begin;
 set local lock_timeout='5s';
 do $$begin
