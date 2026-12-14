@@ -1,0 +1,25 @@
+name: LongLiv staging
+on:
+  push:
+    branches: [codex/connected-prototype-v1]
+    paths:
+      - '.github/longliv/**'
+      - '.github/workflows/longliv-staging.yml'
+permissions:
+  contents: read
+concurrency:
+  group: longliv-staging
+  cancel-in-progress: false
+jobs:
+  staging:
+    if: github.repository == 'swaich-Techno/LongLiv-App' && github.ref == 'refs/heads/codex/connected-prototype-v1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Inspect LongLiv staging
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 .github/longliv/inspect_staging.py
