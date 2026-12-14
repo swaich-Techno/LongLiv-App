@@ -1,0 +1,47 @@
+name: LongLiv 1.2 candidate checks
+on:
+  push:
+    branches: [codex/longliv-v1.2]
+    paths:
+      - connected/android/**
+      - connected/web/**
+      - connected/tests/**
+      - .github/workflows/v12-check.yml
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compile candidate Kotlin and check resource merge
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
+          bash gradlew -p connected/android --no-daemon \
+            :app:compileAssistReleaseKotlin :app:compileManagementReleaseKotlin :app:mergeAssistReleaseAssets
+          test -f connected/android/app/build/generated/pilotAssets/services.json
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: connected/web
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: node --test --test-isolation=none ../tests/*.test.mjs
+      - run: npm run build

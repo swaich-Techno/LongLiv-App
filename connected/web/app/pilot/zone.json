@@ -1,0 +1,37 @@
+{
+  "name": "LongLiv Central Punjab Pilot Zone",
+  "center": { "latitude": 30.77, "longitude": 76.12 },
+  "radiusMetres": 15000,
+  "status": "proposed",
+  "version": 1,
+  "localities": [
+    {
+      "id": "samrala",
+      "name": "Samrala",
+      "pa": "ਸਮਰਾਲਾ",
+      "latitude": 30.83601,
+      "longitude": 76.19324
+    },
+    {
+      "id": "khanna",
+      "name": "Khanna",
+      "pa": "ਖੰਨਾ",
+      "latitude": 30.7055,
+      "longitude": 76.222
+    },
+    {
+      "id": "payal",
+      "name": "Payal",
+      "pa": "ਪਾਇਲ",
+      "latitude": 30.723455,
+      "longitude": 76.060929
+    },
+    {
+      "id": "doraha",
+      "name": "Doraha",
+      "pa": "ਦੋਰਾਹਾ",
+      "latitude": 30.79953,
+      "longitude": 76.02355
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Day Care Helper",
+    "pa": "ਦਿਨ ਵੇਲੇ ਦੇਖਭਾਲ ਲਈ ਸਹਾਇਕ",
+    "description": "Help with daily routines and companionship at home.",
+    "descriptionPa": "ਘਰ ਵਿੱਚ ਰੋਜ਼ਾਨਾ ਦੇ ਕੰਮਾਂ ਅਤੇ ਸਾਥ ਲਈ ਮਦਦ।"
+  },
+  {
+    "name": "Physiotherapy",
+    "pa": "ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ",
+    "description": "Request a visit from a qualified physiotherapy provider.",
+    "descriptionPa": "ਯੋਗ ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ ਪ੍ਰਦਾਤਾ ਦੀ ਮੁਲਾਕਾਤ ਲਈ ਬੇਨਤੀ ਕਰੋ।"
+  },
+  {
+    "name": "Driver with taxi",
+    "pa": "ਟੈਕਸੀ ਸਮੇਤ ਡਰਾਈਵਰ",
+    "description": "Request a driver who provides a vehicle for an eligible journey.",
+    "descriptionPa": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸਫ਼ਰ ਲਈ ਵਾਹਨ ਸਮੇਤ ਡਰਾਈਵਰ ਮੰਗੋ।"
+  },
+  {
+    "name": "Driver only",
+    "pa": "ਸਿਰਫ਼ ਡਰਾਈਵਰ",
+    "description": "Request a driver for your own vehicle.",
+    "descriptionPa": "ਆਪਣੇ ਵਾਹਨ ਲਈ ਡਰਾਈਵਰ ਮੰਗੋ।"
+  }
+]

@@ -94,6 +94,8 @@ class Model(private val app:Application):AndroidViewModel(app){
     var offline by mutableStateOf(false)
     var lastReadError by mutableStateOf(false)
     var workspace by mutableStateOf("client")
+    var guestAuthOpen by mutableStateOf(false)
+    var selectedService by mutableStateOf<String?>(null)
     fun t(en:String,punjabi:String)=if(pa)punjabi else en
     fun clear(){stopSharing(app);session.clear();data=null;note=""}
     init{Punjabi.load(app);if(session.token().isNotBlank())call("read")}
@@ -129,7 +131,11 @@ class Model(private val app:Application):AndroidViewModel(app){
                 lastReadError=op=="read"
                 note=if(e is Rejected)e.message.orEmpty() else "Connection failed. Refresh to check the result."
             }finally{
-                if(op=="logout")clear()
+                if(op=="logout"){
+                    clear()
+                    guestAuthOpen=false
+                    selectedService=null
+                }
                 busy=false
             }
         }
@@ -189,15 +195,25 @@ class MainActivity:ComponentActivity(){
             }
             if(state==null){
                 Column(Modifier.verticalScroll(rememberScrollState())){
-                    Tile{
+                    if(!management && !vm.guestAuthOpen) {
+                        GuestLanding(vm) { service, provider ->
+                            vm.selectedService = service
+                            vm.workspace = if(provider) "provider" else "client"
+                            vm.guestAuthOpen = true
+                        }
+                    } else Tile{
                         Title(if(management)vm.t("Partner access","ਭਾਈਵਾਲਾਂ ਲਈ") else vm.t("Everyday support.","ਹਰ ਰੋਜ਼ ਸਹਾਇਤਾ।"))
+                        vm.selectedService?.let { Copy(vm.t("Selected service", "ਚੁਣੀ ਹੋਈ ਸੇਵਾ")+" · "+it) }
                         val email=Field(vm.t("Email","ਈਮੇਲ"))
                         val password=Field(vm.t("Password","ਪਾਸਵਰਡ"),hide=true)
                         val otp=if(management) Field(vm.t("Authenticator code","ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ"),hide=true) else ""
                         val credentials=json("email" to email.trim(),"password" to password,"otp" to otp.trim())
                         Action(vm.t("Sign in","ਸਾਈਨ ਇਨ")){vm.call("login",credentials)}
                         Registration(vm,credentials)
-                        TextButton(onClick={vm.call("reset",json("email" to email))}){Copy(vm.t("Reset password","ਪਾਸਵਰਡ ਬਦਲੋ"))}
+                        TextButton(onClick={vm.call("reset",json("email" to email))}){Copy(vm.t("Forgot password?","ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?"))}
+                        if(!management) TextButton(onClick={vm.guestAuthOpen=false}){
+                            Copy(vm.t("Back to services","ਸੇਵਾਵਾਂ ਵੱਲ ਵਾਪਸ ਜਾਓ"))
+                        }
                     }
                 }
             }else{

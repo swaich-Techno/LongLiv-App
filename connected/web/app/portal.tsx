@@ -21,6 +21,7 @@ import {
   Search,
 } from "lucide-react";
 import { Collections, Checkout } from "./collections";
+import { PilotLanding } from "./pilot/landing";
 import { skills, allowed } from "./skills";
 type Row = Record<string, any>;
 const money = (n: number) =>
@@ -80,6 +81,7 @@ export default function Portal({ management: m }: { management: boolean }) {
     [service, S] = useState(""),
     [reply, A] = useState(""),
     [recovery, R] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
   const sequence = useRef(0),
     pending = useRef(false);
   const t = (en: string, punjabi: string) => (pa ? punjabi : en);
@@ -116,6 +118,7 @@ export default function Portal({ management: m }: { management: boolean }) {
       }
       if (op === "logout" || op === "revoke") {
         I(undefined);
+        setAuthOpen(false);
         G("Home");
         A("");
         return;
@@ -155,6 +158,7 @@ export default function Portal({ management: m }: { management: boolean }) {
     if (hash.get("type") === "recovery") {
       R(hash.get("access_token") || "");
       M("password");
+      setAuthOpen(true);
       history.replaceState({}, "", location.pathname);
     } else void api("read", {}, true);
   }, []);
@@ -1031,6 +1035,16 @@ export default function Portal({ management: m }: { management: boolean }) {
         )}
         {info ? (
           dashboard
+        ) : !m && !authOpen ? (
+          <PilotLanding
+            pa={pa}
+            openAuth={(selected, provider) => {
+              S(selected || "");
+              W(provider ? "provider" : "client");
+              M(provider ? "register" : "login");
+              setAuthOpen(true);
+            }}
+          />
         ) : (
           <div className="welcome">
             {hero}
@@ -1057,6 +1071,12 @@ export default function Portal({ management: m }: { management: boolean }) {
                     ? t("Welcome back", "ਜੀ ਆਇਆਂ ਨੂੰ")
                     : action[mode]}
                 </h2>
+                {!m && service && (
+                  <p>
+                    {t("Selected service", "ਚੁਣੀ ਹੋਈ ਸੇਵਾ")} ·{" "}
+                    {titles[list.indexOf(service)]}
+                  </p>
+                )}
                 {!m && mode === "register" && (
                   <div className="row">
                     {["client", "provider"].map((x) => (
@@ -1099,6 +1119,11 @@ export default function Portal({ management: m }: { management: boolean }) {
                       )}
                   </>,
                   action[mode],
+                )}
+                {!m && mode !== "password" && (
+                  <button className="link" onClick={() => setAuthOpen(false)}>
+                    {t("Back to services", "ਸੇਵਾਵਾਂ ਵੱਲ ਵਾਪਸ ਜਾਓ")}
+                  </button>
                 )}
                 <div className="row">
                   {mode === "login" ? (

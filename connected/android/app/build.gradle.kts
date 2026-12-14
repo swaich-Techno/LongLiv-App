@@ -22,6 +22,7 @@ android {
         create("assist") { dimension="panel"; applicationIdSuffix=".assist.stage111" }
         create("management") { dimension="panel"; applicationIdSuffix=".management.stage111" }
     }
+    sourceSets.getByName("assist").assets.srcDir(layout.buildDirectory.dir("generated/pilotAssets"))
     compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
     buildFeatures { compose=true; buildConfig=true; resValues=true }
 }
@@ -36,3 +37,10 @@ dependencies {
     "assistImplementation"("com.google.zxing:core:3.5.3")
     "managementImplementation"("org.osmdroid:osmdroid-android:6.1.20")
 }
+
+// Copy public content only. Keep web components and server code outside the APK.
+val copyPilotAssets by tasks.registering(Copy::class) {
+    from("../../web/app/pilot/services.json")
+    into(layout.buildDirectory.dir("generated/pilotAssets"))
+}
+tasks.named("preBuild") { dependsOn(copyPilotAssets) }

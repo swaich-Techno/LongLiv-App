@@ -27,7 +27,7 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
         "Home"->if(client){
             Title(vm.t("Find support","ਸੇਵਾ ਲੱਭੋ"))
             val search=Field(vm.t("Search by service or name","ਸੇਵਾ ਜਾਂ ਨਾਮ"))
-            var category by remember{mutableStateOf("All")}
+            var category by remember{mutableStateOf(vm.selectedService ?: "All")}
             Choices(listOf("All")+data.rows("services").map{it.getString("title")},category){category=it}
             if(providers.isEmpty())Copy("No test approvals yet · ਅਜੇ ਕੋਈ ਮਨਜ਼ੂਰੀ ਨਹੀਂ")
             providers.filter{(category=="All"||it.getString("title")==category)&&
