@@ -1,0 +1,68 @@
+name: LongLiv APK launch test
+on:
+  push:
+    branches: [codex/connected-prototype-v1]
+    paths: ['.github/workflows/longliv-emulator.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  launch:
+    if: github.repository == 'swaich-Techno/LongLiv-App' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49182632931
+          name: LongLiv-Prototype-v1.0
+      - name: Verify the exact APKs delivered
+        run: |
+          sha256sum -c <<'CHECKS'
+          31c0689a2ae80c810f41fcbc797fc289672fbbaede5c0d307a9da409dc22a853  LongLiv_Assist_Prototype_v1.0.apk
+          dbe889798e5d2434e24172656834de862d385598c2b575cf9b6c663180497636  LongLiv_Management_Prototype_v1.0.apk
+          CHECKS
+      - name: Launch both packages on Android 15 without private user data
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
+          sudo chgrp "$(id -gn)" /dev/kvm
+          sudo chmod g+rw /dev/kvm
+          image="system-images;android-35;google_apis;x86_64"
+          sdkmanager "emulator" "platform-tools" "$image" >sdk.log 2>&1 || { tail -c 700 sdk.log; exit 1; }
+          echo no | avdmanager create avd -n longliv -k "$image" -d pixel_6
+          emulator -avd longliv -no-snapshot -no-window -no-boot-anim -no-audio -gpu swiftshader_indirect -no-metrics >emulator.log 2>&1 &
+          trap 'adb emu kill || true' EXIT
+          timeout 230 bash -c 'until adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; do sleep 3; done' || { tail -30 emulator.log; exit 1; }
+          adb shell input keyevent 82
+          adb shell settings put system screen_off_timeout 600000
+          for label in Assist Management; do
+            pkg="in.longliv.v1.${label,,}"
+            adb install "LongLiv_${label}_Prototype_v1.0.apk"
+            adb shell am start -W -n "$pkg/in.longliv.v1.MainActivity"
+            sleep 5
+            # FLAG_SECURE remains enabled. Check only empty sign-in controls.
+            python3 - "$label" <<'PY'
+          import re, subprocess, sys, time, xml.etree.ElementTree as ET
+          label = sys.argv[1]
+          def ui(expected):
+              for _ in range(6):
+                  subprocess.run(['adb','shell','uiautomator','dump','/sdcard/ui.xml'],check=True)
+                  raw=subprocess.check_output(['adb','exec-out','cat','/sdcard/ui.xml'])
+                  nodes={n.get('text'):n.get('bounds') for n in ET.fromstring(raw).iter('node')}
+                  if expected in nodes: return nodes
+                  time.sleep(2)
+              raise SystemExit('Sign-in UI did not become ready')
+          screen=ui('Sign in')
+          assert 'LongLiv '+label in screen and 'ਪੰਜਾਬੀ' in screen
+          assert ('Partner access' in screen)==(label=='Management')
+          print('PASS',label,'native install, launch and English workspace')
+          x,y,r,b=map(int,re.findall(r'\d+',screen['ਪੰਜਾਬੀ']))
+          subprocess.run(['adb','shell','input','tap',str((x+r)//2),str((y+b)//2)],check=True)
+          assert 'English' in ui('ਸਾਈਨ ਇਨ')
+          print('PASS',label,'Punjabi switch')
+          PY
+            adb shell am force-stop "$pkg"
+          done
