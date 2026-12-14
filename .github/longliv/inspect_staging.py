@@ -40,6 +40,8 @@ def inspect():
     if p.get("id")!=REF or "longliv" not in name:
         raise SystemExit("Unexpected project")
     print("STAGE project matches", p["status"], "stage label",any(s in name for s in ("stage","staging","dev","test","proto","demo")),flush=True)
+    if not any(s in name for s in ("stage","staging","dev","test","proto","demo")):
+        raise SystemExit("STAGE label missing")
     if p["status"]!="ACTIVE_HEALTHY":
         raise SystemExit("Project is not active and healthy")
     inventory=sql("""select (select count(*) from auth.users) users,
