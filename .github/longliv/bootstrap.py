@@ -1,0 +1,34 @@
+"""Single-use, empty dedicated prototype only. No secret output."""
+import hashlib, secrets, subprocess, uuid, re
+from pathlib import Path
+from inspect_staging import api, sql, inspect, request, error, json, REF, NoRedirect
+
+origin='https://longliv-connected-v1.vercel.app'
+here=Path(__file__).parent
+gateway_digest='0093f5c5a8a608d509b3e4a44d03da03848ffdf273075f8b1658d3b9862eb48f'
+files=sorted(Path('connected/db').glob('0*.sql'))
+hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+assert len(files)==8
+info=inspect()
+assert not any(info[k] for k in ('public_tables','users','ll_exists','files','auth_triggers','ll_functions')) and info['realtime'] and not info.get('migrations')
+config=api('/config/auth')
+assert config['site_url'].startswith(('http://localhost',origin)) and not config.get('hook_password_verification_attempt_enabled')
+parts=["""begin;
+set local lock_timeout='5s';
+do $$begin
+ if to_regnamespace('ll') is not null or exists(select from auth.users)
+ or exists(select from pg_tables where schemaname='public')
+ or exists(select from pg_trigger where tgrelid='auth.users'::regclass and not tgisinternal)
+ then raise exception 'Project in use'; end if;
+end$$;
+create extension if not exists pg_cron;
+"""]
+for p in files:
+    body,n=re.subn(r'(?im)^(?:begin|commit);\s*$', '',p.read_text())
+    assert n==2 and re.fullmatch('[0-9a-z_]+[.]sql',p.name)
+    parts.append(body)
+for name,digest in hashes.items():
+    parts.append(f"insert into ll.migrations(filename,sha256) values('{name}','{digest}');")
+parts.append(f"insert into ll.gateway_keys(digest) values('{gateway_digest}'); commit;")
+sql('\n'.join(parts),False)
+print("STAGE migrations committed",flush=True)

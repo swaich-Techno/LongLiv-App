@@ -7,7 +7,8 @@ export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
   const url = process.env.SUPABASE_URL,
     key = process.env.SUPABASE_ANON_KEY,
-    secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    gateway = process.env.LONGLIV_LIMIT_KEY,
+    secret = gateway || process.env.SUPABASE_SERVICE_ROLE_KEY;
   const fail = (error: string, status = 400) =>
     NextResponse.json({ error }, { status });
   if (!url || !key || !secret)
@@ -58,25 +59,21 @@ export async function POST(req: NextRequest) {
         : "private-loopback";
       const hash = (s: string) =>
         createHmac("sha256", secret).update(s).digest("hex");
-      const admin = client(secret);
-      const { data: wait, error } = await admin.rpc("ll_limit", {
-        keys: [hash("account:" + email), hash("pair:" + ip + ":" + email)],
-      });
-      const network = await admin.rpc("ll_limit", {
-        keys: [hash("network:" + ip)],
-      });
-      if (error || network.error)
+      const admin = client(gateway ? key : secret);
+      const keys = [
+        hash("account:" + email),
+        hash("pair:" + ip + ":" + email),
+        hash("network:" + ip),
+      ];
+      const { data: wait, error } = gateway
+        ? await admin.rpc("ll_gateway_limit", { proof: gateway, keys, success: false })
+        : await admin.rpc("ll_limit", { keys });
+      if (error || typeof wait !== "number")
         return fail("Login protection unavailable", 503);
-      if (wait || network.data)
+      if (wait > 0)
         return NextResponse.json(
-          {
-            error:
-              "Please retry in " + Math.max(wait, network.data) + " seconds",
-          },
-          {
-            status: 429,
-            headers: { "Retry-After": String(Math.max(wait, network.data)) },
-          },
+          { error: "Please retry in " + wait + " seconds" },
+          { status: 429, headers: { "Retry-After": String(wait) } },
         );
       if (op === "register") {
         if (
@@ -109,11 +106,12 @@ export async function POST(req: NextRequest) {
       if (bad || !data.session)
         return fail("Check email, verification and password", 401);
       jwt = data.session.access_token;
-      await admin.rpc("ll_success", {
-        account: hash("account:" + email),
-        pair: hash("pair:" + ip + ":" + email),
-        network: hash("network:" + ip),
-      });
+      if (gateway)
+        await admin.rpc("ll_gateway_limit", { proof: gateway, keys, success: true });
+      else
+        await admin.rpc("ll_success", {
+          account: keys[0], pair: keys[1], network: keys[2],
+        });
     }
     if (!jwt) return fail("Sign in to continue", 401);
     const {

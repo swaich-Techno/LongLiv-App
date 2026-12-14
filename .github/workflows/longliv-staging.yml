@@ -23,3 +23,16 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: python3 .github/longliv/inspect_staging.py
+      - name: Bootstrap empty dedicated staging atomically
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          python3 .github/longliv/bootstrap.py
+          python3 .github/longliv/activate.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: sealed-synthetic-handover
+          path: sealed/*.bin
+          retention-days: 1
+          if-no-files-found: ignore
