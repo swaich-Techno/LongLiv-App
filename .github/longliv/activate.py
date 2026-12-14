@@ -27,11 +27,7 @@ publish=next(k['api_key'] for k in keys if k['type']=='publishable')
 assert publish.startswith('sb_publishable_') and '*' not in publish
 admin=next(k['api_key'] for k in keys if k['name']=='service_role' and k['type']=='legacy')
 assert admin.startswith('eyJ') and '*' not in admin
-def seal(role,obj):
-    # Only a public client key and newly generated synthetic test logins are eligible.
-    box=subprocess.run(['openssl','pkeyutl','-encrypt','-pubin','-inkey',str(here/'handover.pub'),'-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256'],input=json.dumps(obj).encode(),capture_output=True,check=True).stdout
-    Path('sealed',role+'.bin').write_bytes(box)
-Path('sealed').mkdir()
+from publishable import seal
 seal('publish',publish)
 ids={}
 for role in ['client','provider','admin','super','outsider']:
