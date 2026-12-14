@@ -29,7 +29,7 @@ create table longliv_v12.service_zone_versions (
     recorded_by uuid references ll111.profiles(id),
     change_reason text not null,
     primary key (zone_id, version),
-    check (status <> 'approved' or (effective_at is not null and recorded_by is not null))
+    check (status = 'proposed' or (effective_at is not null and recorded_by is not null))
 );
 
 create table longliv_v12.service_localities (
@@ -58,6 +58,58 @@ insert into longliv_v12.service_localities values
     ('central-punjab', 1, 'khanna', 'Khanna', 30.70550, 76.22200),
     ('central-punjab', 1, 'payal', 'Payal', 30.723455, 76.060929),
     ('central-punjab', 1, 'doraha', 'Doraha', 30.79953, 76.02355);
+
+-- This classifier is internal. verified_locality is the result of an address
+-- verification step, never an untrusted form field. No draft zone accepts bookings.
+create function longliv_v12.assess_service_point(
+    zone text,
+    latitude double precision,
+    longitude double precision,
+    accuracy_metres double precision,
+    verified_locality text
+) returns text
+language plpgsql stable
+set search_path = pg_catalog, longliv_v12
+as $$
+declare
+    config service_zone_versions;
+    haversine double precision;
+    distance_metres double precision;
+begin
+    select * into config
+      from service_zone_versions v
+     where v.zone_id = zone
+       and v.status in ('approved', 'retired') and v.effective_at <= now()
+     order by v.version desc limit 1;
+    if config.status is distinct from 'approved' then
+        return 'zone_not_active';
+    end if;
+    if latitude is null or longitude is null or accuracy_metres is null
+       or latitude not between -90 and 90 or longitude not between -180 and 180
+       or accuracy_metres <= 0 or accuracy_metres > 100 then
+        return 'insufficient_accuracy';
+    end if;
+    haversine = sin(radians(latitude - config.latitude) / 2)^2
+        + cos(radians(config.latitude)) * cos(radians(latitude))
+          * sin(radians(longitude - config.longitude) / 2)^2;
+    distance_metres = 2 * 6371008.8 * asin(sqrt(greatest(0, least(1, haversine))));
+    if distance_metres > config.radius_metres + 0.000001 then
+        return 'outside_circle';
+    end if;
+    if not exists (select from service_localities l
+        where l.zone_id = config.zone_id and l.version = config.version
+          and l.locality_id = verified_locality) then
+        return 'unapproved_locality';
+    end if;
+    if distance_metres + accuracy_metres > config.radius_metres + 0.000001 then
+        return 'uncertain_boundary';
+    end if;
+    return 'within_geometry';
+end;
+$$;
+
+revoke all on function longliv_v12.assess_service_point(text, double precision, double precision, double precision, text)
+    from public, anon, authenticated;
 
 alter table longliv_v12.firebase_links enable row level security;
 alter table longliv_v12.service_zone_versions enable row level security;

@@ -3,6 +3,8 @@ plugins {
     id("org.jetbrains.kotlin.android") version "2.4.10"
     id("org.jetbrains.kotlin.plugin.compose") version "2.4.10"
 }
+val pilotAssetsDir = layout.buildDirectory.dir("generated/pilotAssets").get().asFile
+
 android {
     namespace="in.longliv.v1"
     compileSdk=36
@@ -22,7 +24,7 @@ android {
         create("assist") { dimension="panel"; applicationIdSuffix=".assist.stage111" }
         create("management") { dimension="panel"; applicationIdSuffix=".management.stage111" }
     }
-    sourceSets.getByName("assist").assets.srcDir(layout.buildDirectory.dir("generated/pilotAssets"))
+    sourceSets.getByName("assist").assets.srcDir(pilotAssetsDir)
     compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
     buildFeatures { compose=true; buildConfig=true; resValues=true }
 }
@@ -41,6 +43,6 @@ dependencies {
 // Copy public content only. Keep web components and server code outside the APK.
 val copyPilotAssets by tasks.registering(Copy::class) {
     from("../../web/app/pilot/services.json")
-    into(layout.buildDirectory.dir("generated/pilotAssets"))
+    into(pilotAssetsDir)
 }
 tasks.named("preBuild") { dependsOn(copyPilotAssets) }
