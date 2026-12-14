@@ -11,7 +11,7 @@ import org.json.JSONObject
 const val management=false
 fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁਕਿੰਗਾਂ","Profile" to "ਪ੍ਰੋਫ਼ਾਈਲ","LIVA" to "ਲੀਵਾ","Support" to "ਸਹਾਇਤਾ","Alerts" to "ਸੂਚਨਾਵਾਂ")
 @Composable fun Registration(vm:Model,credentials:JSONObject){
-    Text("New account · Verify by email · 12+ characters")
+    Copy("New account · Verify by email · 12+ characters")
     Choices(listOf("Client","Day Care"),if(vm.workspace=="client")"Client" else "Day Care"){
         vm.workspace=if(it=="Client")"client" else "provider"
     }
@@ -29,17 +29,17 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
             val search=Field(vm.t("Search by service or name","ਸੇਵਾ ਜਾਂ ਨਾਮ"))
             var category by remember{mutableStateOf("All")}
             Choices(listOf("All")+data.rows("services").map{it.getString("title")},category){category=it}
-            if(providers.isEmpty())Text("No test approvals yet · ਅਜੇ ਕੋਈ ਮਨਜ਼ੂਰੀ ਨਹੀਂ")
+            if(providers.isEmpty())Copy("No test approvals yet · ਅਜੇ ਕੋਈ ਮਨਜ਼ੂਰੀ ਨਹੀਂ")
             providers.filter{(category=="All"||it.getString("title")==category)&&
-                (it.getString("title")+it.getString("name")).contains(search,true)}.forEach{p->
+                (it.getString("title")+Punjabi.show(it.getString("title"))+it.getString("name")).contains(search,true)}.forEach{p->
                 val id=p.getString("id")
                 key(id){Tile{
                     Title(p.getString("name")+" · "+p.getString("code"))
-                    Text("✓ Test approved · "+p.getString("title")+" · "+p.getString("state"))
-                    Text(p.optInt("experience").toString()+" years · "+p.optInt("radius")+" km")
+                    Copy("✓ Test approved · "+p.getString("title")+" · "+p.getString("state"))
+                    Copy(p.optInt("experience").toString()+" years · "+p.optInt("radius")+" km")
                     val fee=p.getLong("fee")
-                    Text(rupees(fee)+" + 20% "+rupees(fee/5)+" / hour")
-                    data.rows("hours").filter{it.getString("provider")==id}.forEach{Text(local(it.getString("starts"))+" – "+local(it.getString("ends")))}
+                    Copy(rupees(fee)+" + 20% "+rupees(fee/5)+" / hour")
+                    data.rows("hours").filter{it.getString("provider")==id}.forEach{Copy(local(it.getString("starts"))+" – "+local(it.getString("ends")))}
                     if(p.getString("state")=="Available"&&data.getJSONObject("config").getBoolean("bookings_open")){
                         val time=Field("Local time YYYY-MM-DD HH:mm")
                         Action(vm.t("Book for ","ਬੁੱਕ ਕਰੋ ")+rupees(fee+fee/5),true){
@@ -50,22 +50,22 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                 }}
             }
         }else{
-            if(own==null)Text("Complete your Day Care profile")
+            if(own==null)Copy("Complete your Day Care profile")
             else{
                 Tile{
                     Title("Day Care · "+own.getString("state"))
-                    if(own.getBoolean("verified"))ShiftControls(vm,own) else Text("Pending agreement and verification")
+                    if(own.getBoolean("verified"))ShiftControls(vm,own) else Copy("Pending agreement and verification")
                 }
                 Tile{
                     Title(vm.t("Availability","ਉਪਲਬਧਤਾ"))
                     val start=Field("From YYYY-MM-DD HH:mm")
                     val end=Field("Until YYYY-MM-DD HH:mm")
                     Action("Add hours"){vm.call("hours",json("starts" to instant(start),"ends" to instant(end)))}
-                    data.rows("hours").forEach{Text(local(it.getString("starts"))+" – "+local(it.getString("ends")))}
+                    data.rows("hours").forEach{Copy(local(it.getString("starts"))+" – "+local(it.getString("ends")))}
                 }
                 Tile{
                     Title("Earnings · "+rupees(data.rows("payouts").sumOf{it.getLong("amount")}))
-                    data.rows("payouts").forEach{Text(local(it.getString("created"))+" · "+rupees(it.getLong("amount")))}
+                    data.rows("payouts").forEach{Copy(local(it.getString("created"))+" · "+rupees(it.getLong("amount")))}
                 }
             }
         }
@@ -84,15 +84,15 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                     val radius=Field("Radius km",own?.optString("radius").orEmpty())
                     val fee=Field("Hourly fee ₹",own?.let{rupees(it.getLong("fee")).drop(1)}.orEmpty())
                     var daily by remember{mutableStateOf(own?.optBoolean("daily")?:false)}
-                    FilterChip(daily,{daily=!daily},{Text("Daily payouts")})
+                    FilterChip(daily,{daily=!daily},{Copy("Daily payouts")})
                     Action("Save offer"){vm.call("offer",json("id" to services.first{it.getString("title")==title}.getString("id"),
                         "years" to years,"amount" to paise(fee),"radius" to radius,"daily" to daily))}
                 }
                 Tile{
                     Title("Physical verification")
-                    Text("Aadhaar Card · PAN Card · blank cheque · notary-attested mishap affidavit · experience letter · professional qualifications")
-                    Text("Never provide a signed blank cheque. Seek legal advice on safer options. No document uploads.")
-                    Text(if(own?.optBoolean("verified")==true)"Test approved" else "Pending")
+                    Copy("Aadhaar Card · PAN Card · blank cheque · notary-attested mishap affidavit · experience letter · professional qualifications")
+                    Copy("Never provide a signed blank cheque. Seek legal advice on safer options. No document uploads.")
+                    Copy(if(own?.optBoolean("verified")==true)"Test approved" else "Pending")
                 }
                 val lang=if(vm.pa)"PA" else "EN"
                 val text=remember(lang){ctx.assets.open("$lang.md").bufferedReader().use{it.readText()}}
@@ -103,23 +103,23 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                     if(own?.optBoolean("agreed")==false)Action(vm.t("I agree","ਮੈਂ ਸਹਿਮਤ ਹਾਂ"),true){
                         val doc=data.rows("agreements").first{it.getString("lang")==lang}
                         vm.call("agree",json("value" to doc.getString("hash")))
-                    }else if(own!=null)Text("Accepted")
+                    }else if(own!=null)Copy("Accepted")
                 }
             }
         }
         "Bookings"->{
-            Text("Keep payments in LongLiv. Never share phone numbers. Call emergency services directly for urgent help.")
-            if(data.rows("bookings").isEmpty())Text("No bookings yet")
+            Copy("Keep payments in LongLiv. Never share phone numbers. Call emergency services directly for urgent help.")
+            if(data.rows("bookings").isEmpty())Copy("No bookings yet")
             data.rows("bookings").forEach{b->
                 val id=b.getString("id")
                 val status=b.getString("status")
                 fun run(op:String,value:String?=null){vm.call(op,json("id" to id,"value" to value))}
                 key(id){Tile{
                     Title(b.getString("title")+" · "+status)
-                    Text(local(b.getString("starts"))+" · "+rupees(b.getLong("total")))
+                    Copy(local(b.getString("starts"))+" · "+rupees(b.getLong("total")))
                     if(client&&status=="Accepted")PaymentPanel(vm,data,b)
                     if(!client&&status=="Confirmed"){
-                        if(data.getJSONArray("signals").toString().contains(id)) Text("Payout requested")
+                        if(data.getJSONArray("signals").toString().contains(id)) Copy("Payout requested")
                         else Action("Request payout",true){run("payout_signal")}
                     }
                     if(client&&status=="Review")Action("Confirm completion",true){run("confirm")}
@@ -140,7 +140,7 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                         val stars=Field("Stars 1–5")
                         Action("Rate"){run("rate",stars)}
                     }
-                    data.rows("messages").filter{it.optString("booking")==id}.forEach{Text((if(it.getBoolean("mine"))"You · " else "Reply · ")+it.getString("body"))}
+                    data.rows("messages").filter{it.optString("booking")==id}.forEach{Text(vm.t(if(it.getBoolean("mine"))"You · " else "Reply · ",if(it.getBoolean("mine"))"ਤੁਸੀਂ · " else "ਜਵਾਬ · ")+it.getString("body"))}
                     val message=Field("Message · words only")
                     Action("Send"){run("message",message)}
                     Action("Report complaint",true){run("complain",message)}
@@ -152,7 +152,7 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
             data.rows("messages").filter{!it.isNull("owner")}.forEach{Text(it.getString("body"))}
             val message=Field("Words only · no private details")
             Action("Send"){vm.call("support",json("value" to message))}
-            data.rows("complaints").forEach{Text((if(it.getBoolean("resolved"))"Closed · " else "Open · ")+it.getString("body"))}
+            data.rows("complaints").forEach{Text(vm.t(if(it.getBoolean("resolved"))"Closed · " else "Open · ",if(it.getBoolean("resolved"))"ਬੰਦ · " else "ਖੁੱਲ੍ਹਾ · ")+it.getString("body"))}
         }
         "LIVA"->Assistant(vm,(if(client)listOf("Service Navigator","Provider Matcher","Booking Assistant","Appointment Coordinator","Price Explainer","Customer Booking Tracker")
             else listOf("Provider Registration Assistant","Verification Assistant","Provider Policy Assistant","Shift and Availability Assistant","Location Privacy Assistant","Earnings Assistant"))+

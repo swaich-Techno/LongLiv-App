@@ -22,3 +22,26 @@ jobs:
           PYTHONPATH: .github/longliv:.github/v11
           MODE: ${{ contains(github.event.head_commit.message, '[install acceptance]') && 'install' || 'inspect' }}
         run: python3 .github/v111/install.py "$MODE"
+  compile:
+    if: contains(github.event.head_commit.message, '[compile]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Android release variants
+        run: |
+          set -eu
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+          bash gradlew -p connected/android --no-daemon :app:assembleRelease
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: unsigned-build
+          path: connected/android/app/build/outputs/apk/*/release/*-unsigned.apk
+          if-no-files-found: error
+          retention-days: 2

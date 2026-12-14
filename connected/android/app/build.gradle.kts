@@ -6,20 +6,21 @@ plugins {
 android {
     namespace="in.longliv.v1"
     compileSdk=36
+    sourceSets.getByName("main").assets.srcDir("../../web/app/locale")
     defaultConfig {
         applicationId="in.longliv.v1"
         minSdk=28
         targetSdk=36
-        versionCode=110
-        versionName="1.1"
-        val api = providers.gradleProperty("longlivUrl").getOrElse("https://longliv-assist-v11.vercel.app")
+        versionCode=111
+        versionName="1.1.1"
+        val api = providers.gradleProperty("longlivUrl").getOrElse("https://longliv-assist-v111.vercel.app")
         require(api.isEmpty() || api.matches(Regex("https://[a-z0-9.-]+")))
         buildConfigField("String","ENDPOINT","\"$api\"")
     }
     flavorDimensions+="panel"
     productFlavors {
-        create("assist") { dimension="panel"; applicationIdSuffix=".assist.stage11" }
-        create("management") { dimension="panel"; applicationIdSuffix=".management.stage11" }
+        create("assist") { dimension="panel"; applicationIdSuffix=".assist.stage111" }
+        create("management") { dimension="panel"; applicationIdSuffix=".management.stage111" }
     }
     compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }
     buildFeatures { compose=true; buildConfig=true; resValues=true }

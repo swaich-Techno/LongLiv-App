@@ -1,4 +1,5 @@
 "use client";
+import { Localized, punjabi } from "./locale/translate";
 import { useState, useEffect, useRef } from "react";
 import {
   ArrowLeftRight,
@@ -113,7 +114,7 @@ export default function Portal({ management: m }: { management: boolean }) {
         if (!quiet || info || response.status === 503) E(payload.error);
         return;
       }
-      if (op === "logout") {
+      if (op === "logout" || op === "revoke") {
         I(undefined);
         G("Home");
         A("");
@@ -214,7 +215,7 @@ export default function Portal({ management: m }: { management: boolean }) {
             "cancel",
             "agree",
           ].includes(op) &&
-          !window.confirm(title + "?")
+          !window.confirm((pa ? punjabi(title) : title) + "?")
         )
           return;
         void api(op, d);
@@ -329,7 +330,7 @@ export default function Portal({ management: m }: { management: boolean }) {
   const members = info?.providers.filter(
     (a: Row) =>
       (!service || a.title === service) &&
-      [a.code, a.name, a.title]
+      [a.code, a.name, a.title, punjabi(a.title)]
         .join(" ")
         .toLowerCase()
         .includes(term.toLowerCase()),
@@ -358,9 +359,14 @@ export default function Portal({ management: m }: { management: boolean }) {
             {info.me.code}
           </small>
           <h1>
-            {page === "Home"
-              ? t("Welcome, ", "ਜੀ ਆਇਆਂ ਨੂੰ, ") + info.me.name
-              : sections.find((a) => a[0] === page)?.[1]}
+            {page === "Home" ? (
+              <>
+                {t("Welcome, ", "ਜੀ ਆਇਆਂ ਨੂੰ, ")}
+                <bdi translate="no">{info.me.name}</bdi>
+              </>
+            ) : (
+              sections.find((a) => a[0] === page)?.[1]
+            )}
           </h1>
         </div>
         <button className="light" onClick={() => api("read")}>
@@ -398,7 +404,7 @@ export default function Portal({ management: m }: { management: boolean }) {
             <article>
               {t(
                 "No approved test providers yet. Complete a provider agreement and request a test review.",
-                "ਕੋਈ ਪ੍ਰਦਾਤਾ ਨਹੀਂ ਮਿਲਿਆ।",
+                "ਹਾਲੇ ਕੋਈ ਪ੍ਰਦਾਤਾ ਮਨਜ਼ੂਰ ਨਹੀਂ। ਪਹਿਲਾਂ ਸੇਵਾ ਸਮਝੌਤਾ ਪੂਰਾ ਕਰੋ ਅਤੇ ਪਰਖ ਲਈ ਤਸਦੀਕ ਦੀ ਬੇਨਤੀ ਕਰੋ।",
               )}
             </article>
           )}
@@ -409,7 +415,9 @@ export default function Portal({ management: m }: { management: boolean }) {
                   <ShieldCheck size={16} /> {t("Test approval", "ਟੈਸਟ ਮਨਜ਼ੂਰੀ")} ·{" "}
                   {a.state}
                 </small>
-                <h2>{a.name}</h2>
+                <h2>
+                  <bdi translate="no">{a.name}</bdi>
+                </h2>
                 {a.code} · {a.title}
                 <p>
                   {a.experience} years · {a.radius} km
@@ -710,7 +718,8 @@ export default function Portal({ management: m }: { management: boolean }) {
                     .filter((x: Row) => x.booking === b.id)
                     .map((x: Row, i: number) => (
                       <p key={i}>
-                        {x.mine ? "You" : "Participant"} · {x.body}
+                        {x.mine ? "You" : "Participant"} ·{" "}
+                        <bdi translate="no">{x.body}</bdi>
                       </p>
                     ))}
                   {form("message", field("value", "Message"), "Send", {
@@ -751,7 +760,9 @@ export default function Portal({ management: m }: { management: boolean }) {
                 <small>
                   {a.code} · {a.state}
                 </small>
-                <h2>{a.name}</h2>
+                <h2>
+                  <bdi translate="no">{a.name}</bdi>
+                </h2>
                 <p>
                   {a.title} · {money(a.fee)}
                 </p>
@@ -862,7 +873,7 @@ export default function Portal({ management: m }: { management: boolean }) {
               <h2>
                 {a.kind} · {money(a.amount)}
               </h2>
-              {a.memo} · {when(a.created)}
+              <bdi translate="no">{a.memo}</bdi> · {when(a.created)}
               {!a.checker &&
                 (a.maker === info.me.id ? (
                   <p>Waiting for your partner</p>
@@ -878,7 +889,8 @@ export default function Portal({ management: m }: { management: boolean }) {
           <p>{notice}</p>
           {info.complaints.map((a: Row) => (
             <article key={a.id}>
-              {a.body} · {a.resolved ? "Resolved" : "Open"}
+              <bdi translate="no">{a.body}</bdi> ·{" "}
+              {a.resolved ? "Resolved" : "Open"}
               {m && !a.resolved && act("resolve", "Resolve", a.id)}
             </article>
           ))}
@@ -894,7 +906,8 @@ export default function Portal({ management: m }: { management: boolean }) {
                 .filter((x: Row) => x.owner === a.id)
                 .map((x: Row, i: number) => (
                   <p key={i}>
-                    {x.mine ? "You" : "Reply"} · {x.body}
+                    {x.mine ? "You" : "Reply"} ·{" "}
+                    <bdi translate="no">{x.body}</bdi>
                   </p>
                 ))}
               {form("support", field("value", "Message"), "Send", { id: a.id })}
@@ -993,114 +1006,150 @@ export default function Portal({ management: m }: { management: boolean }) {
     password: t("Save new password", "ਨਵਾਂ ਪਾਸਵਰਡ ਸੰਭਾਲੋ"),
   };
   return (
-    <main lang={pa ? "pa" : "en"}>
-      <header>
-        <strong>
-          <span>{m ? <ShieldCheck /> : <HeartHandshake />}</span>
-          {m ? "LL" : "LongLiv"} <em>{m ? "Management" : "Assist"}</em>
-        </strong>
-        <div className="row">
-          <button className="light" onClick={() => P(!pa)}>
-            {pa ? "English" : "ਪੰਜਾਬੀ"}
-          </button>
-          {info && (
-            <button aria-label="Logout" onClick={() => api("logout")}>
-              <LogOut size={18} />
+    <Localized pa={pa}>
+      <main lang={pa ? "pa" : "en"}>
+        <header>
+          <strong>
+            <span>{m ? <ShieldCheck /> : <HeartHandshake />}</span>
+            {m ? "LL" : "LongLiv"} <em>{m ? "Management" : "Assist"}</em>
+          </strong>
+          <div className="row">
+            <button className="light" onClick={() => P(!pa)}>
+              {pa ? "English" : "ਪੰਜਾਬੀ"}
             </button>
-          )}
-        </div>
-      </header>
-      {(msg || busy) && (
-        <aside role="status">
-          {busy ? t("Connecting…", "ਜੁੜ ਰਿਹਾ ਹੈ…") : msg}
-        </aside>
-      )}
-      {info ? (
-        dashboard
-      ) : (
-        <div className="welcome">
-          {hero}
-          {unconfigured ? (
-            <article className="login">
-              <small>PROTOTYPE 1.1</small>
-              <h2>{t("Staging is offline", "ਸਰਵਰ ਬੰਦ ਹੈ")}</h2>
-              <p>
-                {t(
-                  "Sign-in and bookings are paused until the staging database is connected.",
-                  "ਡਾਟਾਬੇਸ ਜੁੜਨ ਤੱਕ ਸਾਈਨ ਇਨ ਅਤੇ ਬੁਕਿੰਗਾਂ ਬੰਦ ਹਨ।",
-                )}
-              </p>
-              <button onClick={() => location.reload()}>Retry</button>
-            </article>
-          ) : (
-            <article className="login">
-              <small>
-                <ShieldCheck size={17} />{" "}
-                {m ? "INVITATION ONLY" : t("SECURE ACCESS", "ਸੁਰੱਖਿਅਤ ਪਹੁੰਚ")}
-              </small>
-              <h2>
-                {mode === "login"
-                  ? t("Welcome back", "ਜੀ ਆਇਆਂ ਨੂੰ")
-                  : action[mode]}
-              </h2>
-              {!m && mode === "register" && (
-                <div className="row">
-                  {["client", "provider"].map((x) => (
-                    <button
-                      key={x}
-                      className={workspace === x ? "" : "light"}
-                      onClick={() => W(x)}
-                    >
-                      {x === "client"
-                        ? t("Client", "ਗਾਹਕ")
-                        : t("Day Care", "ਡੇਅ ਕੇਅਰ")}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {form(
-                mode,
-                <>
-                  {mode !== "password" &&
-                    field("email", t("Email", "ਈਮੇਲ"), "email")}
-                  {mode !== "reset" &&
-                    field(
-                      "password",
-                      t("Password", "ਪਾਸਵਰਡ") +
-                        (mode === "register" ? " · 12+" : ""),
-                      "password",
-                    )}
-                </>,
-                action[mode],
-              )}
-              <div className="row">
-                {mode === "login" ? (
-                  <>
-                    {!m && (
-                      <button className="link" onClick={() => M("register")}>
-                        {action.register}
-                      </button>
-                    )}
-                    <button className="link" onClick={() => M("reset")}>
-                      {t("Forgot password?", "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?")}
-                    </button>
-                  </>
-                ) : (
-                  <button className="link" onClick={() => M("login")}>
-                    {action.login}
-                  </button>
-                )}
-              </div>
-            </article>
-          )}
-        </div>
-      )}
-      <footer>
-        {t(
-          "Prototype 1.1　 /　 Synthetic accounts only　 /　 All payments simulated",
-          "ਨਮੂਨਾ 1.1　 /　 ਸਿਰਫ਼ ਟੈਸਟ ਖਾਤੇ　 /　 ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ ਹਨ",
+            {info && (
+              <button aria-label="Logout" onClick={() => api("logout")}>
+                <LogOut size={18} />
+              </button>
+            )}
+          </div>
+        </header>
+        {(msg || busy) && (
+          <aside role="status">
+            {busy ? t("Connecting…", "ਜੁੜ ਰਿਹਾ ਹੈ…") : msg}
+          </aside>
         )}
-      </footer>
-    </main>
+        {info ? (
+          dashboard
+        ) : (
+          <div className="welcome">
+            {hero}
+            {unconfigured ? (
+              <article className="login">
+                <small>PROTOTYPE 1.1.1</small>
+                <h2>{t("Staging is offline", "ਸਰਵਰ ਬੰਦ ਹੈ")}</h2>
+                <p>
+                  {t(
+                    "Sign-in and bookings are paused until the staging database is connected.",
+                    "ਡਾਟਾਬੇਸ ਜੁੜਨ ਤੱਕ ਸਾਈਨ ਇਨ ਅਤੇ ਬੁਕਿੰਗਾਂ ਬੰਦ ਹਨ।",
+                  )}
+                </p>
+                <button onClick={() => location.reload()}>Retry</button>
+              </article>
+            ) : (
+              <article className="login">
+                <small>
+                  <ShieldCheck size={17} />{" "}
+                  {m ? "INVITATION ONLY" : t("SECURE ACCESS", "ਸੁਰੱਖਿਅਤ ਪਹੁੰਚ")}
+                </small>
+                <h2>
+                  {mode === "login"
+                    ? t("Welcome back", "ਜੀ ਆਇਆਂ ਨੂੰ")
+                    : action[mode]}
+                </h2>
+                {!m && mode === "register" && (
+                  <div className="row">
+                    {["client", "provider"].map((x) => (
+                      <button
+                        key={x}
+                        className={workspace === x ? "" : "light"}
+                        onClick={() => W(x)}
+                      >
+                        {x === "client"
+                          ? t("Client", "ਗਾਹਕ")
+                          : t("Day Care", "ਡੇਅ ਕੇਅਰ")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {form(
+                  mode,
+                  <>
+                    {mode !== "password" &&
+                      field("email", t("Email", "ਈਮੇਲ"), "email")}
+                    {m && mode === "login" && (
+                      <label>
+                        {t("Authenticator code", "ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ")}
+                        <input
+                          name="otp"
+                          autoComplete="one-time-code"
+                          inputMode="numeric"
+                          required
+                          pattern="[0-9]{6}"
+                          maxLength={6}
+                        />
+                      </label>
+                    )}
+                    {mode !== "reset" &&
+                      field(
+                        "password",
+                        t("Password", "ਪਾਸਵਰਡ") +
+                          (mode === "register" ? " · 12+" : ""),
+                        "password",
+                      )}
+                  </>,
+                  action[mode],
+                )}
+                <div className="row">
+                  {mode === "login" ? (
+                    <>
+                      {!m && (
+                        <button className="link" onClick={() => M("register")}>
+                          {action.register}
+                        </button>
+                      )}
+                      <button className="link" onClick={() => M("reset")}>
+                        {t("Forgot password?", "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?")}
+                      </button>
+                    </>
+                  ) : (
+                    <button className="link" onClick={() => M("login")}>
+                      {action.login}
+                    </button>
+                  )}
+                </div>
+              </article>
+            )}
+          </div>
+        )}
+        {info && (
+          <button
+            className="link"
+            onClick={() => {
+              if (
+                confirm(
+                  t(
+                    "End all 1.1.1 sessions and stop your shift?",
+                    "ਕੀ ਸਾਰੇ 1.1.1 ਸੈਸ਼ਨ ਅਤੇ ਸ਼ਿਫ਼ਟ ਬੰਦ ਕਰੀਏ?",
+                  ),
+                )
+              )
+                void api("revoke");
+            }}
+          >
+            {t(
+              "Sign out everywhere in 1.1.1",
+              "1.1.1 ਵਿੱਚ ਸਾਰੇ ਡਿਵਾਈਸਾਂ ਤੋਂ ਸਾਈਨ ਆਊਟ ਕਰੋ",
+            )}
+          </button>
+        )}
+        <footer>
+          {t(
+            "Prototype 1.1.1　 /　 Synthetic accounts only　 /　 All payments simulated",
+            "ਨਮੂਨਾ 1.1.1　 /　 ਸਿਰਫ਼ ਟੈਸਟ ਖਾਤੇ　 /　 ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ ਹਨ",
+          )}
+        </footer>
+      </main>
+    </Localized>
   );
 }

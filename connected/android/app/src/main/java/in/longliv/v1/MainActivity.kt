@@ -88,27 +88,45 @@ class Model(private val app:Application):AndroidViewModel(app){
     var data by mutableStateOf<JSONObject?>(null)
     var busy by mutableStateOf(false)
     var note by mutableStateOf("")
-    var pa by mutableStateOf(false)
+    private val preferences=app.getSharedPreferences("language",Context.MODE_PRIVATE)
+    var pa by mutableStateOf(preferences.getBoolean("pa",false))
+    fun language(){pa=!pa; preferences.edit().putBoolean("pa",pa).apply()}
+    var offline by mutableStateOf(false)
+    var lastReadError by mutableStateOf(false)
     var workspace by mutableStateOf("client")
     fun t(en:String,punjabi:String)=if(pa)punjabi else en
     fun clear(){stopSharing(app);session.clear();data=null;note=""}
-    init{if(session.token().isNotBlank())call("read")}
+    init{Punjabi.load(app);if(session.token().isNotBlank())call("read")}
     fun call(op:String,d:JSONObject=json(),success:(JSONObject)->Unit={}){
-        if(busy)return
+        if(busy){
+            if(op in listOf("logout","offline","revoke")){
+                stopSharing(app)
+                viewModelScope.launch{while(busy)delay(100);call(op,d,success)}
+            }
+            return
+        }
         busy=true
         if(op!="read")note=""
-        if(op=="offline"||op=="logout")stopSharing(app)
+        if(op in listOf("offline","logout","revoke"))stopSharing(app)
         viewModelScope.launch{
             try{
                 val result=send(op,d,session.token(),workspace)
-                if(op=="login")session.save(result.getString("token"))
+                offline=false
+                if(lastReadError){note="";lastReadError=false}
+                if(op=="login")try{session.save(result.getString("token"))}catch(e:Exception){
+                    session.clear();throw Rejected(401,"Lock failed. Sign in again.")
+                }
+                if(op=="revoke")clear()
                 if(result.has("me")){
                     data=result
                     if(op!="read")note=t("Saved","ਸੰਭਾਲਿਆ")
                 }else note=result.optString("reply",result.optString("notice",""))
                 success(result)
             }catch(e:Exception){
+                if(e is CancellationException)throw e
                 if(e is Rejected && e.status in listOf(401,403))clear()
+                offline=e !is Rejected || e.status>=500
+                lastReadError=op=="read"
                 note=if(e is Rejected)e.message.orEmpty() else "Connection failed. Refresh to check the result."
             }finally{
                 if(op=="logout")clear()
@@ -132,7 +150,7 @@ class MainActivity:ComponentActivity(){
     }
 }
 
-@Composable fun Title(text:String){ Text(text,style=MaterialTheme.typography.titleLarge,color=Color(0xFF06483E)) }
+@Composable fun Title(text:String){ Copy(text,style=MaterialTheme.typography.titleLarge,color=Color(0xFF06483E)) }
 @Composable fun Tile(content:@Composable ColumnScope.()->Unit){
     Card(modifier=Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White)){
         Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
@@ -140,78 +158,85 @@ class MainActivity:ComponentActivity(){
 }
 @Composable fun Field(label:String,initial:String="",hide:Boolean=false):String{
     var text by remember{mutableStateOf(initial)}
-    OutlinedTextField(value=text,onValueChange={text=it},label={Text(label)},modifier=Modifier.fillMaxWidth(),
+    OutlinedTextField(value=text,onValueChange={text=it},label={Copy(label)},modifier=Modifier.fillMaxWidth(),
         singleLine=true,visualTransformation=if(hide)PasswordVisualTransformation() else VisualTransformation.None)
     return text
 }
 @Composable fun Action(label:String,ask:Boolean=false,click:()->Unit){
     var dialog by remember{mutableStateOf(false)}
-    Button(onClick={if(ask)dialog=true else click()},modifier=Modifier.heightIn(min=48.dp)){Text(label)}
-    if(dialog)AlertDialog(onDismissRequest={dialog=false},title={Text("$label?")},confirmButton={
-        Button(onClick={dialog=false;click()}){Text("Confirm · ਹਾਂ")}
-    },dismissButton={TextButton(onClick={dialog=false}){Text("Cancel · ਨਹੀਂ")}})
+    Button(onClick={if(ask)dialog=true else click()},modifier=Modifier.heightIn(min=48.dp)){Copy(label)}
+    if(dialog)AlertDialog(onDismissRequest={dialog=false},title={Copy("$label?")},confirmButton={
+        Button(onClick={dialog=false;click()}){Copy("Confirm · ਹਾਂ")}
+    },dismissButton={TextButton(onClick={dialog=false}){Copy("Cancel · ਨਹੀਂ")}})
 }
 @Composable fun Choices(items:List<String>,selected:String,change:(String)->Unit){
-    Column{items.forEach {item-> FilterChip(selected==item,{change(item)},{Text(item)}) }}
+    Column{items.forEach {item-> FilterChip(selected==item,{change(item)},{Copy(item)}) }}
 }
 @Composable fun Shell(vm:Model=viewModel()){
     val state=vm.data
+    CompositionLocalProvider(LocalLanguage provides vm.pa){
     Surface(Modifier.fillMaxSize()){
         Column(Modifier.safeDrawingPadding().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                Text(if(management)vm.t("LL Management","ਐੱਲਐੱਲ ਪ੍ਰਬੰਧਨ") else vm.t("LongLiv Assist","ਲੌਂਗਲਿਵ ਅਸਿਸਟ"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=12.dp))
-                TextButton(onClick={vm.pa=!vm.pa}){Text(vm.t("ਪੰਜਾਬੀ","English"))}
+                Copy(if(management)vm.t("LL Management","ਐੱਲਐੱਲ ਪ੍ਰਬੰਧਨ") else vm.t("LongLiv Assist","ਲੌਂਗਲਿਵ ਅਸਿਸਟ"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=12.dp))
+                TextButton(onClick={vm.language()}){Copy(vm.t("ਪੰਜਾਬੀ","English"))}
             }
-            Text(vm.t("Test 1.1 · Simulated payments","ਨਮੂਨਾ 1.1 · ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ"),color=Color(0xFF087F68))
+            Copy(vm.t("Test 1.1.1 · Simulated payments","ਨਮੂਨਾ 1.1.1 · ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ"),color=Color(0xFF087F68))
             androidx.compose.animation.AnimatedVisibility(visible=vm.busy){LinearProgressIndicator(Modifier.fillMaxWidth())}
-            if(vm.note.isNotBlank())Text(vm.note,modifier=Modifier.heightIn(max=110.dp).verticalScroll(rememberScrollState()))
+            if(vm.note.isNotBlank())Copy(vm.note,modifier=Modifier.heightIn(max=110.dp).verticalScroll(rememberScrollState()))
+            if(vm.offline && vm.session.token().isNotEmpty()){
+                TextButton(onClick={vm.call("read")}){Copy(vm.t("Retry connection","ਮੁੜ ਕਨੈਕਟ ਕਰੋ"))}
+            }
             if(state==null){
                 Column(Modifier.verticalScroll(rememberScrollState())){
                     Tile{
                         Title(if(management)vm.t("Partner access","ਭਾਈਵਾਲਾਂ ਲਈ") else vm.t("Everyday support.","ਹਰ ਰੋਜ਼ ਸਹਾਇਤਾ।"))
                         val email=Field(vm.t("Email","ਈਮੇਲ"))
                         val password=Field(vm.t("Password","ਪਾਸਵਰਡ"),hide=true)
-                        val credentials=json("email" to email.trim(),"password" to password)
+                        val otp=if(management) Field(vm.t("Authenticator code","ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ"),hide=true) else ""
+                        val credentials=json("email" to email.trim(),"password" to password,"otp" to otp.trim())
                         Action(vm.t("Sign in","ਸਾਈਨ ਇਨ")){vm.call("login",credentials)}
                         Registration(vm,credentials)
-                        TextButton(onClick={vm.call("reset",json("email" to email))}){Text(vm.t("Reset password","ਪਾਸਵਰਡ ਬਦਲੋ"))}
+                        TextButton(onClick={vm.call("reset",json("email" to email))}){Copy(vm.t("Reset password","ਪਾਸਵਰਡ ਬਦਲੋ"))}
                     }
                 }
             }else{
                 val me=state.getJSONObject("me")
                 val role=me.getString("role")
                 Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                    TextButton(onClick={vm.call("read")}){Text("↻ "+me.getString("code"))}
-                    TextButton(onClick={vm.call("logout")}){Text(vm.t("Log out","ਬਾਹਰ ਜਾਓ"))}
+                    TextButton(onClick={vm.call("read")}){Copy("↻ "+me.getString("code"))}
+                    TextButton(onClick={vm.call("logout")}){Copy(vm.t("Log out","ਬਾਹਰ ਜਾਓ"))}
                 }
-                Text(me.getString("name")+" · "+role,style=MaterialTheme.typography.labelLarge)
+                Text(me.getString("name")+" · "+if(vm.pa)Punjabi.show(role) else role,style=MaterialTheme.typography.labelLarge)
                 val nav=rememberNavController()
                 val tabs=sections(role)
                 Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     val entry by nav.currentBackStackEntryAsState()
-                    tabs.forEach { (k,v)->FilterChip(entry?.destination?.route==k,{nav.navigate(k){launchSingleTop=true;popUpTo("Home")}}, {Text(vm.t(k,v))}) }
+                    tabs.forEach { (k,v)->FilterChip(entry?.destination?.route==k,{nav.navigate(k){launchSingleTop=true;popUpTo("Home")}}, {Copy(vm.t(k,v))}) }
                 }
                 NavHost(nav,"Home",Modifier.weight(1f)){
                     tabs.forEach { (tab,_)->composable(tab){
                         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)){
                             Panel(vm,state,tab,role)
+                            if(tab=="Home")Action(vm.t("Sign out everywhere","ਸਾਰੇ ਡਿਵਾਈਸਾਂ ਤੋਂ ਬਾਹਰ ਜਾਓ"),true){vm.call("revoke")}
                             Spacer(Modifier.height(20.dp))
                         }
                     }}
                 }
-                LaunchedEffect(me.getString("id")){while(true){delay(8000);vm.call("read")}}
+                LaunchedEffect(me.getString("id")){while(true){delay(if(vm.offline)20000L else 8000L);vm.call("read")}}
             }
         }
     }
 }
 
+}
 @Composable fun Alerts(data:JSONObject){
-    if(data.rows("alerts").isEmpty()) Text("No new alerts · ਕੋਈ ਨਵੀਂ ਸੂਚਨਾ ਨਹੀਂ")
-    data.rows("alerts").forEach{ Text(local(it.getString("created"))+" · "+it.getString("event")) }
+    if(data.rows("alerts").isEmpty()) Copy("No new alerts · ਕੋਈ ਨਵੀਂ ਸੂਚਨਾ ਨਹੀਂ")
+    data.rows("alerts").forEach{ Copy(local(it.getString("created"))+" · "+it.getString("event")) }
 }
 @Composable fun Assistant(vm:Model,names:List<String>){
     Tile{
         Title("Deterministic · Read only")
-        names.forEach { name-> TextButton(onClick={vm.call("assistant",json("value" to name))}){Text(name)} }
+        names.forEach { name-> TextButton(onClick={vm.call("assistant",json("value" to name))}){Copy(name)} }
     }
 }

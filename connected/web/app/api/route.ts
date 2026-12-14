@@ -1,3 +1,4 @@
+import { validStep } from "./totp";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createHmac } from "node:crypto";
@@ -8,7 +9,7 @@ export async function POST(req: NextRequest) {
   const url = process.env.SUPABASE_URL,
     key = process.env.SUPABASE_ANON_KEY,
     gateway = process.env.LONGLIV_LIMIT_KEY,
-    secret = gateway || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    secret = gateway;
   const fail = (error: string, status = 400) =>
     NextResponse.json({ error }, { status });
   if (!url || !key || !secret)
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
     const raw = await req.text();
     if (raw.length > 5000) return fail("Request too large");
     const { op, d = {}, workspace, management, native } = JSON.parse(raw);
-    const cookie = management ? "ll11_manage" : "ll11_public";
+    const cookie = management ? "ll111_manage" : "ll111_public";
     const token =
       req.headers.get("authorization")?.replace(/^Bearer /, "") ||
       (!native && req.cookies.get(cookie)?.value);
@@ -59,19 +60,17 @@ export async function POST(req: NextRequest) {
         : "private-loopback";
       const hash = (s: string) =>
         createHmac("sha256", secret).update(s).digest("hex");
-      const admin = client(gateway ? key : secret);
+      const admin = client(key);
       const keys = [
         hash("account:" + email),
         hash("pair:" + ip + ":" + email),
         hash("network:" + ip),
       ];
-      const { data: wait, error } = gateway
-        ? await admin.rpc("ll11_gateway_limit", {
-            proof: gateway,
-            keys,
-            success: false,
-          })
-        : await admin.rpc("ll11_limit", { keys });
+      const { data: wait, error } = await admin.rpc("ll111_gateway_limit", {
+        proof: gateway,
+        keys,
+        success: false,
+      });
       if (error || typeof wait !== "number")
         return fail("Login protection unavailable", 503);
       if (wait > 0)
@@ -90,19 +89,19 @@ export async function POST(req: NextRequest) {
           email,
           password,
           options: {
-            data: { workspace, cohort: "practical11" },
-            emailRedirectTo: "https://longliv-assist-v11.vercel.app/",
+            data: { workspace, cohort: "acceptance111" },
+            emailRedirectTo: "https://longliv-assist-v111.vercel.app/",
           },
         });
         return error
-          ? fail(error.message)
+          ? fail("Please check registration details.")
           : NextResponse.json({
               notice: "Check your email to verify your account.",
             });
       }
       if (op === "reset") {
         const { error } = await auth.resetPasswordForEmail(email, {
-          redirectTo: "https://longliv-assist-v11.vercel.app/",
+          redirectTo: "https://longliv-assist-v111.vercel.app/",
         });
         return error
           ? fail("Recovery unavailable")
@@ -115,27 +114,41 @@ export async function POST(req: NextRequest) {
       if (bad || !data.session)
         return fail("Check email, verification and password", 401);
       jwt = data.session.access_token;
-      if (gateway) {
+      {
+        const seat = data.user.app_metadata?.prototype_v11;
+        const partner = seat === "admin" || seat === "super";
+        const factors = JSON.parse(process.env.LONG_LIV_FACTORS || "{}");
+        const step = partner
+          ? validStep(factors[seat] || "", String(d.otp ?? "").trim())
+          : null;
+        if (partner !== (management === true) || (partner && step === null)) {
+          await auth.signOut({ scope: "local" });
+          return fail("Check workspace, password and authenticator code.", 401);
+        }
         // Use only the freshly issued password grant, never a supplied bearer/cookie.
         const grant = await client(key, data.session.access_token).rpc(
-          "ll11_authorize_session",
-          { proof: gateway },
+          "ll111_authorize_session",
+          {
+            proof: gateway,
+            factor_step: step,
+            management: management === true,
+          },
         );
         if (grant.error || grant.data !== true) {
           await auth.signOut({ scope: "local" });
-          return fail("Session authorization unavailable", 503);
+          if (grant.error?.message === "Use a fresh code")
+            return fail("Wait for the next authenticator code.", 401);
+          return fail(
+            "Session denied. Check account status and verification.",
+            403,
+          );
         }
-        await admin.rpc("ll11_gateway_limit", {
+        await admin.rpc("ll111_gateway_limit", {
           proof: gateway,
           keys,
           success: true,
         });
-      } else
-        await admin.rpc("ll11_success", {
-          account: keys[0],
-          pair: keys[1],
-          network: keys[2],
-        });
+      }
     }
     if (!jwt) return fail("Sign in to continue", 401);
     const {
@@ -159,19 +172,22 @@ export async function POST(req: NextRequest) {
         ? NextResponse.json({ notice: "Password updated. Sign in again." })
         : fail("Invalid or expired recovery link");
     }
+    if (op === "revoke") {
+      const revoked = await db.rpc("ll111_revoke");
+      if (revoked.error)
+        return fail("Session revocation failed. Sign in again.", 403);
+      await auth.admin.signOut(jwt, "local");
+      return session("", {});
+    }
     if (op === "logout") {
-      await db.rpc("ll11_action", { op: "offline", d: {} });
+      await db.rpc("ll111_action", { op: "offline", d: {} });
       const signedOut = await auth.admin.signOut(jwt, "local");
       if (signedOut.error) return fail("Could not end session", 502);
       return session("", {});
     }
-    if (op === "login" && management) {
-      const claim = await db.rpc("ll11_claim_invitation");
-      if (claim.error) return fail("Invitation unavailable", 403);
-    }
-    const read = () => db.rpc("ll11_read");
+    const read = () => db.rpc("ll111_read");
     const { data, error } = await read();
-    if (error || !data) return fail(error?.message || "Access denied", 403);
+    if (error || !data) return fail("Session unavailable. Sign in again.", 403);
     if (Boolean(management) !== ["admin", "super"].includes(data.me.role))
       return fail("Wrong workspace", 403);
     if (op === "login") return session(jwt, data);
@@ -193,7 +209,7 @@ export async function POST(req: NextRequest) {
             "postgres_changes",
             {
               schema: "public",
-              table: "ll11_notifications",
+              table: "ll111_notifications",
               event: "INSERT",
               filter: "recipient=eq." + user.id,
             },
@@ -207,13 +223,17 @@ export async function POST(req: NextRequest) {
       await db.removeAllChannels();
       return NextResponse.json({ signal });
     }
-    const action = await db.rpc("ll11_action", { op, d });
+    const action = await db.rpc("ll111_action", { op, d });
     if (action.error) {
       if (action.error.code === "23505")
         return fail("Duplicate request or reference. Check history.");
       if (action.error.code === "23514")
         return fail("Check the entered values.");
-      return fail(action.error.message);
+      return fail(
+        action.error.code === "P0001"
+          ? action.error.message
+          : "Check the form and current booking status.",
+      );
     }
     if (op === "disclose") return NextResponse.json(action.data);
     const after = await read();

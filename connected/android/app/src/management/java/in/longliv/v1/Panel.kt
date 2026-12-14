@@ -16,7 +16,7 @@ import org.osmdroid.util.GeoPoint
 
 const val management=true
 fun stopSharing(ctx:Context){}
-@Composable fun Registration(vm:Model,credentials:JSONObject){Text("Invitation only · ਸਿਰਫ਼ ਸੱਦੇ ਲਈ")}
+@Composable fun Registration(vm:Model,credentials:JSONObject){Copy("Invitation only · ਸਿਰਫ਼ ਸੱਦੇ ਲਈ")}
 fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Live" to "ਨਕਸ਼ਾ","Team" to "ਟੀਮ","Bookings" to "ਬੁਕਿੰਗਾਂ","Finance" to "ਵਿੱਤ","UPI" to "ਯੂਪੀਆਈ",
     "Support" to "ਸਹਾਇਤਾ","ATLAS" to "ਐਟਲਸ","Alerts" to "ਸੂਚਨਾਵਾਂ")+
     if(role=="super") listOf("System" to "ਸਿਸਟਮ") else emptyList()
@@ -28,7 +28,7 @@ private val extra=listOf("Laboratory Accountant","Security Monitor")
 private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned only","Notary-attested mishap affidavit","Experience letter","Applicable professional licence / qualifications")
 
 @Composable fun LiveMap(locations:List<JSONObject>,providers:List<JSONObject>){
-    if(locations.isEmpty()){Text("No shared GPS positions. List view below.");return}
+    if(locations.isEmpty()){Copy("No shared GPS positions. List view below.");return}
     AndroidView(modifier=Modifier.fillMaxWidth().height(270.dp),factory={ctx->
         Configuration.getInstance().userAgentValue="LLManagement/1.1 ("+BuildConfig.APPLICATION_ID+")"
         MapView(ctx).apply{
@@ -47,7 +47,7 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
         }
         map.invalidate()
     })
-    Text("© OpenStreetMap contributors · openstreetmap.org/copyright")
+    Copy("© OpenStreetMap contributors · openstreetmap.org/copyright")
 }
 
 @Composable fun Panel(vm:Model,data:JSONObject,tab:String,role:String){
@@ -61,24 +61,24 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
     when(tab){
         "Home"->Tile{
             Title(vm.t("Operations centre","ਪ੍ਰਬੰਧ ਕੇਂਦਰ"))
-            Text(providers.count{it.getString("state")=="Available"}.toString()+" available")
-            Text(providers.count{!it.getBoolean("verified")}.toString()+" pending verification")
-            Text(bookings.size.toString()+" bookings")
-            Text(requests.count{it.isNull("checker")}.toString()+" pending joint requests")
-            Text(data.rows("complaints").count{!it.getBoolean("resolved")}.toString()+" open complaints")
-            Text("Database connected · "+role)
+            Copy(providers.count{it.getString("state")=="Available"}.toString()+" available")
+            Copy(providers.count{!it.getBoolean("verified")}.toString()+" pending verification")
+            Copy(bookings.size.toString()+" bookings")
+            Copy(requests.count{it.isNull("checker")}.toString()+" pending joint requests")
+            Copy(data.rows("complaints").count{!it.getBoolean("resolved")}.toString()+" open complaints")
+            Copy("Database connected · "+role)
         }
         "Live"->{
             LiveMap(locations,providers)
             providers.forEach{p->Tile{
                 Title(p.getString("code")+" · "+p.getString("state"))
                 val loc=locations.firstOrNull{it.getString("provider")==p.getString("id")}
-                if(loc==null)Text("No GPS shared") else{
+                if(loc==null)Copy("No GPS shared") else{
                     if(loc.getBoolean("stale"))Title("Stale position")
-                    Text(local(loc.getString("recorded"))+" ±"+loc.optDouble("accuracy").toInt()+" m")
+                    Copy(local(loc.getString("recorded"))+" ±"+loc.optDouble("accuracy").toInt()+" m")
                 }
                 bookings.filter{it.getString("provider")==p.getString("id")&&it.getString("status") in listOf("Requested","Paid","Accepted","Working","Review")}.forEach{
-                    Text(local(it.getString("starts"))+" "+it.getString("status"))
+                    Copy(local(it.getString("starts"))+" "+it.getString("status"))
                 }
             }}
         }
@@ -87,11 +87,11 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 val id=p.getString("id")
                 key(id){Tile{
                     Title(p.getString("name")+" · "+p.getString("code"))
-                    Text(p.getString("title")+" · "+p.getInt("experience")+" years · "+rupees(p.getLong("fee")))
-                    if(p.getBoolean("verified"))Text("Test approval only")
-                    else if(!p.getBoolean("agreed"))Text("Awaiting agreement")
+                    Copy(p.getString("title")+" · "+p.getInt("experience")+" years · "+rupees(p.getLong("fee")))
+                    if(p.getBoolean("verified"))Copy("Test approval only")
+                    else if(!p.getBoolean("agreed"))Copy("Awaiting agreement")
                     else{
-                        Text(vm.t("Simulation only. No documents or qualifications verified.","ਸਿਰਫ਼ ਟੈਸਟ। ਕੋਈ ਅਸਲੀ ਤਸਦੀਕ ਨਹੀਂ।"))
+                        Copy(vm.t("Simulation only. No documents or qualifications verified.","ਸਿਰਫ਼ ਟੈਸਟ। ਕੋਈ ਅਸਲੀ ਤਸਦੀਕ ਨਹੀਂ।"))
                         Action(vm.t("Approve for testing","ਟੈਸਟ ਮਨਜ਼ੂਰ ਕਰੋ"),true){vm.call("verify",json("id" to id,"scope" to "simulation"))}
                     }
                 }}
@@ -101,13 +101,13 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 key(id){Tile{
                     Title(person.getString("code")+" · "+person.getString("role"))
                     if(!person.isNull("masked")){
-                        Text(person.getString("masked"))
+                        Copy(person.getString("masked"))
                         var number by remember{mutableStateOf("")}
                         Action("Emergency safety disclosure · audited",true){
                             vm.call("disclose",json("id" to id,"value" to "Emergency safety")){number=it.optString("phone")}
                         }
                         if(number.isNotEmpty()){
-                            AlertDialog(onDismissRequest={number=""},text={Text(number)},confirmButton={TextButton(onClick={number=""}){Text("Hide")}})
+                            AlertDialog(onDismissRequest={number=""},text={Copy(number)},confirmButton={TextButton(onClick={number=""}){Copy("Hide")}})
                             LaunchedEffect(number){kotlinx.coroutines.delay(15000);number=""}
                         }
                     }
@@ -117,13 +117,13 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 }}
             }
         }
-        "Bookings"->if(bookings.isEmpty())Text("No bookings yet · ਅਜੇ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ") else bookings.forEach{b->
+        "Bookings"->if(bookings.isEmpty())Copy("No bookings yet · ਅਜੇ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ") else bookings.forEach{b->
             val id=b.getString("id")
             key(id){Tile{
                 Title(b.getString("status")+" · "+rupees(b.getLong("total")))
-                Text(b.getString("title")+" · "+local(b.getString("starts")))
-                Text(b.getString("provider_code")+" / "+b.getString("client_code"))
-                if(data.getJSONArray("signals").toString().contains(id)) Text("Provider requested payout")
+                Copy(b.getString("title")+" · "+local(b.getString("starts")))
+                Copy(b.getString("provider_code")+" / "+b.getString("client_code"))
+                if(data.getJSONArray("signals").toString().contains(id)) Copy("Provider requested payout")
                 val kind=when(b.getString("status")){"Paid"->"Refund";"Confirmed"->"Payout";else->null}
                 if(kind!=null&&requests.none{it.optString("booking")==id}){
                     Action("Request "+kind+" · "+rupees(b.getLong(if(kind=="Payout")"fee" else "total")),true){
@@ -137,13 +137,13 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
             Tile{
                 Title(vm.t("Shared finances","ਸਾਂਝਾ ਵਿੱਤ"))
                 val ledger=data.rows("ledger")
-                Text("Collected "+rupees(data.rows("journal").filter{it.getString("credit")=="Service escrow"}.sumOf{it.getLong("amount")}))
-                Text("Liabilities "+rupees(bookings.filter{it.getString("status")=="Confirmed"}.sumOf{it.getLong("fee")}))
-                Text("Released "+rupees(data.rows("payouts").sumOf{it.getLong("amount")}))
-                Text("Gross "+rupees(ledger.sumOf{it.getLong("gross")}))
-                Text("Harkirat Singh "+rupees(ledger.sumOf{it.getLong("harkirat")}))
-                Text("Gurpreet Singh Benipal "+rupees(ledger.sumOf{it.getLong("gurpreet")}))
-                Text("Differences "+rupees(data.rows("reconciliation").sumOf{it.getLong("expected")-it.getLong("actual")}))
+                Copy("Collected "+rupees(data.rows("journal").filter{it.getString("credit")=="Service escrow"}.sumOf{it.getLong("amount")}))
+                Copy("Liabilities "+rupees(bookings.filter{it.getString("status")=="Confirmed"}.sumOf{it.getLong("fee")}))
+                Copy("Released "+rupees(data.rows("payouts").sumOf{it.getLong("amount")}))
+                Copy("Gross "+rupees(ledger.sumOf{it.getLong("gross")}))
+                Copy("Harkirat Singh "+rupees(ledger.sumOf{it.getLong("harkirat")}))
+                Copy("Gurpreet Singh Benipal "+rupees(ledger.sumOf{it.getLong("gurpreet")}))
+                Copy("Differences "+rupees(data.rows("reconciliation").sumOf{it.getLong("expected")-it.getLong("actual")}))
             }
             Tile{
                 var kind by remember{mutableStateOf("Expense")}
@@ -155,8 +155,8 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
             requests.forEach{f->key(f.getString("id")){Tile{
                 Title(f.getString("kind")+" · "+rupees(f.getLong("amount")))
                 Text(f.getString("memo")+" · "+local(f.getString("created")))
-                if(!f.isNull("checker"))Text("Approved · simulated")
-                else if(f.getString("maker")==me)Text("Waiting for partner")
+                if(!f.isNull("checker"))Copy("Approved · simulated")
+                else if(f.getString("maker")==me)Copy("Waiting for partner")
                 else Action("Approve simulation",true){act("approve",f.getString("id"))}
             }}}
         }
@@ -179,7 +179,7 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 Title("Benipal Laboratory")
                 val fee=Field("Pickup fee ₹")
                 listOf("Blood","Urine").forEach{type->Action("Record "+type,true){vm.call("lab",json("amount" to paise(fee),"value" to type))}}
-                Text("Harkirat Singh · "+rupees(data.rows("lab").sumOf{it.getLong("amount")}))
+                Copy("Harkirat Singh · "+rupees(data.rows("lab").sumOf{it.getLong("amount")}))
             }
             Tile{
                 val config=data.getJSONObject("config")
@@ -188,7 +188,7 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 (atlas+extra).forEach{name->Action((if(config.getJSONArray("disabled_skills").toString().contains(name))"Enable " else "Disable ")+name,true){act("skill",value=name)}}
             }
             Title("Audit log")
-            data.rows("audit").forEach{Text(local(it.getString("created"))+" · "+it.getString("op")+" · "+it.getString("actor").take(8))}
+            data.rows("audit").forEach{Copy(local(it.getString("created"))+" · "+it.getString("op")+" · "+it.getString("actor").take(8))}
         }
     }
 }

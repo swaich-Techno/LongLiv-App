@@ -15,11 +15,11 @@ import org.json.JSONObject
 @Composable fun PaymentPanel(vm:Model,data:JSONObject,b:JSONObject) {
     val id=b.getString("id")
     val ctx=LocalContext.current
-    Text("Booking "+id)
-    Text("Provider "+rupees(b.getLong("fee"))+" · Company "+rupees(b.getLong("charge")))
+    Copy("Booking "+id)
+    Copy("Provider "+rupees(b.getLong("fee"))+" · Company "+rupees(b.getLong("charge")))
     Title(vm.t("Total ","ਕੁੱਲ ")+rupees(b.getLong("total")))
     if(!data.getBoolean("upiReady")){
-        Text("UPI payment collection is not yet activated.")
+        Copy("UPI payment collection is not yet activated.")
         Action(vm.t("Simulate payment","ਨਕਲੀ ਭੁਗਤਾਨ"),true){vm.call("pay",json("id" to id))}
         return
     }
@@ -28,7 +28,7 @@ import org.json.JSONObject
         Action("Create 15-minute order",true){vm.call("order",json("id" to id))}
         return
     }
-    Text(order.getString("status")+" · "+local(order.getString("expires")))
+    Copy(order.getString("status")+" · "+local(order.getString("expires")))
     if(!order.optBoolean("canPay"))return
     val dest=order.getString("destination")
     val holder=order.getString("holder")
