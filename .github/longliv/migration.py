@@ -1,7 +1,7 @@
 from pathlib import Path
 import re,hashlib
 gateway_digest='0093f5c5a8a608d509b3e4a44d03da03848ffdf273075f8b1658d3b9862eb48f'
-files=sorted(Path('connected/db').glob('0*.sql'))
+files=sorted(Path('connected/db').glob('00[1-8]_*.sql'))
 hashes={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 assert len(files)==8
 parts=["""

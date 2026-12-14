@@ -23,3 +23,8 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: python3 .github/longliv/recover.py
+      - name: Apply only the reviewed session upgrade once
+        if: "contains(github.event.head_commit.message, '[session upgrade]')"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 .github/longliv/session_upgrade.py

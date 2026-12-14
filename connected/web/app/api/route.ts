@@ -66,7 +66,11 @@ export async function POST(req: NextRequest) {
         hash("network:" + ip),
       ];
       const { data: wait, error } = gateway
-        ? await admin.rpc("ll_gateway_limit", { proof: gateway, keys, success: false })
+        ? await admin.rpc("ll_gateway_limit", {
+            proof: gateway,
+            keys,
+            success: false,
+          })
         : await admin.rpc("ll_limit", { keys });
       if (error || typeof wait !== "number")
         return fail("Login protection unavailable", 503);
@@ -106,11 +110,26 @@ export async function POST(req: NextRequest) {
       if (bad || !data.session)
         return fail("Check email, verification and password", 401);
       jwt = data.session.access_token;
-      if (gateway)
-        await admin.rpc("ll_gateway_limit", { proof: gateway, keys, success: true });
-      else
+      if (gateway) {
+        // Use only the freshly issued password grant, never a supplied bearer/cookie.
+        const grant = await client(key, data.session.access_token).rpc(
+          "ll_authorize_session",
+          { proof: gateway },
+        );
+        if (grant.error || grant.data !== true) {
+          await auth.signOut({ scope: "local" });
+          return fail("Session authorization unavailable", 503);
+        }
+        await admin.rpc("ll_gateway_limit", {
+          proof: gateway,
+          keys,
+          success: true,
+        });
+      } else
         await admin.rpc("ll_success", {
-          account: keys[0], pair: keys[1], network: keys[2],
+          account: keys[0],
+          pair: keys[1],
+          network: keys[2],
         });
     }
     if (!jwt) return fail("Sign in to continue", 401);
@@ -137,7 +156,8 @@ export async function POST(req: NextRequest) {
     }
     if (op === "logout") {
       await db.rpc("ll_action", { op: "offline", d: {} });
-      await auth.admin.signOut(jwt, "local");
+      const signedOut = await auth.admin.signOut(jwt, "local");
+      if (signedOut.error) return fail("Could not end session", 502);
       return session("", {});
     }
     if (op === "login" && management) {

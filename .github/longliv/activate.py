@@ -7,7 +7,7 @@ origin='https://longliv-connected-v1.vercel.app'
 here=Path(__file__).parent
 info=inspect()
 assert info['ll_exists'] and info['public_tables']==1 and not info['users']
-assert {i['filename']:i['sha256'] for i in sql("select * from ll.migrations")}=={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('connected/db').glob('0*.sql')}
+assert {i['filename']:i['sha256'] for i in sql("select * from ll.migrations")}=={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in Path('connected/db').glob('00[1-8]_*.sql')}
 stats=sql("""select count(*) tables,count(*) filter(where rowsecurity) protected,
  (select count(*) from ll.migrations) migrations,
  (select count(*) from cron.job where jobname='longliv-staging-expire') expiry_jobs
