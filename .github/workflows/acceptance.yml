@@ -45,3 +45,82 @@ jobs:
           path: connected/android/app/build/outputs/apk/*/release/*-unsigned.apk
           if-no-files-found: error
           retention-days: 2
+  signed:
+    if: contains(github.event.head_commit.message, '[signed]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          name: unsigned-build
+          run-id: 49205600516
+          path: unsigned
+      - name: Apply offline signatures and verify pinned signer
+        run: |
+          set -eu
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0" "platform-tools"
+          mkdir -p packages
+          python3 .github/v111/assemble.py
+          bash connected/verify-apks.sh "$PWD/packages"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: LongLiv-1.1.1
+          path: packages/
+          if-no-files-found: error
+          retention-days: 14
+  emulator:
+    if: contains(github.event.head_commit.message, '[signed]')
+    needs: [signed, inventory]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: LongLiv-1.1.1
+          path: packages
+      - name: Ephemeral public certificate for this run
+        run: |
+          umask 077
+          openssl req -newkey rsa:4096 -nodes -x509 -days 1 -subj "/CN=$GITHUB_RUN_ID-$GITHUB_SHA" -keyout /dev/shm/ll-key -out /dev/shm/ll-public.pem 2>/dev/null
+          openssl x509 -in /dev/shm/ll-public.pem -fingerprint -sha256 -noout
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runner-public
+          path: /dev/shm/ll-public.pem
+          retention-days: 1
+      - name: Fetch the sealed synthetic device test inputs
+        env:
+          PYTHONPATH: .github/longliv
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          umask 077
+          python3 .github/v111/receive.py
+      - name: Install both signed apps and verify login, session recovery and logout
+        run: |
+          (cd packages && sha256sum -c SHA256SUMS)
+          sed 's/_v1\.1\.apk/_v1.1.1.apk/g' .github/v11/emulator.sh > "$RUNNER_TEMP/boot.sh"
+          source "$RUNNER_TEMP/boot.sh"
+          python3 .github/v11/launcher.py
+          python3 .github/v111/device.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Verified-launcher
+          path: launcher.png
+          if-no-files-found: ignore
+  limiter:
+    if: contains(github.event.head_commit.message, '[limit check]')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check a reserved unregistered test address
+        run: python3 .github/v111/limit.py

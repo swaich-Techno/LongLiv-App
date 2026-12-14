@@ -8,8 +8,12 @@ for flavor in assist management; do
   if [[ "$flavor" = assist ]]; then label=Assist; else label=Management; fi
   if [[ "$flavor" = assist ]]; then title="LongLiv Assist"; else title="LL Management"; fi
   file="${title// /_}_v1.1.1.apk"
-  cp "android/app/build/outputs/apk/$flavor/debug/app-$flavor-debug.apk" "$out/$file"
-  "$tools/apksigner" verify --verbose --print-certs "$out/$file" > "$out/$label.txt"
+  test -f "$out/$file"
+  cert=$(python3 -c 'import json;print(json.load(open("v111/pins.json"))["certificate"])')
+  "$tools/apksigner" verify --min-sdk-version 24 --verbose --print-certs "$out/$file" > "$out/$label.txt"
+  grep -F "certificate SHA-256 digest: $cert" "$out/$label.txt"
+  grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "$out/$label.txt"
+  grep -F 'Verified using v3 scheme (APK Signature Scheme v3): true' "$out/$label.txt"
   "$tools/aapt" dump badging "$out/$file" > "$out/$label-manifest.txt"
   grep "^package: name='in.longliv.v1.$flavor.stage111' versionCode='111' versionName='1.1.1'" "$out/$label-manifest.txt"
   grep -F "application-label:'$title'" "$out/$label-manifest.txt"
