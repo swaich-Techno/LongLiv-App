@@ -1,4 +1,4 @@
-> Historical v1.0 snapshot. For current staging see the [v1.1 test report](v11/REPORT.md).
+> Historical v1.0 snapshot. For current staging see the [v1.1.1 test report](v111/REPORT.md).
 
 # LongLiv Assist 1.0 · Cloud test report
 
