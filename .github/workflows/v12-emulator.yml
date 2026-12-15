@@ -1,0 +1,49 @@
+name: LongLiv 1.2 emulator acceptance
+on:
+  push:
+    branches: [codex/longliv-v1.2]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    if: github.repository == 'swaich-Techno/LongLiv-App' && contains(github.event.head_commit.message,'[emulator v12]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 49488328612
+          name: LongLiv-1.2-unsigned-candidates
+          path: candidates
+      - name: Install and test both applications with a disposable emulator signer
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
+          (cd candidates && sha256sum -c SHA256SUMS)
+          export LL_EMULATOR_PASSWORD
+          LL_EMULATOR_PASSWORD="$(openssl rand -hex 24)"
+          keytool -genkeypair -alias emulator -storepass:env LL_EMULATOR_PASSWORD -keypass:env LL_EMULATOR_PASSWORD \
+            -keystore "$RUNNER_TEMP/ll-emulator.p12" -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Disposable LongLiv emulator only"
+          mkdir -p packages
+          for name in LongLiv_Assist LL_Management; do
+            "$sdk/apksigner" sign --ks "$RUNNER_TEMP/ll-emulator.p12" --ks-pass env:LL_EMULATOR_PASSWORD \
+              --out "packages/${name}_v1.2-emulator.apk" "candidates/${name}_v1.2-unsigned.apk"
+            "$sdk/apksigner" verify "packages/${name}_v1.2-emulator.apk"
+          done
+          sed 's/_v1\.1\.apk/_v1.2-emulator.apk/g' .github/v11/emulator.sh > "$RUNNER_TEMP/boot.sh"
+          source "$RUNNER_TEMP/boot.sh"
+          python3 .github/v11/launcher.py
+          python3 .github/v12/emulator.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Android-1.2-launcher
+          path: launcher.png
+          if-no-files-found: ignore
