@@ -132,11 +132,12 @@ export function PayoutWorkspace({
           <h2>
             {manager ? "Provider Payout Requests" : "My Earnings and Payouts"}
           </h2>
-          <p>Simulation only</p>
+          <p>{pa ? "ਸਿਰਫ਼ ਪਰਖ ਲਈ" : "Simulation only"}</p>
           {!manager && (
             <>
               <p>
-                Completed service earnings ·{" "}
+                {pa ? "ਪੂਰੀਆਂ ਕੀਤੀਆਂ ਸੇਵਾਵਾਂ ਦੀ ਕਮਾਈ" : "Completed service earnings"}{" "}
+                ·{" "}
                 {money(
                   data.bookings
                     .filter((b: Row) =>
@@ -146,7 +147,7 @@ export function PayoutWorkspace({
                 )}
               </p>
               <p>
-                Eligible payout balance ·{" "}
+                {pa ? "ਅਦਾਇਗੀ ਲਈ ਯੋਗ ਬਕਾਇਆ" : "Eligible payout balance"} ·{" "}
                 {money(eligible.reduce((total, row) => total + row.fee, 0))}
               </p>
               {eligible.map((item) => (
@@ -190,9 +191,15 @@ export function PayoutWorkspace({
             <p>
               {data.providerUpi
                 ? data.providerUpi.verified
-                  ? "Verified UPI · masked"
-                  : "UPI ownership review pending"
-                : "UPI not configured"}
+                  ? (pa ? "ਯੂਪੀਆਈ ਤਸਦੀਕ ਹੋਈ" : "UPI verified") +
+                    " · " +
+                    data.providerUpi.masked
+                  : pa
+                    ? "ਯੂਪੀਆਈ ਦੀ ਮਾਲਕੀ ਦੀ ਜਾਂਚ ਬਾਕੀ ਹੈ"
+                    : "UPI ownership review pending"
+                : pa
+                  ? "ਯੂਪੀਆਈ ਦੀ ਜਾਣਕਾਰੀ ਦਰਜ ਨਹੀਂ ਹੈ"
+                  : "UPI not configured"}
             </p>
             <form
               onSubmit={(event) => {

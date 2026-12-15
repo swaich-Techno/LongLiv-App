@@ -372,7 +372,7 @@ export default function Portal({ management: m }: { management: boolean }) {
               ),
             ),
           ],
-          ["Released", sum(info.payouts)],
+          ["Released payouts", sum(info.payouts)],
           ["Company gross", sum(info.ledger, "gross")],
           ["Harkirat Singh", sum(info.ledger, "harkirat")],
           ["Gurpreet Singh Benipal", sum(info.ledger, "gurpreet")],
@@ -1628,8 +1628,8 @@ export default function Portal({ management: m }: { management: boolean }) {
         )}
         <footer>
           {t(
-            "Prototype 1.2　 /　 Synthetic accounts only　 /　 All payments simulated",
-            "ਨਮੂਨਾ 1.2　 /　 ਸਿਰਫ਼ ਟੈਸਟ ਖਾਤੇ　 /　 ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ ਹਨ",
+            "Staging 1.2 · All payments are simulated",
+            "ਪਰਖ 1.2 · ਸਾਰੇ ਭੁਗਤਾਨ ਸਿਰਫ਼ ਪਰਖ ਲਈ ਹਨ",
           )}
         </footer>
       </main>
