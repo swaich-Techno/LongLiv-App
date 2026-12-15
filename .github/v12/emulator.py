@@ -22,5 +22,5 @@ def check(package, labels):
         time.sleep(2)
     raise SystemExit('Expected public or protected sign-in screen did not appear')
 
-check('in.longliv.v1.assist.stage111',['Care. Comfort. Convenience.','Find a service'])
-check('in.longliv.v1.management.stage111',['LL Management','Authenticator code'])
+check('in.longliv.v1.assist.stage12',['Care. Comfort. Convenience.','Find a service'])
+check('in.longliv.v1.management.stage12',['LL Management','Authenticator code'])
