@@ -242,7 +242,12 @@ export async function googleRole(token: string, management: boolean) {
   return data;
 }
 
-export async function limitGoogle(req: NextRequest, kind: string, user = "") {
+export async function limitGoogle(
+  req: NextRequest,
+  kind: string,
+  user = "",
+  success = false,
+) {
   const ip = req.headers.get("x-real-ip") || "unknown";
   const { proof } = settings();
   const keys = [
@@ -253,7 +258,7 @@ export async function limitGoogle(req: NextRequest, kind: string, user = "") {
   const { data, error } = await withToken().rpc("ll120_gateway_limit", {
     proof,
     keys,
-    success: false,
+    success,
   });
   if (error || typeof data !== "number")
     throw new Error("Login protection unavailable");

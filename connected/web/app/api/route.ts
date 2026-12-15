@@ -140,7 +140,7 @@ export async function POST(req: NextRequest) {
         !managementSeed(grant.role)
       )
         return fail("Verification expired or unavailable. Sign in again.", 403);
-      const wait = await limitGoogle(req, "mfa-verify", grant.token);
+      const wait = await limitGoogle(req, "mfa-verify", grant.role);
       if (wait > 0) return fail("Please wait before trying again", 429);
       const otp = String(d.otp || "").trim();
       const step = validStep(managementSeed(grant.role) ?? "", otp);
@@ -166,6 +166,9 @@ export async function POST(req: NextRequest) {
         }
         const response = session(grant.token, data);
         setCookie(response, mfaCookie, "", 0);
+        await limitGoogle(req, "mfa-verify", grant.role, true).catch(
+          () => undefined,
+        );
         return response;
       } catch (error) {
         if (
