@@ -88,6 +88,13 @@ begin
  perform pg_temp.deny('provider_payout',jsonb_build_object('bookings',jsonb_build_array(one)),'eligible bookings');
  perform pg_temp.deny('payout_review',jsonb_build_object('id',request_id),'Partner access only');
  perform pg_temp.as_user(3);
+ perform public.ll120_action('payout_reject',jsonb_build_object('id',request_id,'value','Correction required'));
+ perform pg_temp.as_user(2);
+ request_id:=(public.ll120_action('provider_payout',jsonb_build_object('bookings',jsonb_build_array(one)))->>'id')::uuid;
+ perform pg_temp.as_user(3);
+ update auth.sessions set created_at=now()-interval '11 minutes' where id=(current_setting('request.jwt.claims')::jsonb->>'session_id')::uuid;
+ perform pg_temp.deny('payout_review',jsonb_build_object('id',request_id),'fresh authenticator');
+ update auth.sessions set created_at=now() where id=(current_setting('request.jwt.claims')::jsonb->>'session_id')::uuid;
  perform public.ll120_action('payout_review',jsonb_build_object('id',request_id));
  perform pg_temp.deny('payout_approve',jsonb_build_object('id',request_id),'Independent approval');
  perform pg_temp.as_user(4);
@@ -98,6 +105,9 @@ begin
  or not exists(select from commission_ledger where booking=one and harkirat=10000 and gurpreet=10000)
  then raise exception 'Reconciliation failed';end if;
  perform pg_temp.deny('payout_settle',jsonb_build_object('id',request_id,'ref','SIM-FIXTURE12'),'Independent approval');
+ perform public.ll120_action('lab','{"value":"Blood","amount":10000}');
+ if not exists(select from lab_commissions where amount=2000 and owner='Harkirat Singh')
+  or (select count(*) from commission_ledger)<>1 then raise exception 'Separate laboratory ledger';end if;
  perform pg_temp.as_user(2);
  perform public.ll120_action('accept',jsonb_build_object('id',two));
  perform public.ll120_action('release_help',jsonb_build_object('id',two,'value','Unsafe location'));
