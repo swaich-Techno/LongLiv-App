@@ -86,6 +86,7 @@ export default function Portal({ management: m }: { management: boolean }) {
     [service, S] = useState(""),
     [reply, A] = useState(""),
     [recovery, R] = useState("");
+  const [identityAdmin, setIdentityAdmin] = useState<Row>();
   const [authOpen, setAuthOpen] = useState(false);
   const sequence = useRef(0),
     pending = useRef(false);
@@ -124,6 +125,7 @@ export default function Portal({ management: m }: { management: boolean }) {
       if (op === "logout" || op === "revoke") {
         I(undefined);
         setAuthOpen(false);
+        setIdentityAdmin(undefined);
         G("Home");
         A("");
         return;
@@ -134,6 +136,11 @@ export default function Portal({ management: m }: { management: boolean }) {
       }
       if (op === "disclose") {
         window.alert(payload.phone);
+        return;
+      }
+      if (payload.identityAdmin) {
+        setIdentityAdmin(payload.identityAdmin);
+        if (payload.notice) E(payload.notice);
         return;
       }
       if (payload.notice) {
@@ -159,6 +166,37 @@ export default function Portal({ management: m }: { management: boolean }) {
     }
   }
   useEffect(() => {
+    const prompt = new URLSearchParams(location.search).get("auth");
+    const prior = sessionStorage.getItem("longliv-selected-service");
+    if (prior && list.includes(prior)) S(prior);
+    if (prompt) {
+      history.replaceState({}, "", location.pathname);
+      if (prompt === "otp" || prompt === "reset" || prompt === "recover") {
+        M(
+          prompt === "otp"
+            ? "oauth_otp"
+            : prompt === "reset"
+              ? "password"
+              : "reset",
+        );
+        setAuthOpen(true);
+        return;
+      }
+      if (prompt !== "signed-in") {
+        setAuthOpen(true);
+        E(
+          prompt === "approval"
+            ? t(
+                "Google identity submitted. Wait for Super Admin approval.",
+                "ਗੂਗਲ ਪਛਾਣ ਭੇਜ ਦਿੱਤੀ ਹੈ। ਮੁੱਖ ਪ੍ਰਬੰਧਕ ਦੀ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰੋ।",
+              )
+            : t(
+                "Google sign-in did not finish. Try again or sign in by email.",
+                "ਗੂਗਲ ਸਾਈਨ ਇਨ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਈਮੇਲ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ।",
+              ),
+        );
+      }
+    }
     const hash = new URLSearchParams(location.hash.slice(1));
     if (hash.get("type") === "recovery") {
       R(hash.get("access_token") || "");
@@ -1068,6 +1106,61 @@ export default function Portal({ management: m }: { management: boolean }) {
             ))}
           </article>
           <article>
+            <h2>Management access</h2>
+            <button className="light" onClick={() => api("admin_identities")}>
+              Review Google identities
+            </button>
+            {identityAdmin?.seat && (
+              <button
+                className="light"
+                onClick={() =>
+                  identityAction(
+                    identityAdmin.seat.id,
+                    identityAdmin.seat.active ? "suspend_seat" : "restore_seat",
+                  )
+                }
+              >
+                {identityAdmin.seat.active
+                  ? "Suspend Admin seat"
+                  : "Restore Admin seat"}
+              </button>
+            )}
+            {identityAdmin?.identities.map((entry: Row) => (
+              <div key={entry.subject}>
+                <p>
+                  <bdi translate="no">{entry.email}</bdi> · {entry.state}
+                </p>
+                {entry.state === "pending" && (
+                  <button
+                    onClick={() => identityAction(entry.subject, "approve")}
+                  >
+                    Approve Admin identity
+                  </button>
+                )}
+                {entry.state === "approved" && (
+                  <button
+                    onClick={() => identityAction(entry.subject, "suspend")}
+                  >
+                    Suspend Admin identity
+                  </button>
+                )}
+                {entry.state === "suspended" && (
+                  <button
+                    onClick={() => identityAction(entry.subject, "restore")}
+                  >
+                    Restore Admin identity
+                  </button>
+                )}
+                {entry.state !== "revoked" && (
+                  <button
+                    className="light"
+                    onClick={() => identityAction(entry.subject, "revoke")}
+                  >
+                    Revoke Admin identity
+                  </button>
+                )}
+              </div>
+            ))}
             <h2>Security audit</h2>
             {info.audit.map((a: Row) => (
               <p key={a.id}>
@@ -1079,7 +1172,19 @@ export default function Portal({ management: m }: { management: boolean }) {
       )}
     </>
   );
+  const identityAction = (id: string, value: string) => {
+    if (
+      confirm(
+        t(
+          "Confirm management access change?",
+          "ਪ੍ਰਬੰਧਕੀ ਪਹੁੰਚ ਵਿੱਚ ਤਬਦੀਲੀ ਪੱਕੀ ਕਰੀਏ?",
+        ),
+      )
+    )
+      void api("admin_control", { id, value });
+  };
   const action: Row = {
+    oauth_otp: t("Verify authenticator", "ਪ੍ਰਮਾਣਕ ਕੋਡ ਤਸਦੀਕ ਕਰੋ"),
     login: t("Sign in", "ਸਾਈਨ ਇਨ"),
     register: t("Create account", "ਖਾਤਾ ਬਣਾਓ"),
     reset: t("Send reset link", "ਲਿੰਕ ਭੇਜੋ"),
@@ -1116,6 +1221,8 @@ export default function Portal({ management: m }: { management: boolean }) {
             pa={pa}
             openAuth={(selected, provider) => {
               S(selected || "");
+              if (selected)
+                sessionStorage.setItem("longliv-selected-service", selected);
               W(provider ? "provider" : "client");
               M(provider ? "register" : "login");
               setAuthOpen(true);
@@ -1172,8 +1279,9 @@ export default function Portal({ management: m }: { management: boolean }) {
                   mode,
                   <>
                     {mode !== "password" &&
+                      mode !== "oauth_otp" &&
                       field("email", t("Email", "ਈਮੇਲ"), "email")}
-                    {m && mode === "login" && (
+                    {m && ["login", "oauth_otp"].includes(mode) && (
                       <label>
                         {t("Authenticator code", "ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ")}
                         <input
@@ -1187,6 +1295,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                       </label>
                     )}
                     {mode !== "reset" &&
+                      mode !== "oauth_otp" &&
                       field(
                         "password",
                         t("Password", "ਪਾਸਵਰਡ") +
@@ -1195,6 +1304,18 @@ export default function Portal({ management: m }: { management: boolean }) {
                       )}
                   </>,
                   action[mode],
+                )}
+                {mode === "login" && (
+                  <form method="post" action="/auth/start">
+                    <input
+                      type="hidden"
+                      name="workspace"
+                      value={m ? "management" : "public"}
+                    />
+                    <button className="light">
+                      {t("Continue with Google", "ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")}
+                    </button>
+                  </form>
                 )}
                 {!m && mode !== "password" && (
                   <button className="link" onClick={() => setAuthOpen(false)}>

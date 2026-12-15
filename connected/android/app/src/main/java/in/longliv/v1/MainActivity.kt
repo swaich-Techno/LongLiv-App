@@ -2,6 +2,8 @@ package `in`.longliv.v1
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
@@ -50,17 +52,17 @@ class Session(context:Context){
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())
         }.generateKey()
     }
-    fun save(jwt:String){
+    fun save(jwt:String,field:String="session"){
         val cipher=Cipher.getInstance("AES/GCM/NoPadding").apply{init(Cipher.ENCRYPT_MODE,key())}
-        prefs.edit().putString("session",Base64.encodeToString(cipher.iv+cipher.doFinal(jwt.toByteArray()),Base64.NO_WRAP)).apply()
+        prefs.edit().putString(field,Base64.encodeToString(cipher.iv+cipher.doFinal(jwt.toByteArray()),Base64.NO_WRAP)).apply()
     }
-    fun token()=runCatching{
-        val bytes=Base64.decode(prefs.getString("session",null)?:return@runCatching "",Base64.NO_WRAP)
+    fun token(field:String="session")=runCatching{
+        val bytes=Base64.decode(prefs.getString(field,null)?:return@runCatching "",Base64.NO_WRAP)
         val cipher=Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.DECRYPT_MODE,key(),GCMParameterSpec(128,bytes,0,12))
         cipher.doFinal(bytes,12,bytes.size-12).decodeToString()
     }.getOrDefault("")
-    fun clear(){prefs.edit().remove("session").apply()}
+    fun clear(field:String="session"){prefs.edit().remove(field).apply()}
 }
 
 class Rejected(val status:Int,message:String):Exception(message)
@@ -94,10 +96,34 @@ class Model(private val app:Application):AndroidViewModel(app){
     var offline by mutableStateOf(false)
     var lastReadError by mutableStateOf(false)
     var workspace by mutableStateOf("client")
+    var googleCode by mutableStateOf("")
+    var adminIdentities by mutableStateOf<JSONObject?>(null)
     var guestAuthOpen by mutableStateOf(false)
     var selectedService by mutableStateOf<String?>(null)
     fun t(en:String,punjabi:String)=if(pa)punjabi else en
-    fun clear(){stopSharing(app);session.clear();data=null;note=""}
+    fun clear(){stopSharing(app);session.clear();data=null;adminIdentities=null;note=""}
+    fun beginGoogle(open: (String)->Unit){
+        call("oauth_native_begin"){result->
+            session.save(result.getString("verifier"),"google_verifier")
+            open(result.getString("url"))
+        }
+    }
+    fun callback(uri:Uri?){
+        val path=if(management)"/auth/android/management" else "/auth/android/assist"
+        if(uri?.scheme!="https"||uri.host!="longliv-assist-v12.vercel.app"||uri.path!=path)return
+        guestAuthOpen=true
+        googleCode=uri.getQueryParameter("code").orEmpty()
+        if(googleCode.isEmpty()){session.clear("google_verifier");note="Google sign-in cancelled";return}
+        if(!management)finishGoogle("")
+    }
+    fun finishGoogle(otp:String){
+        val verifier=session.token("google_verifier")
+        if(verifier.isBlank()||googleCode.isBlank()){note="Start Google sign-in again";return}
+        val code=googleCode
+        googleCode=""
+        session.clear("google_verifier")
+        call("oauth_native_finish",json("code" to code,"verifier" to verifier,"otp" to otp))
+    }
     init{Punjabi.load(app);if(session.token().isNotBlank())call("read")}
     fun call(op:String,d:JSONObject=json(),success:(JSONObject)->Unit={}){
         if(busy){
@@ -115,10 +141,11 @@ class Model(private val app:Application):AndroidViewModel(app){
                 val result=send(op,d,session.token(),workspace)
                 offline=false
                 if(lastReadError){note="";lastReadError=false}
-                if(op=="login")try{session.save(result.getString("token"))}catch(e:Exception){
+                if(op in listOf("login","oauth_native_finish"))try{session.save(result.getString("token"))}catch(e:Exception){
                     session.clear();throw Rejected(401,"Lock failed. Sign in again.")
                 }
                 if(op=="revoke")clear()
+                if(result.has("identityAdmin"))adminIdentities=result.optJSONObject("identityAdmin")
                 if(result.has("me")){
                     data=result
                     if(op!="read")note=t("Saved","ਸੰਭਾਲਿਆ")
@@ -143,14 +170,21 @@ class Model(private val app:Application):AndroidViewModel(app){
 }
 
 class MainActivity:ComponentActivity(){
+    private var latestLink by mutableStateOf<Uri?>(null)
+    override fun onNewIntent(intent:Intent){
+        super.onNewIntent(intent)
+        setIntent(intent)
+        latestLink=intent.data
+    }
     override fun onCreate(state:Bundle?){
         super.onCreate(state)
+        latestLink=intent?.data
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent{
             MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFF087F68),onPrimary=Color.White,
                 background=Color(0xFFFAF8F2),surface=Color.White,onSurface=Color(0xFF183C35),
                 secondaryContainer=Color(0xFFEAF5EF),onBackground=Color(0xFF183C35))){
-                Shell()
+                Shell(link=latestLink)
             }
         }
     }
@@ -178,7 +212,10 @@ class MainActivity:ComponentActivity(){
 @Composable fun Choices(items:List<String>,selected:String,change:(String)->Unit){
     Column{items.forEach {item-> FilterChip(selected==item,{change(item)},{Copy(item)}) }}
 }
-@Composable fun Shell(vm:Model=viewModel()){
+@Composable fun Shell(vm:Model=viewModel(),link:Uri?=null){
+    val context=androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(link){vm.callback(link)}
+    fun openUrl(url:String){context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))}
     val state=vm.data
     CompositionLocalProvider(LocalLanguage provides vm.pa){
     Surface(Modifier.fillMaxSize()){
@@ -208,9 +245,14 @@ class MainActivity:ComponentActivity(){
                         val password=Field(vm.t("Password","ਪਾਸਵਰਡ"),hide=true)
                         val otp=if(management) Field(vm.t("Authenticator code","ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ"),hide=true) else ""
                         val credentials=json("email" to email.trim(),"password" to password,"otp" to otp.trim())
-                        Action(vm.t("Sign in","ਸਾਈਨ ਇਨ")){vm.call("login",credentials)}
+                        if(management&&vm.googleCode.isNotEmpty()){
+                            Action(vm.t("Verify authenticator","ਪ੍ਰਮਾਣਕ ਕੋਡ ਤਸਦੀਕ ਕਰੋ")){vm.finishGoogle(otp)}
+                        }else Action(vm.t("Sign in","ਸਾਈਨ ਇਨ")){vm.call("login",credentials)}
+                        Action(vm.t("Continue with Google","ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")){vm.beginGoogle(::openUrl)}
                         Registration(vm,credentials)
-                        TextButton(onClick={vm.call("reset",json("email" to email))}){Copy(vm.t("Forgot password?","ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?"))}
+                        TextButton(onClick={openUrl(BuildConfig.ENDPOINT+(if(management)"/management" else "/")+"?auth=recover")}){
+                            Copy(vm.t("Forgot password?","ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?"))
+                        }
                         if(!management) TextButton(onClick={vm.guestAuthOpen=false}){
                             Copy(vm.t("Back to services","ਸੇਵਾਵਾਂ ਵੱਲ ਵਾਪਸ ਜਾਓ"))
                         }

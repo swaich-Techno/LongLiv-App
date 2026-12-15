@@ -1,0 +1,26 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.longliv.v1.assist.stage12",
+      "sha256_cert_fingerprints": [
+        "44:7F:9E:C4:9D:60:C2:D2:69:D1:34:12:4E:A1:E6:D9:C8:D5:CF:EB:49:81:92:8B:46:31:03:5B:95:9E:15:26"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.longliv.v1.management.stage12",
+      "sha256_cert_fingerprints": [
+        "44:7F:9E:C4:9D:60:C2:D2:69:D1:34:12:4E:A1:E6:D9:C8:D5:CF:EB:49:81:92:8B:46:31:03:5B:95:9E:15:26"
+      ]
+    }
+  }
+]

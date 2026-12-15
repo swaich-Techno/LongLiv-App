@@ -203,6 +203,26 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
         "ATLAS"->Assistant(vm,atlas+if(superuser)extra else emptyList())
         "Alerts"->Alerts(data)
         "System"->if(superuser){
+            Tile {
+                Title("Management access")
+                Action("Review Google identities"){vm.call("admin_identities")}
+                vm.adminIdentities?.optJSONObject("seat")?.let{ seat ->
+                    val active=seat.getBoolean("active")
+                    Action(if(active)"Suspend Admin seat" else "Restore Admin seat",true){
+                        vm.call("admin_control",json("id" to seat.getString("id"),"value" to if(active)"suspend_seat" else "restore_seat"))
+                    }
+                }
+                vm.adminIdentities?.rows("identities")?.forEach{ entry ->
+                    androidx.compose.material3.Text(entry.getString("email"))
+                    val operations=when(entry.getString("state")){
+                        "pending"->listOf("Approve Admin identity" to "approve","Revoke Admin identity" to "revoke")
+                        "approved"->listOf("Suspend Admin identity" to "suspend","Revoke Admin identity" to "revoke")
+                        "suspended"->listOf("Restore Admin identity" to "restore","Revoke Admin identity" to "revoke")
+                        else->emptyList()
+                    }
+                    operations.forEach{(title,op)->Action(title,true){vm.call("admin_control",json("id" to entry.getString("subject"),"value" to op))}}
+                }
+            }
             Tile{
                 Title("Benipal Laboratory")
                 val fee=Field("Pickup fee ₹")

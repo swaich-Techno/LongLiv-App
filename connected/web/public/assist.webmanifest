@@ -1,0 +1,1 @@
+{"id": "/", "name": "LongLiv Assist", "short_name": "LongLiv Assist", "start_url": "/", "scope": "/", "display": "standalone", "theme_color": "#06483e", "background_color": "#faf8f2", "icons": [{"src": "/ll-assist-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"}, {"src": "/ll-assist-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}

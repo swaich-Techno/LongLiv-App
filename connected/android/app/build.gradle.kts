@@ -21,8 +21,8 @@ android {
     }
     flavorDimensions+="panel"
     productFlavors {
-        create("assist") { dimension="panel"; applicationIdSuffix=".assist.stage111" }
-        create("management") { dimension="panel"; applicationIdSuffix=".management.stage111" }
+        create("assist") { dimension="panel"; applicationIdSuffix=".assist.stage12" }
+        create("management") { dimension="panel"; applicationIdSuffix=".management.stage12" }
     }
     sourceSets.getByName("assist").assets.srcDir(pilotAssetsDir)
     compileOptions { sourceCompatibility=JavaVersion.VERSION_17; targetCompatibility=JavaVersion.VERSION_17 }

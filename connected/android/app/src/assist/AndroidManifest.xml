@@ -4,5 +4,13 @@
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
-<application><service android:name=".ShiftService" android:exported="false" android:foregroundServiceType="location"/></application>
+<application><service android:name=".ShiftService" android:exported="false" android:foregroundServiceType="location"/>
+ <activity android:name=".MainActivity">
+  <intent-filter android:autoVerify="true">
+   <action android:name="android.intent.action.VIEW"/>
+   <category android:name="android.intent.category.DEFAULT"/>
+   <category android:name="android.intent.category.BROWSABLE"/>
+   <data android:scheme="https" android:host="longliv-assist-v12.vercel.app" android:path="/auth/android/assist"/>
+  </intent-filter>
+ </activity></application>
 </manifest>

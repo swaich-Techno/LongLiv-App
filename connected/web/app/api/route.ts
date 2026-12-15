@@ -1,3 +1,16 @@
+import {
+  exchange,
+  grantGoogle,
+  limitGoogle,
+  origin as pilotOrigin,
+  pendingCookie,
+  recoveryCookie,
+  recover,
+  setCookie,
+  startGoogle,
+  unseal,
+  withToken,
+} from "../auth/flow";
 import { validStep } from "./totp";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -59,6 +72,84 @@ export async function POST(req: NextRequest) {
         });
       return res;
     };
+    if (isPilot && op === "oauth_native_begin" && native === true) {
+      const wait = await limitGoogle(req, "oauth-start");
+      if (wait > 0) return fail("Please wait before trying again", 429);
+      const flow = await startGoogle(
+        pilotOrigin +
+          "/auth/android/" +
+          (management === true ? "management" : "assist"),
+      );
+      return NextResponse.json(flow, {
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    if (
+      isPilot &&
+      ((op === "oauth_otp" && management === true && !native) ||
+        (op === "oauth_native_finish" && native === true))
+    ) {
+      const wait = await limitGoogle(req, op);
+      if (wait > 0) return fail("Please wait before trying again", 429);
+      try {
+        const staged =
+          op === "oauth_otp"
+            ? unseal<{ token: string; expires: number }>(
+                req.cookies.get(pendingCookie)?.value,
+                pendingCookie,
+              )
+            : await exchange(String(d.code || ""), String(d.verifier || ""));
+        if (
+          !staged ||
+          !staged.token ||
+          ("type" in staged && staged.type === "recovery")
+        )
+          return fail("Start Google sign-in again", 401);
+        const data = await grantGoogle(
+          staged.token,
+          management === true,
+          String(d.otp || "").trim(),
+        );
+        const res = session(staged.token, data);
+        setCookie(res, pendingCookie, "", 0);
+        return res;
+      } catch (e) {
+        return fail(
+          e instanceof Error ? e.message : "Google sign-in unavailable",
+          403,
+        );
+      }
+    }
+    if (isPilot && op === "password" && !native) {
+      if (
+        typeof d.password !== "string" ||
+        d.password.length < 12 ||
+        d.password.length > 128
+      )
+        return fail("Use 12–128 characters");
+      const staged = unseal<{ token: string; expires: number }>(
+        req.cookies.get(recoveryCookie)?.value,
+        recoveryCookie,
+      );
+      if (!staged)
+        return fail("Open a fresh password reset link in this browser", 403);
+      const db = withToken(staged.token);
+      // The recovery access token belongs only to the email-link recipient.
+      const changed = await fetch(url + "/auth/v1/user", {
+        method: "PUT",
+        headers: {
+          Authorization: "Bearer " + staged.token,
+          apikey: key,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ password: d.password }),
+      });
+      if (!changed.ok) return fail("Invalid or expired recovery link", 403);
+      await db.auth.admin.signOut(staged.token, "global");
+      const res = session("", { notice: "Password updated. Sign in again." });
+      setCookie(res, recoveryCookie, "", 0);
+      return res;
+    }
     let jwt = token;
     if (["login", "register", "reset"].includes(op)) {
       const email = String(d.email).trim().toLowerCase(),
@@ -108,10 +199,12 @@ export async function POST(req: NextRequest) {
             });
       }
       if (op === "reset") {
-        await auth.resetPasswordForEmail(email, { redirectTo: redirect });
-        return NextResponse.json({
+        const res = NextResponse.json({
           notice: "If an eligible account exists, a reset link will be sent.",
         });
+        if (isPilot) await recover(email, management === true, res);
+        else await auth.resetPasswordForEmail(email, { redirectTo: redirect });
+        return res;
       }
       const { data, error: bad } = await auth.signInWithPassword({
         email,
@@ -164,6 +257,8 @@ export async function POST(req: NextRequest) {
     if (invalid || !user) return fail("Session expired. Sign in again.", 401);
     const db = client(key, jwt);
     if (op === "password") {
+      if (isPilot)
+        return fail("Open your emailed reset link in the browser", 403);
       if (d.password?.length < 12) return fail("Use 12+ characters");
       const changed = await fetch(url + "/auth/v1/user", {
         method: "PUT",
@@ -197,6 +292,31 @@ export async function POST(req: NextRequest) {
     if (Boolean(management) !== ["admin", "super"].includes(data.me.role))
       return fail("Wrong workspace", 403);
     if (op === "login") return session(jwt, data);
+    if (isPilot && op === "admin_identities") {
+      if (data.me.role !== "super") return fail("Super Admin only", 403);
+      const result = await db.rpc("ll120_admin_identities");
+      return result.error
+        ? fail("Admin controls unavailable", 403)
+        : NextResponse.json({ identityAdmin: result.data });
+    }
+    if (isPilot && op === "admin_control") {
+      if (data.me.role !== "super") return fail("Super Admin only", 403);
+      const result = await db.rpc("ll120_admin_control", {
+        target: d.id,
+        operation: d.value,
+      });
+      return result.error
+        ? fail(
+            result.error.code === "P0001"
+              ? result.error.message
+              : "Admin update denied.",
+            403,
+          )
+        : NextResponse.json({
+            notice: "Management access updated.",
+            identityAdmin: (await db.rpc("ll120_admin_identities")).data,
+          });
+    }
     if (op === "read") return NextResponse.json(data);
     if (op === "assistant") {
       try {
@@ -210,7 +330,7 @@ export async function POST(req: NextRequest) {
       await db.realtime.setAuth(jwt);
       const signal = await new Promise<boolean>((resolve) => {
         const timer = setTimeout(() => resolve(false), 20000);
-        db.channel("alerts-" + user.id)
+        db.channel("alerts-" + data.me.id)
           .on(
             "postgres_changes",
             {

@@ -38,9 +38,9 @@ jobs:
             "$sdk/aapt" dump badging "build-unsigned/${name}_v1.2-unsigned.apk" > "build-unsigned/${name}-manifest.txt"
             grep -F "versionCode='120' versionName='1.2'" "build-unsigned/${name}-manifest.txt"
           done
-          grep -F "in.longliv.v1.assist.stage111" build-unsigned/LongLiv_Assist-manifest.txt
+          grep -F "in.longliv.v1.assist.stage12" build-unsigned/LongLiv_Assist-manifest.txt
           grep -F "application-label:'LongLiv Assist'" build-unsigned/LongLiv_Assist-manifest.txt
-          grep -F "in.longliv.v1.management.stage111" build-unsigned/LL_Management-manifest.txt
+          grep -F "in.longliv.v1.management.stage12" build-unsigned/LL_Management-manifest.txt
           grep -F "application-label:'LL Management'" build-unsigned/LL_Management-manifest.txt
           (cd build-unsigned && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
@@ -49,6 +49,17 @@ jobs:
           path: build-unsigned/
           if-no-files-found: error
           retention-days: 14
+      - name: Prepare SDK verifier for offline signing
+        run: |
+          mkdir -p sdk-tools
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" sdk-tools/
+          sha256sum sdk-tools/apksigner.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LongLiv-Android-SDK-signature-verifier
+          path: sdk-tools/apksigner.jar
+          retention-days: 3
+          if-no-files-found: error
   web:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

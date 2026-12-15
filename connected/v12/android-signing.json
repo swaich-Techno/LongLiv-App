@@ -1,0 +1,8 @@
+{
+  "sha256": "447f9ec49d60c2d269d134124ea1e6d9c8d5cfeb4981928b4631035b959e1526",
+  "sha1": "f1598b322c78d00505dcdca3975c6fe0398ded74",
+  "packages": [
+    "in.longliv.v1.assist.stage12",
+    "in.longliv.v1.management.stage12"
+  ]
+}
