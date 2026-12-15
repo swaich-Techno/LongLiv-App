@@ -1,0 +1,26 @@
+name: LongLiv 1.2 isolated staging
+on:
+  push:
+    branches: [codex/longliv-v1.2]
+permissions:
+  contents: read
+jobs:
+  stage:
+    if: github.repository == 'swaich-Techno/LongLiv-App' && contains(github.event.head_commit.message,'[stage v12]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Apply reviewed staging migration and check environment
+        run: python3 .github/v12/stage.py
+        env:
+          PYTHONPATH: .github/longliv
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-key-envelope
+          path: ${{ runner.temp }}/publishable.bin
+          retention-days: 1
+          if-no-files-found: error

@@ -225,7 +225,7 @@ class MainActivity:ComponentActivity(){
                 }
                 Text(me.getString("name")+" · "+if(vm.pa)Punjabi.show(role) else role,style=MaterialTheme.typography.labelLarge)
                 val nav=rememberNavController()
-                val tabs=sections(role)
+                val tabs=sections(role).filter{state.optBoolean("pilot12") || it.first !in listOf("Payouts","Coverage")}
                 Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     val entry by nav.currentBackStackEntryAsState()
                     tabs.forEach { (k,v)->FilterChip(entry?.destination?.route==k,{nav.navigate(k){launchSingleTop=true;popUpTo("Home")}}, {Copy(vm.t(k,v))}) }

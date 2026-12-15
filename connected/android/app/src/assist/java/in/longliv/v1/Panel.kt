@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import org.json.JSONObject
 
 const val management=false
-fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁਕਿੰਗਾਂ","Profile" to "ਪ੍ਰੋਫ਼ਾਈਲ","LIVA" to "ਲੀਵਾ","Support" to "ਸਹਾਇਤਾ","Alerts" to "ਸੂਚਨਾਵਾਂ")
+fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁਕਿੰਗਾਂ","Profile" to "ਪ੍ਰੋਫ਼ਾਈਲ","LIVA" to "ਲੀਵਾ","Support" to "ਸਹਾਇਤਾ","Alerts" to "ਸੂਚਨਾਵਾਂ")+if(role=="provider") listOf("Payouts" to "ਅਦਾਇਗੀਆਂ") else listOf("Coverage" to "ਸੇਵਾ ਖੇਤਰ")
 @Composable fun Registration(vm:Model,credentials:JSONObject){
     Copy("New account · Verify by email · 12+ characters")
     Choices(listOf("Client","Day Care"),if(vm.workspace=="client")"Client" else "Day Care"){
@@ -19,6 +19,7 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
 }
 @Composable fun Panel(vm:Model,data:JSONObject,tab:String,role:String){
     val client=role=="client"
+    val pilot=data.optBoolean("pilot12")
     val providers=data.rows("providers")
     val own=providers.firstOrNull()
     val me=data.getJSONObject("me")
@@ -42,9 +43,13 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                     data.rows("hours").filter{it.getString("provider")==id}.forEach{Copy(local(it.getString("starts"))+" – "+local(it.getString("ends")))}
                     if(p.getString("state")=="Available"&&data.getJSONObject("config").getBoolean("bookings_open")){
                         val time=Field("Local time YYYY-MM-DD HH:mm")
+                        val pickup=if(pilot)AddressChoice(data,"Verified pickup") else null
+                        val needsDestination=pilot&&p.getString("title") in listOf("Driver only","Driver with taxi")
+                        val destination=if(needsDestination)AddressChoice(data,"Verified destination") else null
                         Action(vm.t("Book for ","ਬੁੱਕ ਕਰੋ ")+rupees(fee+fee/5),true){
                             if(instant(time)==null)vm.note="Check the date and time"
-                            else vm.call("book",json("id" to id,"amount" to fee,"confirm" to "yes","starts" to instant(time)))
+                            else if(pilot&&(pickup==null||needsDestination&&destination==null))vm.note="Verified service address required"
+                            else vm.call("book",json("id" to id,"amount" to fee,"confirm" to "yes","starts" to instant(time),"pickup" to pickup,"destination" to destination))
                         }
                     }
                 }}
@@ -107,6 +112,8 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                 }
             }
         }
+        "Coverage"->if(pilot&&client)ServiceAddresses(vm,data)
+        "Payouts"->if(pilot&&!client)ProviderEarnings(vm,data)
         "Bookings"->{
             Copy("Keep payments in LongLiv. Never share phone numbers. Call emergency services directly for urgent help.")
             if(data.rows("bookings").isEmpty())Copy("No bookings yet")
@@ -118,7 +125,11 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                     Title(b.getString("title")+" · "+status)
                     Copy(local(b.getString("starts"))+" · "+rupees(b.getLong("total")))
                     if(client&&status=="Accepted")PaymentPanel(vm,data,b)
-                    if(!client&&status=="Confirmed"){
+                    val dispatch=if(pilot)data.rows("dispatch").firstOrNull{it.getString("booking")==id} else null
+                    if(dispatch!=null){
+                        if(client)Copy(dispatch.getString("stage")+" · "+dispatch.getString("payment")) else ProviderDispatch(vm,dispatch)
+                    }
+                    if(!client&&!pilot&&status=="Confirmed"){
                         if(data.getJSONArray("signals").toString().contains(id)) Copy("Payout requested")
                         else Action("Request payout",true){run("payout_signal")}
                     }
@@ -127,7 +138,7 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                         Action("Accept"){run("accept")}
                         Action("Reject",true){run("reject")}
                     }
-                    if(!client&&status=="Paid")Action("Start service"){run("start")}
+                    if(!client&&status=="Paid"&&(!pilot||dispatch?.optString("stage")=="Arrived"))Action("Start service"){run("start")}
                     if(!client&&status=="Working")Action("Finish service",true){run("finish")}
                     if(status in listOf("Requested","Accepted")){
                         Action("Cancel",true){run("cancel")}

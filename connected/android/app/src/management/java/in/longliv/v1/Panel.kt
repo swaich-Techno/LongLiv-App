@@ -17,7 +17,7 @@ import org.osmdroid.util.GeoPoint
 const val management=true
 fun stopSharing(ctx:Context){}
 @Composable fun Registration(vm:Model,credentials:JSONObject){Copy("Invitation only · ਸਿਰਫ਼ ਸੱਦੇ ਲਈ")}
-fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Live" to "ਨਕਸ਼ਾ","Team" to "ਟੀਮ","Bookings" to "ਬੁਕਿੰਗਾਂ","Finance" to "ਵਿੱਤ","UPI" to "ਯੂਪੀਆਈ",
+fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Live" to "ਨਕਸ਼ਾ","Team" to "ਟੀਮ","Bookings" to "ਬੁਕਿੰਗਾਂ","Finance" to "ਵਿੱਤ","Payouts" to "ਅਦਾਇਗੀਆਂ","Coverage" to "ਸੇਵਾ ਖੇਤਰ","UPI" to "ਯੂਪੀਆਈ",
     "Support" to "ਸਹਾਇਤਾ","ATLAS" to "ਐਟਲਸ","Alerts" to "ਸੂਚਨਾਵਾਂ")+
     if(role=="super") listOf("System" to "ਸਿਸਟਮ") else emptyList()
 
@@ -52,6 +52,7 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
 
 @Composable fun Panel(vm:Model,data:JSONObject,tab:String,role:String){
     val bookings=data.rows("bookings")
+    val pilot=data.optBoolean("pilot12")
     val providers=data.rows("providers")
     val requests=data.rows("requests")
     val locations=data.rows("locations")
@@ -117,6 +118,8 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 }}
             }
         }
+        "Payouts"->if(pilot)ManagerPayouts(vm,data)
+        "Coverage"->if(pilot)ManagerCoverage(vm,data)
         "Bookings"->if(bookings.isEmpty())Copy("No bookings yet · ਅਜੇ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ") else bookings.forEach{b->
             val id=b.getString("id")
             key(id){Tile{
@@ -124,7 +127,8 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                 Copy(b.getString("title")+" · "+local(b.getString("starts")))
                 Copy(b.getString("provider_code")+" / "+b.getString("client_code"))
                 if(data.getJSONArray("signals").toString().contains(id)) Copy("Provider requested payout")
-                val kind=when(b.getString("status")){"Paid"->"Refund";"Confirmed"->"Payout";else->null}
+                if(pilot)data.rows("dispatch").firstOrNull{it.getString("booking")==id}?.let{ManagerDispatch(vm,it,b)}
+                val kind=when(b.getString("status")){"Paid"->"Refund";"Confirmed"->if(pilot)null else "Payout";else->null}
                 if(kind!=null&&requests.none{it.optString("booking")==id}){
                     Action("Request "+kind+" · "+rupees(b.getLong(if(kind=="Payout")"fee" else "total")),true){
                         vm.call("request",json("kind" to kind,"id" to id,"value" to "Booking settlement"))

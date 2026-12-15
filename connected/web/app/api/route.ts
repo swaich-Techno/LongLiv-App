@@ -6,12 +6,20 @@ import { answer } from "../skills";
 
 export const dynamic = "force-dynamic";
 export async function POST(req: NextRequest) {
+  const isPilot = process.env.LONGLIV_SCOPE === "120";
+  const scope = isPilot ? "ll120" : "ll111";
+  const redirect = isPilot
+    ? "https://longliv-assist-v12.vercel.app/"
+    : "https://longliv-assist-v111.vercel.app/";
   const url = process.env.SUPABASE_URL,
     key = process.env.SUPABASE_ANON_KEY,
     gateway = process.env.LONGLIV_LIMIT_KEY,
     secret = gateway;
   const fail = (error: string, status = 400) =>
-    NextResponse.json({ error }, { status });
+    NextResponse.json(
+      { error },
+      { status, headers: { "Cache-Control": "no-store" } },
+    );
   if (!url || !key || !secret)
     return fail("Staging connection unavailable", 503);
   if (
@@ -23,7 +31,7 @@ export async function POST(req: NextRequest) {
     const raw = await req.text();
     if (raw.length > 5000) return fail("Request too large");
     const { op, d = {}, workspace, management, native } = JSON.parse(raw);
-    const cookie = management ? "ll111_manage" : "ll111_public";
+    const cookie = scope + (management ? "_manage" : "_public");
     const token =
       req.headers.get("authorization")?.replace(/^Bearer /, "") ||
       (!native && req.cookies.get(cookie)?.value);
@@ -66,7 +74,7 @@ export async function POST(req: NextRequest) {
         hash("pair:" + ip + ":" + email),
         hash("network:" + ip),
       ];
-      const { data: wait, error } = await admin.rpc("ll111_gateway_limit", {
+      const { data: wait, error } = await admin.rpc(`${scope}_gateway_limit`, {
         proof: gateway,
         keys,
         success: false,
@@ -89,8 +97,8 @@ export async function POST(req: NextRequest) {
           email,
           password,
           options: {
-            data: { workspace, cohort: "acceptance111" },
-            emailRedirectTo: "https://longliv-assist-v111.vercel.app/",
+            data: { workspace, cohort: isPilot ? "pilot120" : "acceptance111" },
+            emailRedirectTo: redirect,
           },
         });
         return error
@@ -100,12 +108,10 @@ export async function POST(req: NextRequest) {
             });
       }
       if (op === "reset") {
-        const { error } = await auth.resetPasswordForEmail(email, {
-          redirectTo: "https://longliv-assist-v111.vercel.app/",
+        await auth.resetPasswordForEmail(email, { redirectTo: redirect });
+        return NextResponse.json({
+          notice: "If an eligible account exists, a reset link will be sent.",
         });
-        return error
-          ? fail("Recovery unavailable")
-          : NextResponse.json({ notice: "Check your email for a reset link." });
       }
       const { data, error: bad } = await auth.signInWithPassword({
         email,
@@ -127,7 +133,7 @@ export async function POST(req: NextRequest) {
         }
         // Use only the freshly issued password grant, never a supplied bearer/cookie.
         const grant = await client(key, data.session.access_token).rpc(
-          "ll111_authorize_session",
+          `${scope}_authorize_session`,
           {
             proof: gateway,
             factor_step: step,
@@ -143,7 +149,7 @@ export async function POST(req: NextRequest) {
             403,
           );
         }
-        await admin.rpc("ll111_gateway_limit", {
+        await admin.rpc(`${scope}_gateway_limit`, {
           proof: gateway,
           keys,
           success: true,
@@ -173,19 +179,19 @@ export async function POST(req: NextRequest) {
         : fail("Invalid or expired recovery link");
     }
     if (op === "revoke") {
-      const revoked = await db.rpc("ll111_revoke");
+      const revoked = await db.rpc(`${scope}_revoke`);
       if (revoked.error)
         return fail("Session revocation failed. Sign in again.", 403);
       await auth.admin.signOut(jwt, "local");
       return session("", {});
     }
     if (op === "logout") {
-      await db.rpc("ll111_action", { op: "offline", d: {} });
+      await db.rpc(`${scope}_action`, { op: "offline", d: {} });
       const signedOut = await auth.admin.signOut(jwt, "local");
       if (signedOut.error) return fail("Could not end session", 502);
       return session("", {});
     }
-    const read = () => db.rpc("ll111_read");
+    const read = () => db.rpc(`${scope}_read`);
     const { data, error } = await read();
     if (error || !data) return fail("Session unavailable. Sign in again.", 403);
     if (Boolean(management) !== ["admin", "super"].includes(data.me.role))
@@ -209,7 +215,7 @@ export async function POST(req: NextRequest) {
             "postgres_changes",
             {
               schema: "public",
-              table: "ll111_notifications",
+              table: `${scope}_notifications`,
               event: "INSERT",
               filter: "recipient=eq." + user.id,
             },
@@ -223,7 +229,7 @@ export async function POST(req: NextRequest) {
       await db.removeAllChannels();
       return NextResponse.json({ signal });
     }
-    const action = await db.rpc("ll111_action", { op, d });
+    const action = await db.rpc(`${scope}_action`, { op, d });
     if (action.error) {
       if (action.error.code === "23505")
         return fail("Duplicate request or reference. Check history.");

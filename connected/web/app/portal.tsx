@@ -21,6 +21,11 @@ import {
   Search,
 } from "lucide-react";
 import { Collections, Checkout } from "./collections";
+import {
+  DispatchControls,
+  PayoutWorkspace,
+  PlaceWorkspace,
+} from "./pilot/workspaces";
 import { PilotLanding } from "./pilot/landing";
 import { skills, allowed } from "./skills";
 type Row = Record<string, any>;
@@ -294,6 +299,16 @@ export default function Portal({ management: m }: { management: boolean }) {
     ["Alerts", t("Alerts", "ਸੂਚਨਾਵਾਂ"), Bell],
     ...(superuser ? [["System", t("System", "ਸਿਸਟਮ"), Settings]] : []),
   ];
+  if (info?.pilot12) {
+    if (m || provider)
+      sections.push(["ProviderPayouts", t("Payouts", "ਅਦਾਇਗੀਆਂ"), Wallet]);
+    if (m || client)
+      sections.push(["Coverage", t("Coverage", "ਸੇਵਾ ਖੇਤਰ"), Users]);
+  }
+  const pilotSend = (operation: string, data: Row = {}) => {
+    if (confirm(t("Confirm this action?", "ਕੀ ਤੁਸੀਂ ਇਹ ਕਾਰਵਾਈ ਪੱਕੀ ਕਰਦੇ ਹੋ?")))
+      void api(operation, data);
+  };
   const metrics =
     m && info
       ? [
@@ -441,11 +456,47 @@ export default function Portal({ management: m }: { management: boolean }) {
                   info.config.bookings_open &&
                   form(
                     "book",
-                    field(
-                      "starts",
-                      t("Appointment", "ਮੁਲਾਕਾਤ"),
-                      "datetime-local",
-                    ),
+                    <>
+                      {field(
+                        "starts",
+                        t("Appointment", "ਮੁਲਾਕਾਤ"),
+                        "datetime-local",
+                      )}
+                      {info.pilot12 &&
+                        [
+                          "pickup",
+                          ...(["Driver only", "Driver with taxi"].includes(
+                            a.title,
+                          )
+                            ? ["destination"]
+                            : []),
+                        ].map((key) => (
+                          <label key={key}>
+                            {key === "pickup"
+                              ? t("Verified pickup", "ਤਸਦੀਕਸ਼ੁਦਾ ਪਿਕਅੱਪ")
+                              : t("Verified destination", "ਤਸਦੀਕਸ਼ੁਦਾ ਮੰਜ਼ਿਲ")}
+                            <select name={key} required>
+                              <option value="">
+                                {t(
+                                  "Choose a reviewed address",
+                                  "ਤਸਦੀਕਸ਼ੁਦਾ ਪਤਾ ਚੁਣੋ",
+                                )}
+                              </option>
+                              {info.places
+                                .filter((place: Row) => place.eligible)
+                                .map((place: Row) => (
+                                  <option
+                                    translate="no"
+                                    key={place.id}
+                                    value={place.id}
+                                  >
+                                    {place.address}
+                                  </option>
+                                ))}
+                            </select>
+                          </label>
+                        ))}
+                    </>,
                     t("Confirm booking", "ਬੁਕਿੰਗ ਪੱਕੀ ਕਰੋ") +
                       " · " +
                       money(a.fee * 1.2),
@@ -635,6 +686,12 @@ export default function Portal({ management: m }: { management: boolean }) {
       {page === "Collections" && m && (
         <Collections data={info} send={api} pa={pa} />
       )}
+      {info.pilot12 && page === "ProviderPayouts" && (m || provider) && (
+        <PayoutWorkspace data={info} manager={m} send={pilotSend} pa={pa} />
+      )}
+      {info.pilot12 && page === "Coverage" && (m || client) && (
+        <PlaceWorkspace data={info} manager={m} send={pilotSend} pa={pa} />
+      )}
       {page === "Bookings" && (
         <>
           <p>{notice}</p>
@@ -653,6 +710,17 @@ export default function Portal({ management: m }: { management: boolean }) {
               <p>
                 Provider {money(b.fee)} · Company {money(b.charge)}
               </p>
+              {info.pilot12 && (
+                <DispatchControls
+                  assignment={info.dispatch.find(
+                    (row: Row) => row.booking === b.id,
+                  )}
+                  booking={b}
+                  provider={provider}
+                  manager={m}
+                  send={pilotSend}
+                />
+              )}
               <div className="row">
                 {client && b.status === "Accepted" && (
                   <Checkout data={info} send={api} pa={pa} b={b} />
@@ -664,6 +732,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                   <small>Payout requested</small>
                 )}
                 {provider &&
+                  !info.pilot12 &&
                   b.status === "Confirmed" &&
                   !info.signals.includes(b.id) &&
                   act("payout_signal", "Request payout", b.id)}
@@ -675,6 +744,11 @@ export default function Portal({ management: m }: { management: boolean }) {
                 )}
                 {provider &&
                   b.status === "Paid" &&
+                  (!info.pilot12 ||
+                    info.dispatch.some(
+                      (row: Row) =>
+                        row.booking === b.id && row.stage === "Arrived",
+                    )) &&
                   act("start", "Start service", b.id)}
                 {provider &&
                   b.status === "Working" &&
@@ -692,7 +766,9 @@ export default function Portal({ management: m }: { management: boolean }) {
                   </>
                 )}
                 {m &&
-                  ["Confirmed", "Paid"].includes(b.status) &&
+                  (info.pilot12
+                    ? b.status === "Paid"
+                    : ["Confirmed", "Paid"].includes(b.status)) &&
                   !info.requests.some((x: Row) => x.booking === b.id) &&
                   form(
                     "request",
