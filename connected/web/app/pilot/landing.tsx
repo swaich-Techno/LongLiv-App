@@ -1,42 +1,90 @@
-import { Car, HeartHandshake, KeyRound, Stethoscope } from "lucide-react";
+import {
+  ArrowRight,
+  Car,
+  HeartHandshake,
+  KeyRound,
+  MapPin,
+  Stethoscope,
+} from "lucide-react";
 import zone from "./zone.json";
 import services from "./services.json";
 
 const serviceIcons = [HeartHandshake, Stethoscope, Car, KeyRound];
 
-function CoverageMap({ pa }: { pa: boolean }) {
-  const latitudeScale = 111195;
-  const longitudeScale =
-    latitudeScale * Math.cos((zone.center.latitude * Math.PI) / 180);
-  const title = pa
-    ? "ਕੇਂਦਰੀ ਪੰਜਾਬ ਦਾ ਪ੍ਰਸਤਾਵਿਤ ਸੇਵਾ ਖੇਤਰ"
-    : "Proposed Central Punjab service zone";
+export function CoverageMap({
+  pa,
+  locations = [],
+}: {
+  pa: boolean;
+  locations?: { lat: number; lon: number; code: string; stale: boolean }[];
+}) {
+  const degrees = Math.PI / 180;
+  const radius = zone.radiusMetres;
+  const project = (lat: number, lon: number) => {
+    const scale = 6371008.8 * Math.cos(zone.center.latitude * degrees);
+    const mercator = (latitude: number) =>
+      Math.asinh(Math.tan(latitude * degrees));
+    const east = (lon - zone.center.longitude) * degrees * scale;
+    const north = (mercator(lat) - mercator(zone.center.latitude)) * scale;
+    return { x: 50 + (39 * east) / radius, y: 50 - (39 * north) / radius };
+  };
+
   return (
     <figure className="pilot-map">
-      <div className="pilot-map-plan" role="img" aria-label={title}>
+      <div
+        className="pilot-map-plan"
+        aria-label={pa ? "ਪਾਇਲਟ ਸੇਵਾ ਖੇਤਰ" : "Pilot service area"}
+      >
         <div className="pilot-map-circle" />
         {zone.localities.map((town) => {
-          const east =
-            (town.longitude - zone.center.longitude) * longitudeScale;
-          const north = (town.latitude - zone.center.latitude) * latitudeScale;
+          const { x, y } = project(town.latitude, town.longitude);
           return (
             <div
               key={town.id}
               className="pilot-map-town"
-              style={{
-                left: `${50 + (40 * east) / zone.radiusMetres}%`,
-                top: `${50 - (40 * north) / zone.radiusMetres}%`,
-              }}
+              style={{ left: x + "%", top: y + "%" }}
             >
-              <span /> {pa ? town.pa : town.name}
+              <span />
+              {pa ? town.pa : town.name}
             </div>
+          );
+        })}
+        {locations.map((location) => {
+          const { x, y } = project(location.lat, location.lon);
+          if (x < 2 || x > 98 || y < 2 || y > 98) return null;
+          return (
+            <div
+              key={location.code}
+              className="pilot-map-position"
+              role="img"
+              data-stale={location.stale}
+              aria-label={
+                location.code +
+                (location.stale ? (pa ? " · ਪੁਰਾਣਾ ਟਿਕਾਣਾ" : " · stale") : "")
+              }
+              title={location.code}
+              style={{ left: x + "%", top: y + "%" }}
+            />
           );
         })}
       </div>
       <figcaption>
-        {pa
-          ? "ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ। ੧੫ ਕਿ.ਮੀ. ਦਾ ਪ੍ਰਸਤਾਵਿਤ ਘੇਰਾ। ਇਹ ਪ੍ਰਸ਼ਾਸਕੀ ਨਕਸ਼ਾ ਨਹੀਂ ਹੈ।"
-          : "Samrala, Khanna, Payal and Doraha. Proposed 15 km radius. Schematic map."}
+        {pa ? "੧੫ ਕਿ.ਮੀ. ਦਾ ਪਾਇਲਟ ਘੇਰਾ।" : "15 km pilot radius."}{" "}
+        <a
+          href="https://www.openstreetmap.org/#map=11/30.7700/76.1200"
+          target="_blank"
+          rel="noreferrer"
+        >
+          © OpenStreetMap
+        </a>
+        {" · "}
+        <a
+          href="https://carto.com/attributions"
+          target="_blank"
+          rel="noreferrer"
+        >
+          © CARTO
+        </a>
       </figcaption>
     </figure>
   );
@@ -55,6 +103,7 @@ export function PilotLanding({
       <nav aria-label={t("Public navigation", "ਮੁੱਖ ਮੀਨੂ")}>
         <a href="#pilot-home">{t("Home", "ਮੁੱਖ ਪੰਨਾ")}</a>
         <a href="#pilot-services">{t("Services", "ਸੇਵਾਵਾਂ")}</a>
+        <a href="#pilot-coverage">{t("Coverage", "ਸੇਵਾ ਖੇਤਰ")}</a>
         <a href="#pilot-liva">LIVA</a>
         <button type="button" onClick={() => openAuth()}>
           {t("Sign in", "ਸਾਈਨ ਇਨ")}
@@ -65,61 +114,171 @@ export function PilotLanding({
         className="pilot-hero"
         aria-labelledby="pilot-title"
       >
-        <div>
+        <div className="pilot-hero-copy">
+          <p className="pilot-region">
+            <MapPin size={17} aria-hidden="true" />
+            {t("Central Punjab pilot", "ਕੇਂਦਰੀ ਪੰਜਾਬ ਪਾਇਲਟ")}
+          </p>
           <h1 id="pilot-title">
             {t("Care. Comfort. Convenience.", "ਦੇਖਭਾਲ। ਆਰਾਮ। ਸਹੂਲਤ।")}
           </h1>
           <p>
             {t(
-              "Find support for everyday care and local journeys in the proposed Central Punjab pilot area.",
-              "ਕੇਂਦਰੀ ਪੰਜਾਬ ਦੇ ਪ੍ਰਸਤਾਵਿਤ ਸੇਵਾ ਖੇਤਰ ਵਿੱਚ ਰੋਜ਼ਾਨਾ ਦੇਖਭਾਲ ਅਤੇ ਸਥਾਨਕ ਸਫ਼ਰ ਲਈ ਸਹਾਇਤਾ ਲੱਭੋ।",
+              "Arrange daytime help, physiotherapy or a local driver in Samrala, Khanna, Payal and Doraha.",
+              "ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਵਿੱਚ ਦਿਨ ਦੀ ਸਹਾਇਤਾ, ਫਿਜ਼ੀਓਥੈਰੇਪੀ ਜਾਂ ਸਥਾਨਕ ਡਰਾਈਵਰ ਲਈ ਬੇਨਤੀ ਕਰੋ।",
             )}
           </p>
           <div className="row">
             <a className="pilot-cta" href="#pilot-services">
               {t("Find a service", "ਸੇਵਾ ਲੱਭੋ")}
+              <ArrowRight size={17} aria-hidden="true" />
             </a>
-            <button className="light" onClick={() => openAuth(undefined, true)}>
+            <a className="text-action" href="#pilot-provider">
               {t("Work with LongLiv", "ਲੌਂਗਲਿਵ ਨਾਲ ਕੰਮ ਕਰੋ")}
-            </button>
+            </a>
           </div>
         </div>
-        <CoverageMap pa={pa} />
+        <figure className="pilot-photo">
+          <img
+            src="/pilot-punjab.webp"
+            width="1040"
+            height="1000"
+            alt={t(
+              "Rooftops in the Punjabi village of Punian",
+              "ਪੰਜਾਬ ਦੇ ਪਿੰਡ ਪੁਨੀਆਂ ਦੀਆਂ ਛੱਤਾਂ",
+            )}
+            fetchPriority="high"
+          />
+          <figcaption>
+            <a
+              href="https://commons.wikimedia.org/wiki/File:View_of_Village_Punian.jpg"
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("Punian, Punjab", "ਪੁਨੀਆਂ, ਪੰਜਾਬ")} · Arvindrchohan
+            </a>{" "}
+            ·{" "}
+            <a
+              href="https://creativecommons.org/licenses/by-sa/4.0/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CC BY-SA 4.0
+            </a>
+          </figcaption>
+        </figure>
       </section>
-      <section id="pilot-services" aria-labelledby="pilot-services-title">
-        <h2 id="pilot-services-title">{t("Services", "ਸੇਵਾਵਾਂ")}</h2>
+      <section
+        id="pilot-services"
+        className="pilot-section"
+        aria-labelledby="pilot-services-title"
+      >
+        <div className="pilot-section-intro">
+          <h2 id="pilot-services-title">{t("Choose a service", "ਸੇਵਾ ਚੁਣੋ")}</h2>
+          <p>
+            {t(
+              "Review the service fee and company charge together before confirming a booking.",
+              "ਬੁਕਿੰਗ ਪੱਕੀ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਸੇਵਾ ਫ਼ੀਸ ਅਤੇ ਕੰਪਨੀ ਦਾ ਚਾਰਜ ਇਕੱਠੇ ਵੇਖੋ।",
+            )}
+          </p>
+        </div>
         <div className="pilot-services">
           {services.map((service, index) => {
             const Icon = serviceIcons[index];
             return (
               <article key={service.name}>
-                <Icon aria-hidden="true" />
-                <h3>{pa ? service.pa : service.name}</h3>
-                <p>{pa ? service.descriptionPa : service.description}</p>
+                <Icon size={24} aria-hidden="true" />
+                <div>
+                  <h3>{pa ? service.pa : service.name}</h3>
+                  <p>{pa ? service.descriptionPa : service.description}</p>
+                </div>
                 <button
                   className="light"
                   onClick={() => openAuth(service.name)}
+                  aria-label={t(
+                    "Request " + service.name,
+                    service.pa + " ਲਈ ਬੇਨਤੀ ਕਰੋ",
+                  )}
                 >
-                  {t("Request service", "ਸੇਵਾ ਲਈ ਬੇਨਤੀ ਕਰੋ")}
+                  {t("Request service", "ਸੇਵਾ ਲਈ ਬੇਨਤੀ ਕਰੋ")}{" "}
+                  <ArrowRight size={15} aria-hidden="true" />
                 </button>
               </article>
             );
           })}
         </div>
       </section>
-      <section id="pilot-liva" aria-labelledby="pilot-liva-title">
-        <article>
+      <section
+        id="pilot-coverage"
+        className="pilot-section pilot-split"
+        aria-labelledby="coverage-title"
+      >
+        <div>
+          <h2 id="coverage-title">{t("Where we operate", "ਸਾਡਾ ਸੇਵਾ ਖੇਤਰ")}</h2>
+          <p>
+            {t(
+              "Samrala, Khanna, Payal and Doraha are the approved pilot towns. We check the specific address before a booking can be made.",
+              "ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਪਾਇਲਟ ਵਿੱਚ ਮਨਜ਼ੂਰ ਕਸਬੇ ਹਨ। ਬੁਕਿੰਗ ਤੋਂ ਪਹਿਲਾਂ ਅਸੀਂ ਪੂਰੇ ਪਤੇ ਦੀ ਜਾਂਚ ਕਰਦੇ ਹਾਂ।",
+            )}
+          </p>
+          <p>
+            {t(
+              "For driver services, both the pickup and destination are checked.",
+              "ਡਰਾਈਵਰ ਸੇਵਾਵਾਂ ਲਈ ਚੜ੍ਹਨ ਵਾਲੀ ਥਾਂ ਅਤੇ ਮੰਜ਼ਿਲ ਦੋਵਾਂ ਦੀ ਜਾਂਚ ਹੁੰਦੀ ਹੈ।",
+            )}
+          </p>
+        </div>
+        <CoverageMap pa={pa} />
+      </section>
+      <section
+        id="pilot-provider"
+        className="pilot-section pilot-split pilot-provider"
+        aria-labelledby="provider-title"
+      >
+        <div>
+          <h2 id="provider-title">
+            {t("Work with LongLiv", "ਲੌਂਗਲਿਵ ਨਾਲ ਕੰਮ ਕਰੋ")}
+          </h2>
+          <p>
+            {t(
+              "Choose your service, set your fee and complete the agreement, verification and payout setup before accepting assignments.",
+              "ਸੇਵਾ ਚੁਣੋ ਅਤੇ ਆਪਣੀ ਫ਼ੀਸ ਤੈਅ ਕਰੋ। ਕੰਮ ਸਵੀਕਾਰ ਕਰਨ ਤੋਂ ਪਹਿਲਾਂ ਸਮਝੌਤਾ, ਤਸਦੀਕ ਅਤੇ ਅਦਾਇਗੀ ਦੀ ਜਾਣਕਾਰੀ ਪੂਰੀ ਕਰੋ।",
+            )}
+          </p>
+        </div>
+        <div>
+          <button
+            className="pilot-cta"
+            onClick={() => openAuth(undefined, true)}
+          >
+            {t("Create a provider profile", "ਪ੍ਰਦਾਤਾ ਪ੍ਰੋਫ਼ਾਈਲ ਬਣਾਓ")}
+            <ArrowRight size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </section>
+      <section
+        id="pilot-liva"
+        className="pilot-section pilot-split"
+        aria-labelledby="pilot-liva-title"
+      >
+        <div>
           <h2 id="pilot-liva-title">
             {t("LIVA and support", "ਲੀਵਾ ਅਤੇ ਸਹਾਇਤਾ")}
           </h2>
+          <p>
+            {t(
+              "Browse common questions here. Sign in for help with your own bookings or provider account.",
+              "ਇੱਥੇ ਆਮ ਸਵਾਲਾਂ ਦੇ ਜਵਾਬ ਵੇਖੋ। ਆਪਣੀ ਬੁਕਿੰਗ ਜਾਂ ਪ੍ਰਦਾਤਾ ਖਾਤੇ ਲਈ ਮਦਦ ਵਾਸਤੇ ਸਾਈਨ ਇਨ ਕਰੋ।",
+            )}
+          </p>
+        </div>
+        <div>
           <details>
-            <summary>
-              {t("How do I request a service?", "ਸੇਵਾ ਲਈ ਬੇਨਤੀ ਕਿਵੇਂ ਕਰਾਂ?")}
-            </summary>
+            <summary>{t("How does booking work?", "ਬੁਕਿੰਗ ਕਿਵੇਂ ਹੁੰਦੀ ਹੈ?")}</summary>
             <p>
               {t(
-                "Choose a service and sign in to see eligible options. Review the price and confirm before booking.",
-                "ਸੇਵਾ ਚੁਣੋ ਅਤੇ ਉਪਲਬਧ ਵਿਕਲਪ ਵੇਖਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ। ਬੁਕਿੰਗ ਤੋਂ ਪਹਿਲਾਂ ਕੀਮਤ ਵੇਖ ਕੇ ਪੁਸ਼ਟੀ ਕਰੋ।",
+                "Choose a service and sign in. Confirm your location, find an eligible provider and review the total before sending your request.",
+                "ਸੇਵਾ ਚੁਣ ਕੇ ਸਾਈਨ ਇਨ ਕਰੋ। ਪਤਾ ਪੱਕਾ ਕਰੋ, ਯੋਗ ਪ੍ਰਦਾਤਾ ਲੱਭੋ ਅਤੇ ਬੇਨਤੀ ਭੇਜਣ ਤੋਂ ਪਹਿਲਾਂ ਕੁੱਲ ਰਕਮ ਵੇਖੋ।",
               )}
             </p>
           </details>
@@ -129,8 +288,8 @@ export function PilotLanding({
             </summary>
             <p>
               {t(
-                "The service fee plus a 20% company charge makes up the customer total. The prototype uses simulated payments.",
-                "ਸੇਵਾ ਫ਼ੀਸ ਵਿੱਚ ਕੰਪਨੀ ਦਾ ੨੦ ਫ਼ੀਸਦੀ ਚਾਰਜ ਜੋੜ ਕੇ ਕੁੱਲ ਕੀਮਤ ਬਣਦੀ ਹੈ। ਨਮੂਨੇ ਵਿੱਚ ਭੁਗਤਾਨ ਸਿਰਫ਼ ਪਰਖ ਲਈ ਹਨ।",
+                "The provider sets the service fee. LongLiv adds a 20% company charge. A ₹1,000 fee comes to ₹1,200. Pilot payments are simulated.",
+                "ਪ੍ਰਦਾਤਾ ਸੇਵਾ ਫ਼ੀਸ ਤੈਅ ਕਰਦਾ ਹੈ। ਲੌਂਗਲਿਵ ਕੰਪਨੀ ਦਾ ੨੦ ਫ਼ੀਸਦੀ ਚਾਰਜ ਜੋੜਦਾ ਹੈ। ₹੧,੦੦੦ ਦੀ ਫ਼ੀਸ ਲਈ ਕੁੱਲ ₹੧,੨੦੦ ਹਨ। ਪਾਇਲਟ ਵਿੱਚ ਸਿਰਫ਼ ਪਰਖ ਲਈ ਭੁਗਤਾਨ ਹੁੰਦੇ ਹਨ।",
               )}
             </p>
           </details>
@@ -138,12 +297,23 @@ export function PilotLanding({
             <summary>{t("Where can I get help?", "ਮਦਦ ਕਿੱਥੋਂ ਮਿਲੇਗੀ?")}</summary>
             <p>
               {t(
-                "Sign in to use LongLiv support. In an emergency, call local emergency services directly.",
-                "ਲੌਂਗਲਿਵ ਸਹਾਇਤਾ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ। ਸੰਕਟ ਵੇਲੇ ਸਥਾਨਕ ਐਮਰਜੈਂਸੀ ਸੇਵਾ ਨੂੰ ਸਿੱਧਾ ਫ਼ੋਨ ਕਰੋ।",
+                "Sign in to contact LongLiv support. In an emergency, contact local emergency services directly.",
+                "ਲੌਂਗਲਿਵ ਸਹਾਇਤਾ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ। ਸੰਕਟ ਵੇਲੇ ਸਥਾਨਕ ਐਮਰਜੈਂਸੀ ਸੇਵਾਵਾਂ ਨਾਲ ਸਿੱਧਾ ਸੰਪਰਕ ਕਰੋ।",
               )}
             </p>
           </details>
-        </article>
+          <details>
+            <summary>
+              {t("Pilot privacy and terms", "ਪਾਇਲਟ ਦੀ ਨਿੱਜਤਾ ਅਤੇ ਸ਼ਰਤਾਂ")}
+            </summary>
+            <p>
+              {t(
+                "Use test information when trying the pilot. Contact numbers stay private. Providers can withdraw permission to share their shift location at any time. Use in-app messaging and the approved checkout.",
+                "ਪਾਇਲਟ ਦੀ ਪਰਖ ਲਈ ਸਿਰਫ਼ ਟੈਸਟ ਜਾਣਕਾਰੀ ਵਰਤੋ। ਫ਼ੋਨ ਨੰਬਰ ਨਿੱਜੀ ਰਹਿੰਦੇ ਹਨ। ਪ੍ਰਦਾਤਾ ਸ਼ਿਫ਼ਟ ਦਾ ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰਨ ਦੀ ਮਨਜ਼ੂਰੀ ਕਿਸੇ ਵੀ ਵੇਲੇ ਵਾਪਸ ਲੈ ਸਕਦੇ ਹਨ। ਐਪ ਦੇ ਸੁਨੇਹੇ ਅਤੇ ਮਨਜ਼ੂਰ ਭੁਗਤਾਨ ਵਿਕਲਪ ਵਰਤੋ।",
+              )}
+            </p>
+          </details>
+        </div>
       </section>
     </div>
   );

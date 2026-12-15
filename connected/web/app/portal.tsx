@@ -26,7 +26,7 @@ import {
   PayoutWorkspace,
   PlaceWorkspace,
 } from "./pilot/workspaces";
-import { PilotLanding } from "./pilot/landing";
+import { CoverageMap, PilotLanding } from "./pilot/landing";
 import { skills, allowed } from "./skills";
 type Row = Record<string, any>;
 const money = (n: number) =>
@@ -88,9 +88,25 @@ export default function Portal({ management: m }: { management: boolean }) {
     [recovery, R] = useState("");
   const [identityAdmin, setIdentityAdmin] = useState<Row>();
   const [authOpen, setAuthOpen] = useState(false);
+  const [bookingScope, setBookingScope] = useState("all");
+  const [bookingSearch, setBookingSearch] = useState("");
   const sequence = useRef(0),
     pending = useRef(false);
   const t = (en: string, punjabi: string) => (pa ? punjabi : en);
+  const elapsed = (value: string) => {
+    const minutes = Math.max(
+      0,
+      Math.floor((Date.now() - Date.parse(value)) / 60000),
+    );
+    if (!Number.isFinite(minutes)) return "";
+    const formatter = new Intl.RelativeTimeFormat(pa ? "pa-IN" : "en-IN", {
+      numeric: "auto",
+    });
+    if (minutes < 60) return formatter.format(-minutes, "minute");
+    if (minutes < 1440)
+      return formatter.format(-Math.floor(minutes / 60), "hour");
+    return formatter.format(-Math.floor(minutes / 1440), "day");
+  };
   const titles = pa
     ? ["ਦਿਨ ਦੀ ਦੇਖਭਾਲ", "ਫਿਜ਼ੀਓਥੈਰੇਪੀ", "ਟੈਕਸੀ ਸਮੇਤ ਡਰਾਈਵਰ", "ਸਿਰਫ਼ ਡਰਾਈਵਰ"]
     : list;
@@ -302,19 +318,6 @@ export default function Portal({ management: m }: { management: boolean }) {
           ))}
         </div>
       )}
-      <svg viewBox="0 0 220 260" aria-hidden="true">
-        <g fill="none" stroke="currentColor" strokeWidth="2">
-          {[
-            0, 25, 50, 75, 100, 125, 150, 175, 200, 225, 250, 275, 300, 325,
-          ].map((a) => (
-            <path
-              key={a}
-              transform={"rotate(" + a + " 110 130)"}
-              d="M110 130Q40 70 110 12Q180 70 110 130Z"
-            />
-          ))}
-        </g>
-      </svg>
     </section>
   );
   const role = info?.me.role,
@@ -392,785 +395,1038 @@ export default function Portal({ management: m }: { management: boolean }) {
         .toLowerCase()
         .includes(term.toLowerCase()),
   );
+  const dispatch = new Map<string, Row>(
+    (info?.dispatch ?? []).map((row: Row) => [row.booking, row]),
+  );
+  const activeBookings = (info?.bookings ?? []).filter(
+    (booking: Row) =>
+      !["Released", "Cancelled", "Rejected"].includes(booking.status) &&
+      dispatch.get(booking.id)?.stage !== "Provider Released",
+  );
+  const releaseQueue = activeBookings.filter((booking: Row) => {
+    const assignment = dispatch.get(booking.id);
+    return (
+      assignment?.help || assignment?.stage === "Awaiting Management Release"
+    );
+  });
+  const activeId = provider
+    ? (
+        activeBookings.find((booking: Row) => booking.status !== "Requested") ??
+        activeBookings[0]
+      )?.id
+    : activeBookings[0]?.id;
+  const visibleBookings = (info?.bookings ?? []).filter(
+    (booking: Row) =>
+      (bookingScope !== "active" || activeBookings.includes(booking)) &&
+      (bookingScope !== "release" || releaseQueue.includes(booking)) &&
+      (bookingScope !== "current" || booking.id === activeId) &&
+      [
+        booking.id,
+        booking.title,
+        booking.client_code,
+        booking.provider_code,
+      ].some((value) =>
+        String(value ?? "")
+          .toLowerCase()
+          .includes(bookingSearch.toLowerCase().trim()),
+      ),
+  );
+  function openBookings(scope: string) {
+    setBookingScope(scope);
+    setBookingSearch("");
+    G("Bookings");
+  }
   const dashboard = info && (
-    <>
-      <nav>
+    <div className={"workspace" + (m ? " management-workspace" : "")}>
+      <nav
+        className="workspace-nav"
+        aria-label={t("Workspace navigation", "ਖਾਤੇ ਦਾ ਮੀਨੂ")}
+      >
         {sections.map(([key, title, Icon]) => (
           <button
             key={key}
             aria-current={page === key}
             onClick={() => {
-              G(key);
+              if (key === "Bookings") openBookings("all");
+              else G(key);
               E("");
             }}
           >
-            <Icon size={19} />
+            <Icon size={17} aria-hidden="true" />
             {title}
           </button>
         ))}
       </nav>
-      <div className="intro">
-        <div>
-          <small>
-            TEST · {role === "provider" ? "DAY CARE" : role.toUpperCase()}　/　
-            {info.me.code}
-          </small>
-          <h1>
-            {page === "Home" ? (
+      <div className="workspace-body">
+        <div className="intro">
+          <div>
+            <small>
+              {provider
+                ? t("Day Care", "ਡੇਅ ਕੇਅਰ")
+                : superuser
+                  ? t("Super Admin", "ਮੁੱਖ ਪ੍ਰਬੰਧਕ")
+                  : m
+                    ? t("Admin", "ਪ੍ਰਬੰਧਕ")
+                    : t("Client", "ਗਾਹਕ")}{" "}
+              · {info.me.code}
+            </small>
+            <h1>
+              {page === "Home" ? (
+                <>
+                  {t("Welcome, ", "ਜੀ ਆਇਆਂ ਨੂੰ, ")}
+                  <bdi translate="no">{info.me.name}</bdi>
+                </>
+              ) : (
+                sections.find((a) => a[0] === page)?.[1]
+              )}
+            </h1>
+          </div>
+          <button className="light" onClick={() => api("read")}>
+            {t("Refresh", "ਤਾਜ਼ਾ ਕਰੋ")}
+          </button>
+        </div>
+        {page === "Home" && !m && (
+          <article className="action-panel">
+            <h2>
+              {provider
+                ? t("Current assignment", "ਮੌਜੂਦਾ ਕੰਮ")
+                : t("Current booking", "ਮੌਜੂਦਾ ਬੁਕਿੰਗ")}
+            </h2>
+            {activeId ? (
               <>
-                {t("Welcome, ", "ਜੀ ਆਇਆਂ ਨੂੰ, ")}
-                <bdi translate="no">{info.me.name}</bdi>
+                <p>
+                  {
+                    activeBookings.find(
+                      (booking: Row) => booking.id === activeId,
+                    )?.title
+                  }{" "}
+                  ·{" "}
+                  {dispatch.get(activeId)?.stage ??
+                    activeBookings.find(
+                      (booking: Row) => booking.id === activeId,
+                    )?.status}
+                </p>
+                <button onClick={() => openBookings("current")}>
+                  {t("View details", "ਵੇਰਵੇ ਵੇਖੋ")}
+                </button>
               </>
             ) : (
-              sections.find((a) => a[0] === page)?.[1]
-            )}
-          </h1>
-        </div>
-        <button className="light" onClick={() => api("read")}>
-          {t("Refresh", "ਤਾਜ਼ਾ ਕਰੋ")}
-        </button>
-      </div>
-      {page === "Home" && client && (
-        <>
-          <div className="grid">
-            {icons.map((Icon, i) => (
-              <button
-                className="tile"
-                aria-pressed={service === list[i]}
-                key={i}
-                onClick={() => S(service === list[i] ? "" : list[i])}
-              >
-                <Icon />
-                {titles[i]}
-              </button>
-            ))}
-          </div>
-          <label className="search">
-            <Search />
-            <input
-              aria-label="Search"
-              placeholder={t(
-                "Search providers or services",
-                "ਸੇਵਾ ਜਾਂ ਪ੍ਰਦਾਤਾ ਲੱਭੋ",
-              )}
-              value={term}
-              onChange={(e) => T(e.target.value)}
-            />
-          </label>
-          {!members.length && (
-            <article>
-              {t(
-                "No approved test providers yet. Complete a provider agreement and request a test review.",
-                "ਹਾਲੇ ਕੋਈ ਪ੍ਰਦਾਤਾ ਮਨਜ਼ੂਰ ਨਹੀਂ। ਪਹਿਲਾਂ ਸੇਵਾ ਸਮਝੌਤਾ ਪੂਰਾ ਕਰੋ ਅਤੇ ਪਰਖ ਲਈ ਤਸਦੀਕ ਦੀ ਬੇਨਤੀ ਕਰੋ।",
-              )}
-            </article>
-          )}
-          <div className="grid">
-            {members.map((a: Row) => (
-              <article key={a.id}>
-                <small>
-                  <ShieldCheck size={16} /> {t("Test approval", "ਟੈਸਟ ਮਨਜ਼ੂਰੀ")} ·{" "}
-                  {a.state}
-                </small>
-                <h2>
-                  <bdi translate="no">{a.name}</bdi>
-                </h2>
-                {a.code} · {a.title}
-                <p>
-                  {a.experience} years · {a.radius} km
-                </p>
-                <p>
-                  Fee {money(a.fee)} + 20% {money(a.fee / 5)}
-                </p>
-                <h2>{money(a.fee * 1.2)} / hour</h2>
-                {info.hours
-                  .filter((h: Row) => h.provider === a.id)
-                  .map((h: Row) => (
-                    <p key={h.id}>
-                      {when(h.starts)} – {when(h.ends)}
-                    </p>
-                  ))}
-                {a.state === "Available" &&
-                  info.config.bookings_open &&
-                  form(
-                    "book",
-                    <>
-                      {field(
-                        "starts",
-                        t("Appointment", "ਮੁਲਾਕਾਤ"),
-                        "datetime-local",
-                      )}
-                      {info.pilot12 &&
-                        [
-                          "pickup",
-                          ...(["Driver only", "Driver with taxi"].includes(
-                            a.title,
-                          )
-                            ? ["destination"]
-                            : []),
-                        ].map((key) => (
-                          <label key={key}>
-                            {key === "pickup"
-                              ? t("Verified pickup", "ਤਸਦੀਕਸ਼ੁਦਾ ਪਿਕਅੱਪ")
-                              : t("Verified destination", "ਤਸਦੀਕਸ਼ੁਦਾ ਮੰਜ਼ਿਲ")}
-                            <select name={key} required>
-                              <option value="">
-                                {t(
-                                  "Choose a reviewed address",
-                                  "ਤਸਦੀਕਸ਼ੁਦਾ ਪਤਾ ਚੁਣੋ",
-                                )}
-                              </option>
-                              {info.places
-                                .filter((place: Row) => place.eligible)
-                                .map((place: Row) => (
-                                  <option
-                                    translate="no"
-                                    key={place.id}
-                                    value={place.id}
-                                  >
-                                    {place.address}
-                                  </option>
-                                ))}
-                            </select>
-                          </label>
-                        ))}
-                    </>,
-                    t("Confirm booking", "ਬੁਕਿੰਗ ਪੱਕੀ ਕਰੋ") +
-                      " · " +
-                      money(a.fee * 1.2),
-                    { id: a.id, amount: a.fee, confirm: "yes" },
-                  )}
-              </article>
-            ))}
-          </div>
-        </>
-      )}
-      {page === "Profile" && (
-        <div className="grid">
-          <article>
-            <h2>{info.me.code}</h2>
-            {form(
-              "profile",
-              <>
-                {field("value", t("Name", "ਨਾਮ"), "text", info.me.name)}
-                {field("phone", "Private phone (optional)", "tel", "", false)}
-              </>,
-              t("Save profile", "ਸੰਭਾਲੋ"),
+              <p>
+                {provider
+                  ? t(
+                      "You have no active assignments.",
+                      "ਇਸ ਵੇਲੇ ਤੁਹਾਡੇ ਕੋਲ ਕੋਈ ਕੰਮ ਨਹੀਂ ਹੈ।",
+                    )
+                  : t(
+                      "You have no active bookings. Choose a service to get started.",
+                      "ਇਸ ਵੇਲੇ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ ਹੈ। ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਸੇਵਾ ਚੁਣੋ।",
+                    )}
+              </p>
             )}
           </article>
-          {provider && (
-            <>
+        )}
+        {page === "Home" && client && (
+          <>
+            <div className="grid service-options">
+              {icons.map((Icon, i) => (
+                <button
+                  className="tile"
+                  aria-pressed={service === list[i]}
+                  key={i}
+                  onClick={() => S(service === list[i] ? "" : list[i])}
+                >
+                  <Icon />
+                  {titles[i]}
+                </button>
+              ))}
+            </div>
+            <label className="search">
+              <Search />
+              <input
+                aria-label="Search"
+                placeholder={t(
+                  "Search providers or services",
+                  "ਸੇਵਾ ਜਾਂ ਪ੍ਰਦਾਤਾ ਲੱਭੋ",
+                )}
+                value={term}
+                onChange={(e) => T(e.target.value)}
+              />
+            </label>
+            {!members.length && (
               <article>
-                <h2>Day Care</h2>
-                {form(
-                  "offer",
-                  <>
-                    <label>
-                      Service
-                      <select name="id" defaultValue={p?.service}>
-                        {info.services.map((a: Row) => (
-                          <option key={a.id} value={a.id}>
-                            {a.title}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    {field(
-                      "years",
-                      "Experience in years",
-                      "number",
-                      p?.experience,
-                    )}
-                    {field(
-                      "amount",
-                      "Hourly fee ₹",
-                      "number",
-                      p && p.fee / 100,
-                    )}
-                    {field("radius", "Radius km", "number", p?.radius)}
-                    <label>
-                      <input
-                        type="checkbox"
-                        name="daily"
-                        defaultChecked={p?.daily}
-                      />
-                      Daily payout preference
-                    </label>
-                  </>,
-                  "Save offer",
+                {t(
+                  "No providers match this search. Try changing the service or removing your search term.",
+                  "ਇਸ ਖੋਜ ਨਾਲ ਕੋਈ ਪ੍ਰਦਾਤਾ ਨਹੀਂ ਮਿਲਿਆ। ਸੇਵਾ ਬਦਲੋ ਜਾਂ ਖੋਜ ਸ਼ਬਦ ਹਟਾਓ।",
                 )}
               </article>
-              {p && (
-                <article>
-                  <h2>Verification · {p.verified ? "Approved" : "Pending"}</h2>
-                  {checks.map((x) => (
-                    <p key={x}>{x}</p>
-                  ))}
-                  Signed blank cheques are unsafe. Seek legal advice on
-                  alternatives. Never upload identity records.
+            )}
+            <div className="grid">
+              {members.map((a: Row) => (
+                <article key={a.id}>
+                  <small>
+                    <ShieldCheck size={16} /> {t("Test approval", "ਟੈਸਟ ਮਨਜ਼ੂਰੀ")}{" "}
+                    · {a.state}
+                  </small>
+                  <h2>
+                    <bdi translate="no">{a.name}</bdi>
+                  </h2>
+                  {a.code} · {a.title}
+                  <p>
+                    {a.experience} years · {a.radius} km
+                  </p>
+                  <p>
+                    Fee {money(a.fee)} + 20% {money(a.fee / 5)}
+                  </p>
+                  <h2>{money(a.fee * 1.2)} / hour</h2>
+                  {info.hours
+                    .filter((h: Row) => h.provider === a.id)
+                    .map((h: Row) => (
+                      <p key={h.id}>
+                        {when(h.starts)} – {when(h.ends)}
+                      </p>
+                    ))}
+                  {a.state === "Available" &&
+                    info.config.bookings_open &&
+                    form(
+                      "book",
+                      <>
+                        {field(
+                          "starts",
+                          t("Appointment", "ਮੁਲਾਕਾਤ"),
+                          "datetime-local",
+                        )}
+                        {info.pilot12 &&
+                          [
+                            "pickup",
+                            ...(["Driver only", "Driver with taxi"].includes(
+                              a.title,
+                            )
+                              ? ["destination"]
+                              : []),
+                          ].map((key) => (
+                            <label key={key}>
+                              {key === "pickup"
+                                ? t("Verified pickup", "ਤਸਦੀਕਸ਼ੁਦਾ ਪਿਕਅੱਪ")
+                                : t("Verified destination", "ਤਸਦੀਕਸ਼ੁਦਾ ਮੰਜ਼ਿਲ")}
+                              <select name={key} required>
+                                <option value="">
+                                  {t(
+                                    "Choose a reviewed address",
+                                    "ਤਸਦੀਕਸ਼ੁਦਾ ਪਤਾ ਚੁਣੋ",
+                                  )}
+                                </option>
+                                {info.places
+                                  .filter((place: Row) => place.eligible)
+                                  .map((place: Row) => (
+                                    <option
+                                      translate="no"
+                                      key={place.id}
+                                      value={place.id}
+                                    >
+                                      {place.address}
+                                    </option>
+                                  ))}
+                              </select>
+                            </label>
+                          ))}
+                      </>,
+                      t("Confirm booking", "ਬੁਕਿੰਗ ਪੱਕੀ ਕਰੋ") +
+                        " · " +
+                        money(a.fee * 1.2),
+                      { id: a.id, amount: a.fee, confirm: "yes" },
+                    )}
                 </article>
+              ))}
+            </div>
+          </>
+        )}
+        {page === "Profile" && (
+          <div className="grid">
+            <article>
+              <h2>{info.me.code}</h2>
+              {form(
+                "profile",
+                <>
+                  {field("value", t("Name", "ਨਾਮ"), "text", info.me.name)}
+                  {field("phone", "Private phone (optional)", "tel", "", false)}
+                </>,
+                t("Save profile", "ਸੰਭਾਲੋ"),
               )}
-            </>
-          )}
-        </div>
-      )}
-      {provider && page === "Profile" && p && (
-        <article>
-          <h2>{t("Provider agreement", "ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਸਮਝੌਤਾ")} · 1.0</h2>
-          <iframe title="Agreement" src={"/" + (pa ? "PA" : "EN") + ".pdf"} />
-          <div className="row">
-            {info.agreements.map((a: Row) => (
-              <div key={a.lang}>
-                <a download href={"/" + a.lang + ".pdf"}>
-                  Download {a.lang}
-                </a>
-                {!p.agreed &&
-                  act("agree", "I agree · " + a.lang, undefined, a.hash)}
-              </div>
-            ))}
-          </div>
-          {p.agreed && "Accepted"}
-        </article>
-      )}
-      {page === "Home" && provider && (
-        <div className="grid">
-          <article>
-            <small>Day Care</small>
-            <h2>{p?.state || "Set up your profile"}</h2>
-            {!p?.verified ? (
-              <button onClick={() => G("Profile")}>
-                Complete verification
-              </button>
-            ) : !p.shift ? (
-              act(
-                "shift",
-                t("Start shift without GPS", "ਬਿਨਾਂ ਟਿਕਾਣੇ ਸ਼ਿਫ਼ਟ ਸ਼ੁਰੂ ਕਰੋ"),
-              )
-            ) : (
+            </article>
+            {provider && (
               <>
+                <article>
+                  <h2>Day Care</h2>
+                  {form(
+                    "offer",
+                    <>
+                      <label>
+                        Service
+                        <select name="id" defaultValue={p?.service}>
+                          {info.services.map((a: Row) => (
+                            <option key={a.id} value={a.id}>
+                              {a.title}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      {field(
+                        "years",
+                        "Experience in years",
+                        "number",
+                        p?.experience,
+                      )}
+                      {field(
+                        "amount",
+                        "Hourly fee ₹",
+                        "number",
+                        p && p.fee / 100,
+                      )}
+                      {field("radius", "Radius km", "number", p?.radius)}
+                      <label>
+                        <input
+                          type="checkbox"
+                          name="daily"
+                          defaultChecked={p?.daily}
+                        />
+                        Daily payout preference
+                      </label>
+                    </>,
+                    "Save offer",
+                  )}
+                </article>
+                {p && (
+                  <article>
+                    <h2>
+                      Verification · {p.verified ? "Approved" : "Pending"}
+                    </h2>
+                    {checks.map((x) => (
+                      <p key={x}>{x}</p>
+                    ))}
+                    Signed blank cheques are unsafe. Seek legal advice on
+                    alternatives. Never upload identity records.
+                  </article>
+                )}
+              </>
+            )}
+          </div>
+        )}
+        {provider && page === "Profile" && p && (
+          <article>
+            <h2>{t("Provider agreement", "ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਸਮਝੌਤਾ")} · 1.0</h2>
+            <iframe title="Agreement" src={"/" + (pa ? "PA" : "EN") + ".pdf"} />
+            <div className="row">
+              {info.agreements.map((a: Row) => (
+                <div key={a.lang}>
+                  <a download href={"/" + a.lang + ".pdf"}>
+                    Download {a.lang}
+                  </a>
+                  {!p.agreed &&
+                    act("agree", "I agree · " + a.lang, undefined, a.hash)}
+                </div>
+              ))}
+            </div>
+            {p.agreed && "Accepted"}
+          </article>
+        )}
+        {page === "Home" && provider && (
+          <div className="grid">
+            <article>
+              <small>Day Care</small>
+              <h2>{p?.state || "Set up your profile"}</h2>
+              {!p?.verified ? (
+                <button onClick={() => G("Profile")}>
+                  Complete verification
+                </button>
+              ) : !p.shift ? (
+                act(
+                  "shift",
+                  t("Start shift without GPS", "ਬਿਨਾਂ ਟਿਕਾਣੇ ਸ਼ਿਫ਼ਟ ਸ਼ੁਰੂ ਕਰੋ"),
+                )
+              ) : (
+                <>
+                  {form(
+                    "state",
+                    <select name="value">
+                      {[
+                        "Available",
+                        "Assigned",
+                        "Travelling",
+                        "Arrived",
+                        "On break",
+                      ].map((x) => (
+                        <option key={x}>{x}</option>
+                      ))}
+                    </select>,
+                    "Set status",
+                  )}
+                  {act("offline", t("End shift", "ਸ਼ਿਫ਼ਟ ਖਤਮ ਕਰੋ"))}
+                </>
+              )}
+              {info.pilot12 && !info.providerUpi?.verified && (
+                <button className="light" onClick={() => G("ProviderPayouts")}>
+                  {t("Set up verified UPI", "ਤਸਦੀਕਸ਼ੁਦਾ ਯੂਪੀਆਈ ਸੈੱਟ ਕਰੋ")}
+                </button>
+              )}
+            </article>
+            {p && (
+              <article>
+                <h2>{t("Availability", "ਉਪਲਬਧਤਾ")}</h2>
                 {form(
-                  "state",
-                  <select name="value">
+                  "hours",
+                  <>
+                    {field("starts", "From", "datetime-local")}
+                    {field("ends", "Until", "datetime-local")}
+                  </>,
+                  "Add availability",
+                )}
+                {info.hours.map((h: Row) => (
+                  <p key={h.id}>
+                    {when(h.starts)} – {when(h.ends)}
+                  </p>
+                ))}
+              </article>
+            )}
+            <article>
+              <small>Simulated earnings</small>
+              <h2>{money(sum(info.payouts))} released</h2>
+              {info.payouts.map((f: Row) => (
+                <p key={f.request}>
+                  {when(f.created)} · {money(f.amount)}
+                </p>
+              ))}
+            </article>
+          </div>
+        )}
+        {page === "Home" && m && (
+          <>
+            <section
+              className="summary"
+              aria-label={t("Operational workload", "ਸੰਚਾਲਨ ਦਾ ਕੰਮ")}
+            >
+              <h2>{t("Live operations", "ਚੱਲ ਰਿਹਾ ਸੰਚਾਲਨ")}</h2>
+              <p>
+                {activeBookings.length} {t("active bookings", "ਚੱਲ ਰਹੀਆਂ ਬੁਕਿੰਗਾਂ")}{" "}
+                ·{" "}
+                {
+                  info.providers.filter((row: Row) => row.state === "Available")
+                    .length
+                }{" "}
+                {t("available providers", "ਉਪਲਬਧ ਪ੍ਰਦਾਤਾ")}
+              </p>
+              <button className="light" onClick={() => openBookings("active")}>
+                {t("View active bookings", "ਚੱਲ ਰਹੀਆਂ ਬੁਕਿੰਗਾਂ ਵੇਖੋ")}
+              </button>
+            </section>
+            <article className="action-panel">
+              <h2>{t("Management release queue", "ਪ੍ਰਬੰਧਕੀ ਰਿਹਾਈ ਦੀ ਕਤਾਰ")}</h2>
+              {!releaseQueue.length && (
+                <p>
+                  {t(
+                    "No assignments are waiting for release or assistance.",
+                    "ਕੋਈ ਕੰਮ ਰਿਹਾਈ ਜਾਂ ਸਹਾਇਤਾ ਦੀ ਉਡੀਕ ਵਿੱਚ ਨਹੀਂ ਹੈ।",
+                  )}
+                </p>
+              )}
+              {releaseQueue.slice(0, 4).map((booking: Row) => {
+                const assignment = dispatch.get(booking.id);
+                return (
+                  <p className="queue-row" key={booking.id}>
+                    <span
+                      className="queue-status"
+                      data-urgent={!!assignment?.help}
+                    >
+                      {assignment?.help || assignment?.stage}
+                    </span>
+                    {" · "}
+                    {booking.provider_code}
+                    {" · "}
+                    {assignment?.payment}
+                    {" · "}
+                    {assignment?.updated && (
+                      <time
+                        dateTime={assignment.updated}
+                        title={when(assignment.updated)}
+                      >
+                        {elapsed(assignment.updated)}
+                      </time>
+                    )}
+                  </p>
+                );
+              })}
+              <button className="light" onClick={() => openBookings("release")}>
+                {t("Open release queue", "ਰਿਹਾਈ ਦੀ ਕਤਾਰ ਖੋਲ੍ਹੋ")}
+              </button>
+            </article>
+          </>
+        )}
+        {(page === "Home" || page === "Finance") && m && (
+          <section aria-labelledby="finance-summary">
+            <h2 id="finance-summary">{t("Financial summary", "ਵਿੱਤੀ ਸਾਰ")}</h2>
+            <div className="surface-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">{t("Account", "ਖਾਤਾ")}</th>
+                    <th scope="col">{t("Amount · simulation", "ਰਕਮ · ਪਰਖ")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {metrics.map(([label, value]) => (
+                    <tr key={label}>
+                      <th scope="row">{label}</th>
+                      <td className="monetary">{money(value)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+        {page === "Collections" && m && (
+          <Collections data={info} send={api} pa={pa} />
+        )}
+        {info.pilot12 && page === "ProviderPayouts" && (m || provider) && (
+          <PayoutWorkspace data={info} manager={m} send={pilotSend} pa={pa} />
+        )}
+        {info.pilot12 && page === "Coverage" && (m || client) && (
+          <PlaceWorkspace data={info} manager={m} send={pilotSend} pa={pa} />
+        )}
+        {page === "Bookings" && (
+          <>
+            {m && (
+              <div className="booking-filters">
+                <label>
+                  {t("Show bookings", "ਬੁਕਿੰਗਾਂ ਵੇਖੋ")}
+                  <select
+                    value={bookingScope}
+                    onChange={(event) => setBookingScope(event.target.value)}
+                  >
+                    <option value="all">
+                      {t("All bookings", "ਸਾਰੀਆਂ ਬੁਕਿੰਗਾਂ")}
+                    </option>
+                    <option value="active">
+                      {t("Active assignments", "ਚੱਲ ਰਹੇ ਕੰਮ")}
+                    </option>
+                    <option value="release">
+                      {t("Release and assistance", "ਰਿਹਾਈ ਅਤੇ ਸਹਾਇਤਾ")}
+                    </option>
+                  </select>
+                </label>
+                <label>
+                  {t(
+                    "Search by booking, service or participant ID",
+                    "ਬੁਕਿੰਗ, ਸੇਵਾ ਜਾਂ ਮੈਂਬਰ ਆਈਡੀ ਨਾਲ ਲੱਭੋ",
+                  )}
+                  <input
+                    type="search"
+                    value={bookingSearch}
+                    onChange={(event) => setBookingSearch(event.target.value)}
+                  />
+                </label>
+              </div>
+            )}
+            {!m && bookingScope !== "all" && (
+              <button className="light" onClick={() => openBookings("all")}>
+                {t("Show booking history", "ਬੁਕਿੰਗਾਂ ਦਾ ਇਤਿਹਾਸ ਵੇਖੋ")}
+              </button>
+            )}
+            {!m && <p>{notice}</p>}
+            {!visibleBookings.length && (
+              <article>
+                {bookingScope === "release"
+                  ? t(
+                      "No assignments in the release queue.",
+                      "ਰਿਹਾਈ ਦੀ ਕਤਾਰ ਵਿੱਚ ਕੋਈ ਕੰਮ ਨਹੀਂ ਹੈ।",
+                    )
+                  : t("No bookings to show.", "ਦਿਖਾਉਣ ਲਈ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ ਹੈ।")}
+              </article>
+            )}
+            {visibleBookings.map((b: Row) => (
+              <article key={b.id}>
+                <small>
+                  {b.status} · {b.id.slice(0, 8)}
+                </small>
+                <h2>
+                  {b.title} · {money(b.total)}
+                </h2>
+                <p>
+                  {when(b.starts)} · {b.client_code} / {b.provider_code}
+                </p>
+                <p>
+                  Provider {money(b.fee)} · Company {money(b.charge)}
+                </p>
+                {info.pilot12 && (
+                  <DispatchControls
+                    assignment={info.dispatch.find(
+                      (row: Row) => row.booking === b.id,
+                    )}
+                    booking={b}
+                    provider={provider}
+                    manager={m}
+                    send={pilotSend}
+                  />
+                )}
+                <div className="row">
+                  {client && b.status === "Accepted" && (
+                    <Checkout data={info} send={api} pa={pa} b={b} />
+                  )}
+                  {client &&
+                    b.status === "Review" &&
+                    act("confirm", "Confirm completion", b.id)}
+                  {b.status === "Confirmed" && info.signals.includes(b.id) && (
+                    <small>Payout requested</small>
+                  )}
+                  {provider &&
+                    !info.pilot12 &&
+                    b.status === "Confirmed" &&
+                    !info.signals.includes(b.id) &&
+                    act("payout_signal", "Request payout", b.id)}
+                  {provider && b.status === "Requested" && (
+                    <>
+                      {act("accept", "Accept", b.id)}
+                      {act("reject", "Reject", b.id)}
+                    </>
+                  )}
+                  {provider &&
+                    b.status === "Paid" &&
+                    (!info.pilot12 ||
+                      info.dispatch.some(
+                        (row: Row) =>
+                          row.booking === b.id && row.stage === "Arrived",
+                      )) &&
+                    act("start", "Start service", b.id)}
+                  {provider &&
+                    b.status === "Working" &&
+                    act("finish", "Finish service", b.id)}
+                  {!m && ["Requested", "Accepted"].includes(b.status) && (
+                    <>
+                      {act("cancel", "Cancel", b.id)}
+                      {client &&
+                        form(
+                          "reschedule",
+                          field("starts", "New time", "datetime-local"),
+                          "Reschedule",
+                          { id: b.id },
+                        )}
+                    </>
+                  )}
+                  {m &&
+                    (info.pilot12
+                      ? b.status === "Paid"
+                      : ["Confirmed", "Paid"].includes(b.status)) &&
+                    !info.requests.some((x: Row) => x.booking === b.id) &&
+                    form(
+                      "request",
+                      null,
+                      b.status === "Paid" ? "Request refund" : "Request payout",
+                      {
+                        id: b.id,
+                        kind: b.status === "Paid" ? "Refund" : "Payout",
+                        value: "Booking settlement",
+                      },
+                    )}
+                </div>
+                <details>
+                  <summary>Activity</summary>
+                  {info.events
+                    .filter((a: Row) => a.booking === b.id)
+                    .map((a: Row) => (
+                      <p key={a.id}>
+                        {when(a.created)} · {a.status}
+                      </p>
+                    ))}
+                </details>
+                {!m && (
+                  <details>
+                    <summary>Messages, rating and support</summary>
+                    {info.messages
+                      .filter((x: Row) => x.booking === b.id)
+                      .map((x: Row, i: number) => (
+                        <p key={i}>
+                          {x.mine ? "You" : "Participant"} ·{" "}
+                          <bdi translate="no">{x.body}</bdi>
+                        </p>
+                      ))}
+                    {form("message", field("value", "Message"), "Send", {
+                      id: b.id,
+                    })}
+                    {form(
+                      "complain",
+                      field("value", "Complaint"),
+                      "Request human review",
+                      { id: b.id },
+                    )}
+                    {client &&
+                      !b.stars &&
+                      ["Confirmed", "Released"].includes(b.status) &&
+                      form(
+                        "rate",
+                        <select name="value">
+                          {[5, 4, 3, 2, 1].map((x) => (
+                            <option key={x}>{x}</option>
+                          ))}
+                        </select>,
+                        "Rate",
+                        { id: b.id },
+                      )}
+                  </details>
+                )}
+              </article>
+            ))}
+          </>
+        )}
+
+        {page === "Team" && (
+          <>
+            <article className="operations-map">
+              <div>
+                <h2>{t("Provider locations", "ਪ੍ਰਦਾਤਾਵਾਂ ਦੇ ਟਿਕਾਣੇ")}</h2>
+                <p>
+                  {t(
+                    "Locations appear only during authorised sharing. Grey markers are stale.",
+                    "ਟਿਕਾਣੇ ਸਿਰਫ਼ ਮਨਜ਼ੂਰ ਸਾਂਝ ਦੌਰਾਨ ਦਿਸਦੇ ਹਨ। ਸਲੇਟੀ ਨਿਸ਼ਾਨ ਪੁਰਾਣੇ ਹਨ।",
+                  )}
+                </p>
+                <label>
+                  {t("Search providers", "ਪ੍ਰਦਾਤਾ ਲੱਭੋ")}
+                  <input
+                    type="search"
+                    value={term}
+                    onChange={(event) => T(event.target.value)}
+                  />
+                </label>
+              </div>
+              <CoverageMap
+                pa={pa}
+                locations={info.locations.flatMap((loc: Row) => {
+                  const member = members.find(
+                    (row: Row) => row.id === loc.provider,
+                  );
+                  return member
+                    ? [
+                        {
+                          lat: Number(loc.lat),
+                          lon: Number(loc.lon),
+                          code: member.code,
+                          stale: !!loc.stale,
+                        },
+                      ]
+                    : [];
+                })}
+              />
+            </article>
+            <div className="grid">
+              {members.map((a: Row) => {
+                const loc = info.locations.find(
+                  (l: Row) => l.provider === a.id,
+                );
+                return (
+                  <article key={a.id}>
+                    <small>
+                      {a.code} · {a.state}
+                    </small>
+                    <h2>
+                      <bdi translate="no">{a.name}</bdi>
+                    </h2>
+                    <p>
+                      {a.title} · {money(a.fee)}
+                    </p>
+                    <p>
+                      {loc
+                        ? (loc.stale ? "Stale · " : "") +
+                          loc.lat +
+                          ", " +
+                          loc.lon +
+                          " ±" +
+                          loc.accuracy +
+                          " m " +
+                          when(loc.recorded)
+                        : "No location shared"}
+                    </p>
+                    {a.verified
+                      ? "Prototype approval only"
+                      : !a.agreed
+                        ? "Agreement pending"
+                        : form(
+                            "verify",
+                            <>
+                              <label>
+                                <input required type="checkbox" /> Prototype
+                                approval only. No real documents or professional
+                                credentials are verified.
+                              </label>
+                            </>,
+                            "Approve for testing",
+                            { id: a.id },
+                          )}
+                  </article>
+                );
+              })}
+              {info.people.map((x: Row) => (
+                <article key={x.id}>
+                  <small>
+                    {x.code} · {x.role}
+                  </small>
+                  <h2>{x.name}</h2>
+                  {x.masked && (
+                    <details>
+                      <summary>{x.masked} · Audited disclosure</summary>
+                      {form(
+                        "disclose",
+                        <select name="value">
+                          <option>Support escalation</option>
+                          <option>Emergency safety</option>
+                        </select>,
+                        "Reveal for support",
+                        { id: x.id },
+                      )}
+                    </details>
+                  )}
+                  {superuser &&
+                    ["provider", "client"].includes(x.role) &&
+                    act("suspend", x.active ? "Suspend" : "Reactivate", x.id)}
+                </article>
+              ))}
+            </div>
+          </>
+        )}
+        {page === "Finance" && (
+          <>
+            <a
+              download="longliv-simulation.csv"
+              href={
+                "data:text/csv;charset=utf-8," +
+                encodeURIComponent(
+                  "Simulation reference,Date,Debit,Credit,Paise\n" +
+                    info.journal
+                      .map((a: Row) =>
+                        [a.ref, a.created, a.debit, a.credit, a.amount].join(
+                          ",",
+                        ),
+                      )
+                      .join("\n"),
+                )
+              }
+            >
+              Download simulated journal · CSV
+            </a>
+            <article>
+              <h2>New joint request</h2>
+              {form(
+                "request",
+                <>
+                  <select name="kind">
                     {[
-                      "Available",
-                      "Assigned",
-                      "Travelling",
-                      "Arrived",
-                      "On break",
+                      "Expense",
+                      "Withdrawal",
+                      "Distribution",
+                      "Beneficiary",
+                      "Adjustment",
                     ].map((x) => (
                       <option key={x}>{x}</option>
                     ))}
-                  </select>,
-                  "Set status",
-                )}
-                {act("offline", t("End shift", "ਸ਼ਿਫ਼ਟ ਖਤਮ ਕਰੋ"))}
-              </>
-            )}
-          </article>
-          {p && (
-            <article>
-              <h2>{t("Availability", "ਉਪਲਬਧਤਾ")}</h2>
-              {form(
-                "hours",
-                <>
-                  {field("starts", "From", "datetime-local")}
-                  {field("ends", "Until", "datetime-local")}
+                  </select>
+                  {field("amount", "Value or limit ₹", "number")}
+                  {field("value", "Reason · no bank details")}
                 </>,
-                "Add availability",
+                "Request approval",
               )}
-              {info.hours.map((h: Row) => (
-                <p key={h.id}>
-                  {when(h.starts)} – {when(h.ends)}
+            </article>
+            {info.requests.map((a: Row) => (
+              <article key={a.id}>
+                <small>
+                  {a.checker ? "Settled · simulation" : "Pending"} ·{" "}
+                  {a.id.slice(0, 8)}
+                </small>
+                <h2>
+                  {a.kind} · {money(a.amount)}
+                </h2>
+                <bdi translate="no">{a.memo}</bdi> · {when(a.created)}
+                {!a.checker &&
+                  (a.maker === info.me.id ? (
+                    <p>Waiting for your partner</p>
+                  ) : (
+                    act("approve", "Approve simulation", a.id)
+                  ))}
+              </article>
+            ))}
+          </>
+        )}
+        {page === "Support" && (
+          <>
+            <p>{notice}</p>
+            {info.complaints.map((a: Row) => (
+              <article key={a.id}>
+                <bdi translate="no">{a.body}</bdi> ·{" "}
+                {a.resolved ? "Resolved" : "Open"}
+                {m && !a.resolved && act("resolve", "Resolve", a.id)}
+              </article>
+            ))}
+            {(m
+              ? info.people.filter((a: Row) =>
+                  info.messages.some((b: Row) => b.owner === a.id),
+                )
+              : [info.me]
+            ).map((a: Row) => (
+              <article key={a.id}>
+                <h2>{m ? a.code : "Company support"}</h2>
+                {info.messages
+                  .filter((x: Row) => x.owner === a.id)
+                  .map((x: Row, i: number) => (
+                    <p key={i}>
+                      {x.mine ? "You" : "Reply"} ·{" "}
+                      <bdi translate="no">{x.body}</bdi>
+                    </p>
+                  ))}
+                {form("support", field("value", "Message"), "Send", {
+                  id: a.id,
+                })}
+              </article>
+            ))}
+          </>
+        )}
+        {page === "Assistant" && (
+          <article>
+            <small>Deterministic · Read only · Live data</small>
+            {form(
+              "assistant",
+              <select name="value">
+                {skills
+                  .filter(
+                    ([n, s]) =>
+                      allowed(role, s) &&
+                      !info.config.disabled_skills.includes(n),
+                  )
+                  .map(([n]) => (
+                    <option key={n}>{n}</option>
+                  ))}
+              </select>,
+              m ? "Ask ATLAS" : "Ask LIVA",
+            )}
+            <h2 aria-live="polite">{reply}</h2>
+          </article>
+        )}
+        {page === "Alerts" &&
+          info.alerts.map((a: Row) => (
+            <article key={a.id}>
+              {when(a.created)} · {a.event}
+            </article>
+          ))}
+        {page === "System" && superuser && (
+          <>
+            <article>
+              <small>Database connected · authenticated</small>
+              {act(
+                "toggle",
+                info.config.bookings_open
+                  ? "Pause new bookings"
+                  : "Resume bookings",
+              )}
+              <details>
+                <summary>Manage skills</summary>
+                {skills.map(([n]) => (
+                  <div key={n}>
+                    {act(
+                      "skill",
+                      (info.config.disabled_skills.includes(n)
+                        ? "Enable "
+                        : "Disable ") + n,
+                      undefined,
+                      n,
+                    )}
+                  </div>
+                ))}
+              </details>
+            </article>
+            <article>
+              <h2>Benipal Laboratory</h2>
+              {form(
+                "lab",
+                <>
+                  <select name="value">
+                    <option>Blood</option>
+                    <option>Urine</option>
+                  </select>
+                  {field("amount", "Pickup fee ₹", "number")}
+                </>,
+                "Record simulation",
+              )}
+              {info.lab.map((a: Row) => (
+                <p key={a.id}>
+                  {a.sample} · {money(a.fee)} · {money(a.amount)} for {a.owner}
                 </p>
               ))}
             </article>
-          )}
-          <article>
-            <small>Simulated earnings</small>
-            <h2>{money(sum(info.payouts))} released</h2>
-            {info.payouts.map((f: Row) => (
-              <p key={f.request}>
-                {when(f.created)} · {money(f.amount)}
-              </p>
-            ))}
-          </article>
-        </div>
-      )}
-      {(page === "Home" || page === "Finance") && m && (
-        <>
-          <section className="summary">
-            <small>LIVE DATABASE · SIMULATED MONEY</small>
-            <h2>
-              {info.bookings.length} bookings　·　
-              {
-                info.providers.filter((x: Row) => x.state === "Available")
-                  .length
-              }{" "}
-              available
-            </h2>
-            {info.complaints.filter((x: Row) => !x.resolved).length} open
-            complaints
-          </section>
-          <div className="grid">
-            {metrics.map(([k, v]) => (
-              <article key={k}>
-                <small>{k}</small>
-                <h2>{money(v)}</h2>
-              </article>
-            ))}
-          </div>
-        </>
-      )}
-      {page === "Collections" && m && (
-        <Collections data={info} send={api} pa={pa} />
-      )}
-      {info.pilot12 && page === "ProviderPayouts" && (m || provider) && (
-        <PayoutWorkspace data={info} manager={m} send={pilotSend} pa={pa} />
-      )}
-      {info.pilot12 && page === "Coverage" && (m || client) && (
-        <PlaceWorkspace data={info} manager={m} send={pilotSend} pa={pa} />
-      )}
-      {page === "Bookings" && (
-        <>
-          <p>{notice}</p>
-          {!info.bookings.length && <article>No bookings yet</article>}
-          {info.bookings.map((b: Row) => (
-            <article key={b.id}>
-              <small>
-                {b.status} · {b.id.slice(0, 8)}
-              </small>
-              <h2>
-                {b.title} · {money(b.total)}
-              </h2>
-              <p>
-                {when(b.starts)} · {b.client_code} / {b.provider_code}
-              </p>
-              <p>
-                Provider {money(b.fee)} · Company {money(b.charge)}
-              </p>
-              {info.pilot12 && (
-                <DispatchControls
-                  assignment={info.dispatch.find(
-                    (row: Row) => row.booking === b.id,
-                  )}
-                  booking={b}
-                  provider={provider}
-                  manager={m}
-                  send={pilotSend}
-                />
-              )}
-              <div className="row">
-                {client && b.status === "Accepted" && (
-                  <Checkout data={info} send={api} pa={pa} b={b} />
-                )}
-                {client &&
-                  b.status === "Review" &&
-                  act("confirm", "Confirm completion", b.id)}
-                {b.status === "Confirmed" && info.signals.includes(b.id) && (
-                  <small>Payout requested</small>
-                )}
-                {provider &&
-                  !info.pilot12 &&
-                  b.status === "Confirmed" &&
-                  !info.signals.includes(b.id) &&
-                  act("payout_signal", "Request payout", b.id)}
-                {provider && b.status === "Requested" && (
-                  <>
-                    {act("accept", "Accept", b.id)}
-                    {act("reject", "Reject", b.id)}
-                  </>
-                )}
-                {provider &&
-                  b.status === "Paid" &&
-                  (!info.pilot12 ||
-                    info.dispatch.some(
-                      (row: Row) =>
-                        row.booking === b.id && row.stage === "Arrived",
-                    )) &&
-                  act("start", "Start service", b.id)}
-                {provider &&
-                  b.status === "Working" &&
-                  act("finish", "Finish service", b.id)}
-                {!m && ["Requested", "Accepted"].includes(b.status) && (
-                  <>
-                    {act("cancel", "Cancel", b.id)}
-                    {client &&
-                      form(
-                        "reschedule",
-                        field("starts", "New time", "datetime-local"),
-                        "Reschedule",
-                        { id: b.id },
-                      )}
-                  </>
-                )}
-                {m &&
-                  (info.pilot12
-                    ? b.status === "Paid"
-                    : ["Confirmed", "Paid"].includes(b.status)) &&
-                  !info.requests.some((x: Row) => x.booking === b.id) &&
-                  form(
-                    "request",
-                    null,
-                    b.status === "Paid" ? "Request refund" : "Request payout",
-                    {
-                      id: b.id,
-                      kind: b.status === "Paid" ? "Refund" : "Payout",
-                      value: "Booking settlement",
-                    },
-                  )}
-              </div>
-              <details>
-                <summary>Activity</summary>
-                {info.events
-                  .filter((a: Row) => a.booking === b.id)
-                  .map((a: Row) => (
-                    <p key={a.id}>
-                      {when(a.created)} · {a.status}
-                    </p>
-                  ))}
-              </details>
-              {!m && (
-                <details>
-                  <summary>Messages, rating and support</summary>
-                  {info.messages
-                    .filter((x: Row) => x.booking === b.id)
-                    .map((x: Row, i: number) => (
-                      <p key={i}>
-                        {x.mine ? "You" : "Participant"} ·{" "}
-                        <bdi translate="no">{x.body}</bdi>
-                      </p>
-                    ))}
-                  {form("message", field("value", "Message"), "Send", {
-                    id: b.id,
-                  })}
-                  {form(
-                    "complain",
-                    field("value", "Complaint"),
-                    "Request human review",
-                    { id: b.id },
-                  )}
-                  {client &&
-                    !b.stars &&
-                    ["Confirmed", "Released"].includes(b.status) &&
-                    form(
-                      "rate",
-                      <select name="value">
-                        {[5, 4, 3, 2, 1].map((x) => (
-                          <option key={x}>{x}</option>
-                        ))}
-                      </select>,
-                      "Rate",
-                      { id: b.id },
-                    )}
-                </details>
-              )}
-            </article>
-          ))}
-        </>
-      )}
-
-      {page === "Team" && (
-        <div className="grid">
-          {members.map((a: Row) => {
-            const loc = info.locations.find((l: Row) => l.provider === a.id);
-            return (
-              <article key={a.id}>
-                <small>
-                  {a.code} · {a.state}
-                </small>
-                <h2>
-                  <bdi translate="no">{a.name}</bdi>
-                </h2>
-                <p>
-                  {a.title} · {money(a.fee)}
-                </p>
-                <p>
-                  {loc
-                    ? (loc.stale ? "Stale · " : "") +
-                      loc.lat +
-                      ", " +
-                      loc.lon +
-                      " ±" +
-                      loc.accuracy +
-                      " m " +
-                      when(loc.recorded)
-                    : "No location shared"}
-                </p>
-                {a.verified
-                  ? "Prototype approval only"
-                  : !a.agreed
-                    ? "Agreement pending"
-                    : form(
-                        "verify",
-                        <>
-                          <label>
-                            <input required type="checkbox" /> Prototype
-                            approval only. No real documents or professional
-                            credentials are verified.
-                          </label>
-                        </>,
-                        "Approve for testing",
-                        { id: a.id },
-                      )}
-              </article>
-            );
-          })}
-          {info.people.map((x: Row) => (
-            <article key={x.id}>
-              <small>
-                {x.code} · {x.role}
-              </small>
-              <h2>{x.name}</h2>
-              {x.masked && (
-                <details>
-                  <summary>{x.masked} · Audited disclosure</summary>
-                  {form(
-                    "disclose",
-                    <select name="value">
-                      <option>Support escalation</option>
-                      <option>Emergency safety</option>
-                    </select>,
-                    "Reveal for support",
-                    { id: x.id },
-                  )}
-                </details>
-              )}
-              {superuser &&
-                ["provider", "client"].includes(x.role) &&
-                act("suspend", x.active ? "Suspend" : "Reactivate", x.id)}
-            </article>
-          ))}
-        </div>
-      )}
-      {page === "Finance" && (
-        <>
-          <a
-            download="longliv-simulation.csv"
-            href={
-              "data:text/csv;charset=utf-8," +
-              encodeURIComponent(
-                "Simulation reference,Date,Debit,Credit,Paise\n" +
-                  info.journal
-                    .map((a: Row) =>
-                      [a.ref, a.created, a.debit, a.credit, a.amount].join(","),
+            <article>
+              <h2>Management access</h2>
+              <button className="light" onClick={() => api("admin_identities")}>
+                Review Google identities
+              </button>
+              {identityAdmin?.seat && (
+                <button
+                  className="light"
+                  onClick={() =>
+                    identityAction(
+                      identityAdmin.seat.id,
+                      identityAdmin.seat.active
+                        ? "suspend_seat"
+                        : "restore_seat",
                     )
-                    .join("\n"),
-              )
-            }
-          >
-            Download simulated journal · CSV
-          </a>
-          <article>
-            <h2>New joint request</h2>
-            {form(
-              "request",
-              <>
-                <select name="kind">
-                  {[
-                    "Expense",
-                    "Withdrawal",
-                    "Distribution",
-                    "Beneficiary",
-                    "Adjustment",
-                  ].map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-                {field("amount", "Value or limit ₹", "number")}
-                {field("value", "Reason · no bank details")}
-              </>,
-              "Request approval",
-            )}
-          </article>
-          {info.requests.map((a: Row) => (
-            <article key={a.id}>
-              <small>
-                {a.checker ? "Settled · simulation" : "Pending"} ·{" "}
-                {a.id.slice(0, 8)}
-              </small>
-              <h2>
-                {a.kind} · {money(a.amount)}
-              </h2>
-              <bdi translate="no">{a.memo}</bdi> · {when(a.created)}
-              {!a.checker &&
-                (a.maker === info.me.id ? (
-                  <p>Waiting for your partner</p>
-                ) : (
-                  act("approve", "Approve simulation", a.id)
-                ))}
-            </article>
-          ))}
-        </>
-      )}
-      {page === "Support" && (
-        <>
-          <p>{notice}</p>
-          {info.complaints.map((a: Row) => (
-            <article key={a.id}>
-              <bdi translate="no">{a.body}</bdi> ·{" "}
-              {a.resolved ? "Resolved" : "Open"}
-              {m && !a.resolved && act("resolve", "Resolve", a.id)}
-            </article>
-          ))}
-          {(m
-            ? info.people.filter((a: Row) =>
-                info.messages.some((b: Row) => b.owner === a.id),
-              )
-            : [info.me]
-          ).map((a: Row) => (
-            <article key={a.id}>
-              <h2>{m ? a.code : "Company support"}</h2>
-              {info.messages
-                .filter((x: Row) => x.owner === a.id)
-                .map((x: Row, i: number) => (
-                  <p key={i}>
-                    {x.mine ? "You" : "Reply"} ·{" "}
-                    <bdi translate="no">{x.body}</bdi>
+                  }
+                >
+                  {identityAdmin.seat.active
+                    ? "Suspend Admin seat"
+                    : "Restore Admin seat"}
+                </button>
+              )}
+              {identityAdmin?.identities.map((entry: Row) => (
+                <div key={entry.subject}>
+                  <p>
+                    <bdi translate="no">{entry.email}</bdi> · {entry.state}
                   </p>
-                ))}
-              {form("support", field("value", "Message"), "Send", { id: a.id })}
-            </article>
-          ))}
-        </>
-      )}
-      {page === "Assistant" && (
-        <article>
-          <small>Deterministic · Read only · Live data</small>
-          {form(
-            "assistant",
-            <select name="value">
-              {skills
-                .filter(
-                  ([n, s]) =>
-                    allowed(role, s) &&
-                    !info.config.disabled_skills.includes(n),
-                )
-                .map(([n]) => (
-                  <option key={n}>{n}</option>
-                ))}
-            </select>,
-            m ? "Ask ATLAS" : "Ask LIVA",
-          )}
-          <h2 aria-live="polite">{reply}</h2>
-        </article>
-      )}
-      {page === "Alerts" &&
-        info.alerts.map((a: Row) => (
-          <article key={a.id}>
-            {when(a.created)} · {a.event}
-          </article>
-        ))}
-      {page === "System" && superuser && (
-        <>
-          <article>
-            <small>Database connected · authenticated</small>
-            {act(
-              "toggle",
-              info.config.bookings_open
-                ? "Pause new bookings"
-                : "Resume bookings",
-            )}
-            <details>
-              <summary>Manage skills</summary>
-              {skills.map(([n]) => (
-                <div key={n}>
-                  {act(
-                    "skill",
-                    (info.config.disabled_skills.includes(n)
-                      ? "Enable "
-                      : "Disable ") + n,
-                    undefined,
-                    n,
+                  {entry.state === "pending" && (
+                    <button
+                      onClick={() => identityAction(entry.subject, "approve")}
+                    >
+                      Approve Admin identity
+                    </button>
+                  )}
+                  {entry.state === "approved" && (
+                    <button
+                      onClick={() => identityAction(entry.subject, "suspend")}
+                    >
+                      Suspend Admin identity
+                    </button>
+                  )}
+                  {entry.state === "suspended" && (
+                    <button
+                      onClick={() => identityAction(entry.subject, "restore")}
+                    >
+                      Restore Admin identity
+                    </button>
+                  )}
+                  {entry.state !== "revoked" && (
+                    <button
+                      className="light"
+                      onClick={() => identityAction(entry.subject, "revoke")}
+                    >
+                      Revoke Admin identity
+                    </button>
                   )}
                 </div>
               ))}
-            </details>
-          </article>
-          <article>
-            <h2>Benipal Laboratory</h2>
-            {form(
-              "lab",
-              <>
-                <select name="value">
-                  <option>Blood</option>
-                  <option>Urine</option>
-                </select>
-                {field("amount", "Pickup fee ₹", "number")}
-              </>,
-              "Record simulation",
-            )}
-            {info.lab.map((a: Row) => (
-              <p key={a.id}>
-                {a.sample} · {money(a.fee)} · {money(a.amount)} for {a.owner}
-              </p>
-            ))}
-          </article>
-          <article>
-            <h2>Management access</h2>
-            <button className="light" onClick={() => api("admin_identities")}>
-              Review Google identities
-            </button>
-            {identityAdmin?.seat && (
-              <button
-                className="light"
-                onClick={() =>
-                  identityAction(
-                    identityAdmin.seat.id,
-                    identityAdmin.seat.active ? "suspend_seat" : "restore_seat",
-                  )
-                }
-              >
-                {identityAdmin.seat.active
-                  ? "Suspend Admin seat"
-                  : "Restore Admin seat"}
-              </button>
-            )}
-            {identityAdmin?.identities.map((entry: Row) => (
-              <div key={entry.subject}>
-                <p>
-                  <bdi translate="no">{entry.email}</bdi> · {entry.state}
+              <h2>Security audit</h2>
+              {info.audit.map((a: Row) => (
+                <p key={a.id}>
+                  {when(a.created)} · {a.op} · {a.actor.slice(0, 8)} {a.reason}
                 </p>
-                {entry.state === "pending" && (
-                  <button
-                    onClick={() => identityAction(entry.subject, "approve")}
-                  >
-                    Approve Admin identity
-                  </button>
-                )}
-                {entry.state === "approved" && (
-                  <button
-                    onClick={() => identityAction(entry.subject, "suspend")}
-                  >
-                    Suspend Admin identity
-                  </button>
-                )}
-                {entry.state === "suspended" && (
-                  <button
-                    onClick={() => identityAction(entry.subject, "restore")}
-                  >
-                    Restore Admin identity
-                  </button>
-                )}
-                {entry.state !== "revoked" && (
-                  <button
-                    className="light"
-                    onClick={() => identityAction(entry.subject, "revoke")}
-                  >
-                    Revoke Admin identity
-                  </button>
-                )}
-              </div>
-            ))}
-            <h2>Security audit</h2>
-            {info.audit.map((a: Row) => (
-              <p key={a.id}>
-                {when(a.created)} · {a.op} · {a.actor.slice(0, 8)} {a.reason}
-              </p>
-            ))}
-          </article>
-        </>
-      )}
-    </>
+              ))}
+            </article>
+          </>
+        )}
+      </div>
+    </div>
   );
   const identityAction = (id: string, value: string) => {
     if (
@@ -1192,7 +1448,10 @@ export default function Portal({ management: m }: { management: boolean }) {
   };
   return (
     <Localized pa={pa}>
-      <main lang={pa ? "pa" : "en"}>
+      <main lang={pa ? "pa" : "en"} className={m ? "is-management" : undefined}>
+        <a className="skip-link" href="#main-content">
+          {t("Skip to content", "ਸਿੱਧੇ ਸਮੱਗਰੀ ਤੇ ਜਾਓ")}
+        </a>
         <header>
           <strong>
             <span>{m ? <ShieldCheck /> : <HeartHandshake />}</span>
@@ -1214,136 +1473,141 @@ export default function Portal({ management: m }: { management: boolean }) {
             {busy ? t("Connecting…", "ਜੁੜ ਰਿਹਾ ਹੈ…") : msg}
           </aside>
         )}
-        {info ? (
-          dashboard
-        ) : !m && !authOpen ? (
-          <PilotLanding
-            pa={pa}
-            openAuth={(selected, provider) => {
-              S(selected || "");
-              if (selected)
-                sessionStorage.setItem("longliv-selected-service", selected);
-              W(provider ? "provider" : "client");
-              M(provider ? "register" : "login");
-              setAuthOpen(true);
-            }}
-          />
-        ) : (
-          <div className="welcome">
-            {hero}
-            {unconfigured ? (
-              <article className="login">
-                <small>PROTOTYPE 1.2</small>
-                <h2>{t("Staging is offline", "ਸਰਵਰ ਬੰਦ ਹੈ")}</h2>
-                <p>
-                  {t(
-                    "Sign-in and bookings are paused until the staging database is connected.",
-                    "ਡਾਟਾਬੇਸ ਜੁੜਨ ਤੱਕ ਸਾਈਨ ਇਨ ਅਤੇ ਬੁਕਿੰਗਾਂ ਬੰਦ ਹਨ।",
-                  )}
-                </p>
-                <button onClick={() => location.reload()}>Retry</button>
-              </article>
-            ) : (
-              <article className="login">
-                <small>
-                  <ShieldCheck size={17} />{" "}
-                  {m ? "INVITATION ONLY" : t("SECURE ACCESS", "ਸੁਰੱਖਿਅਤ ਪਹੁੰਚ")}
-                </small>
-                <h2>
-                  {mode === "login"
-                    ? t("Welcome back", "ਜੀ ਆਇਆਂ ਨੂੰ")
-                    : action[mode]}
-                </h2>
-                {!m && service && (
+        <div id="main-content" tabIndex={-1}>
+          {info ? (
+            dashboard
+          ) : !m && !authOpen ? (
+            <PilotLanding
+              pa={pa}
+              openAuth={(selected, provider) => {
+                S(selected || "");
+                if (selected)
+                  sessionStorage.setItem("longliv-selected-service", selected);
+                W(provider ? "provider" : "client");
+                M(provider ? "register" : "login");
+                setAuthOpen(true);
+              }}
+            />
+          ) : (
+            <div className="welcome">
+              {hero}
+              {unconfigured ? (
+                <article className="login">
+                  <small>PROTOTYPE 1.2</small>
+                  <h2>{t("Staging is offline", "ਸਰਵਰ ਬੰਦ ਹੈ")}</h2>
                   <p>
-                    {t("Selected service", "ਚੁਣੀ ਹੋਈ ਸੇਵਾ")} ·{" "}
-                    {titles[list.indexOf(service)]}
-                  </p>
-                )}
-                {!m && mode === "register" && (
-                  <div className="row">
-                    {["client", "provider"].map((x) => (
-                      <button
-                        key={x}
-                        className={workspace === x ? "" : "light"}
-                        onClick={() => W(x)}
-                      >
-                        {x === "client"
-                          ? t("Client", "ਗਾਹਕ")
-                          : t("Day Care", "ਡੇਅ ਕੇਅਰ")}
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {form(
-                  mode,
-                  <>
-                    {mode !== "password" &&
-                      mode !== "oauth_otp" &&
-                      field("email", t("Email", "ਈਮੇਲ"), "email")}
-                    {m && ["login", "oauth_otp"].includes(mode) && (
-                      <label>
-                        {t("Authenticator code", "ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ")}
-                        <input
-                          name="otp"
-                          autoComplete="one-time-code"
-                          inputMode="numeric"
-                          required
-                          pattern="[0-9]{6}"
-                          maxLength={6}
-                        />
-                      </label>
+                    {t(
+                      "Sign-in and bookings are paused until the staging database is connected.",
+                      "ਡਾਟਾਬੇਸ ਜੁੜਨ ਤੱਕ ਸਾਈਨ ਇਨ ਅਤੇ ਬੁਕਿੰਗਾਂ ਬੰਦ ਹਨ।",
                     )}
-                    {mode !== "reset" &&
-                      mode !== "oauth_otp" &&
-                      field(
-                        "password",
-                        t("Password", "ਪਾਸਵਰਡ") +
-                          (mode === "register" ? " · 12+" : ""),
-                        "password",
-                      )}
-                  </>,
-                  action[mode],
-                )}
-                {mode === "login" && (
-                  <form method="post" action="/auth/start">
-                    <input
-                      type="hidden"
-                      name="workspace"
-                      value={m ? "management" : "public"}
-                    />
-                    <button className="light">
-                      {t("Continue with Google", "ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")}
-                    </button>
-                  </form>
-                )}
-                {!m && mode !== "password" && (
-                  <button className="link" onClick={() => setAuthOpen(false)}>
-                    {t("Back to services", "ਸੇਵਾਵਾਂ ਵੱਲ ਵਾਪਸ ਜਾਓ")}
-                  </button>
-                )}
-                <div className="row">
-                  {mode === "login" ? (
-                    <>
-                      {!m && (
-                        <button className="link" onClick={() => M("register")}>
-                          {action.register}
+                  </p>
+                  <button onClick={() => location.reload()}>Retry</button>
+                </article>
+              ) : (
+                <article className="login">
+                  <small>
+                    <ShieldCheck size={17} />{" "}
+                    {m ? "INVITATION ONLY" : t("SECURE ACCESS", "ਸੁਰੱਖਿਅਤ ਪਹੁੰਚ")}
+                  </small>
+                  <h2>
+                    {mode === "login"
+                      ? t("Welcome back", "ਜੀ ਆਇਆਂ ਨੂੰ")
+                      : action[mode]}
+                  </h2>
+                  {!m && service && (
+                    <p>
+                      {t("Selected service", "ਚੁਣੀ ਹੋਈ ਸੇਵਾ")} ·{" "}
+                      {titles[list.indexOf(service)]}
+                    </p>
+                  )}
+                  {!m && mode === "register" && (
+                    <div className="row">
+                      {["client", "provider"].map((x) => (
+                        <button
+                          key={x}
+                          className={workspace === x ? "" : "light"}
+                          onClick={() => W(x)}
+                        >
+                          {x === "client"
+                            ? t("Client", "ਗਾਹਕ")
+                            : t("Day Care", "ਡੇਅ ਕੇਅਰ")}
                         </button>
+                      ))}
+                    </div>
+                  )}
+                  {form(
+                    mode,
+                    <>
+                      {mode !== "password" &&
+                        mode !== "oauth_otp" &&
+                        field("email", t("Email", "ਈਮੇਲ"), "email")}
+                      {m && ["login", "oauth_otp"].includes(mode) && (
+                        <label>
+                          {t("Authenticator code", "ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ")}
+                          <input
+                            name="otp"
+                            autoComplete="one-time-code"
+                            inputMode="numeric"
+                            required
+                            pattern="[0-9]{6}"
+                            maxLength={6}
+                          />
+                        </label>
                       )}
-                      <button className="link" onClick={() => M("reset")}>
-                        {t("Forgot password?", "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?")}
+                      {mode !== "reset" &&
+                        mode !== "oauth_otp" &&
+                        field(
+                          "password",
+                          t("Password", "ਪਾਸਵਰਡ") +
+                            (mode === "register" ? " · 12+" : ""),
+                          "password",
+                        )}
+                    </>,
+                    action[mode],
+                  )}
+                  {mode === "login" && (
+                    <form method="post" action="/auth/start">
+                      <input
+                        type="hidden"
+                        name="workspace"
+                        value={m ? "management" : "public"}
+                      />
+                      <button className="light">
+                        {t("Continue with Google", "ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")}
                       </button>
-                    </>
-                  ) : (
-                    <button className="link" onClick={() => M("login")}>
-                      {action.login}
+                    </form>
+                  )}
+                  {!m && mode !== "password" && (
+                    <button className="link" onClick={() => setAuthOpen(false)}>
+                      {t("Back to services", "ਸੇਵਾਵਾਂ ਵੱਲ ਵਾਪਸ ਜਾਓ")}
                     </button>
                   )}
-                </div>
-              </article>
-            )}
-          </div>
-        )}
+                  <div className="row">
+                    {mode === "login" ? (
+                      <>
+                        {!m && (
+                          <button
+                            className="link"
+                            onClick={() => M("register")}
+                          >
+                            {action.register}
+                          </button>
+                        )}
+                        <button className="link" onClick={() => M("reset")}>
+                          {t("Forgot password?", "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?")}
+                        </button>
+                      </>
+                    ) : (
+                      <button className="link" onClick={() => M("login")}>
+                        {action.login}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              )}
+            </div>
+          )}
+        </div>
         {info && (
           <button
             className="link"
@@ -1351,18 +1615,15 @@ export default function Portal({ management: m }: { management: boolean }) {
               if (
                 confirm(
                   t(
-                    "End all 1.1.1 sessions and stop your shift?",
-                    "ਕੀ ਸਾਰੇ 1.1.1 ਸੈਸ਼ਨ ਅਤੇ ਸ਼ਿਫ਼ਟ ਬੰਦ ਕਰੀਏ?",
+                    "End all sessions and stop your shift?",
+                    "ਕੀ ਸਾਰੇ ਸੈਸ਼ਨ ਅਤੇ ਸ਼ਿਫ਼ਟ ਬੰਦ ਕਰੀਏ?",
                   ),
                 )
               )
                 void api("revoke");
             }}
           >
-            {t(
-              "Sign out everywhere in 1.1.1",
-              "1.1.1 ਵਿੱਚ ਸਾਰੇ ਡਿਵਾਈਸਾਂ ਤੋਂ ਸਾਈਨ ਆਊਟ ਕਰੋ",
-            )}
+            {t("Sign out everywhere", "ਸਾਰੇ ਡਿਵਾਈਸਾਂ ਤੋਂ ਸਾਈਨ ਆਊਟ ਕਰੋ")}
           </button>
         )}
         <footer>

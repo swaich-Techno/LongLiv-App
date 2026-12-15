@@ -24,8 +24,24 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
     val own=providers.firstOrNull()
     val me=data.getJSONObject("me")
     val ctx=LocalContext.current
+    val bookings=data.rows("bookings")
+    val assignments=data.rows("dispatch").associateBy{it.optString("booking")}
+    val current=bookings.firstOrNull {
+        it.optString("status") in listOf("Accepted","Paid","Working","Review","Confirmed") &&
+            assignments[it.optString("id")]?.optString("stage")!="Provider Released"
+    }
     when(tab){
-        "Home"->if(client){
+        "Home"->{
+            Tile(highlight=true){
+                Title(if(client)vm.t("Current booking","ਮੌਜੂਦਾ ਬੁਕਿੰਗ") else vm.t("Current assignment","ਮੌਜੂਦਾ ਕੰਮ"))
+                if(current==null)Copy(if(client)vm.t("You have no active bookings.","ਇਸ ਵੇਲੇ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ ਹੈ।") else vm.t("You have no active assignments.","ਇਸ ਵੇਲੇ ਕੋਈ ਕੰਮ ਨਹੀਂ ਹੈ।"))
+                else{
+                    val status=assignments[current.optString("id")]
+                    Copy(current.getString("title")+" · "+(status?.optString("stage")?:current.getString("status")))
+                    Copy(local(current.getString("starts"))+" · "+rupees(current.getLong("total")))
+                }
+            }
+            if(client){
             Title(vm.t("Find support","ਸੇਵਾ ਲੱਭੋ"))
             val search=Field(vm.t("Search by service or name","ਸੇਵਾ ਜਾਂ ਨਾਮ"))
             var category by remember{mutableStateOf(vm.selectedService ?: "All")}
@@ -74,6 +90,7 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                 }
             }
         }
+        }
         "Profile"->{
             Tile{
                 val name=Field(vm.t("Name","ਨਾਮ"),me.getString("name"))
@@ -116,8 +133,8 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
         "Payouts"->if(pilot&&!client)ProviderEarnings(vm,data)
         "Bookings"->{
             Copy("Keep payments in LongLiv. Never share phone numbers. Call emergency services directly for urgent help.")
-            if(data.rows("bookings").isEmpty())Copy("No bookings yet")
-            data.rows("bookings").forEach{b->
+            if(bookings.isEmpty())Copy(vm.t("No bookings yet","ਹਾਲੇ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ ਹੈ।"))
+            bookings.sortedBy{it.optString("id")!=current?.optString("id")}.forEach{b->
                 val id=b.getString("id")
                 val status=b.getString("status")
                 fun run(op:String,value:String?=null){vm.call(op,json("id" to id,"value" to value))}

@@ -13,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -181,19 +182,36 @@ class MainActivity:ComponentActivity(){
         latestLink=intent?.data
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent{
-            MaterialTheme(colorScheme=lightColorScheme(primary=Color(0xFF087F68),onPrimary=Color.White,
-                background=Color(0xFFFAF8F2),surface=Color.White,onSurface=Color(0xFF183C35),
-                secondaryContainer=Color(0xFFEAF5EF),onBackground=Color(0xFF183C35))){
+            MaterialTheme(
+                colorScheme=lightColorScheme(
+                    primary=Color(0xFF16483E),onPrimary=Color.White,
+                    background=Color(0xFFFAF9F5),surface=Color(0xFFFAF9F5),onSurface=Color(0xFF252D29),
+                    secondaryContainer=Color(0xFFE5EDE7),onSecondaryContainer=Color(0xFF16483E),
+                    onBackground=Color(0xFF252D29),outline=Color(0xFF7A8A80),
+                ),
+                shapes=Shapes(
+                    extraSmall=RoundedCornerShape(4.dp),small=RoundedCornerShape(6.dp),
+                    medium=RoundedCornerShape(8.dp),large=RoundedCornerShape(12.dp),
+                ),
+            ){
                 Shell(link=latestLink)
             }
         }
     }
 }
 
-@Composable fun Title(text:String){ Copy(text,style=MaterialTheme.typography.titleLarge,color=Color(0xFF06483E)) }
-@Composable fun Tile(content:@Composable ColumnScope.()->Unit){
-    Card(modifier=Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White)){
-        Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
+@Composable fun Title(text:String){
+    Copy(text,style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.primary)
+}
+@Composable fun Tile(highlight:Boolean=false,content:@Composable ColumnScope.()->Unit){
+    val colors=MaterialTheme.colorScheme
+    OutlinedCard(
+        modifier=Modifier.fillMaxWidth(),
+        shape=MaterialTheme.shapes.medium,
+        colors=CardDefaults.outlinedCardColors(containerColor=if(highlight)colors.secondaryContainer else Color.White),
+        border=BorderStroke(1.dp,Color(0xFFD4DDD5)),
+    ){
+        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
     }
 }
 @Composable fun Field(label:String,initial:String="",hide:Boolean=false):String{
@@ -204,7 +222,7 @@ class MainActivity:ComponentActivity(){
 }
 @Composable fun Action(label:String,ask:Boolean=false,click:()->Unit){
     var dialog by remember{mutableStateOf(false)}
-    Button(onClick={if(ask)dialog=true else click()},modifier=Modifier.heightIn(min=48.dp)){Copy(label)}
+    Button(onClick={if(ask)dialog=true else click()},modifier=Modifier.heightIn(min=48.dp),shape=MaterialTheme.shapes.small){Copy(label)}
     if(dialog)AlertDialog(onDismissRequest={dialog=false},title={Copy("$label?")},confirmButton={
         Button(onClick={dialog=false;click()}){Copy("Confirm · ਹਾਂ")}
     },dismissButton={TextButton(onClick={dialog=false}){Copy("Cancel · ਨਹੀਂ")}})
@@ -221,10 +239,14 @@ class MainActivity:ComponentActivity(){
     Surface(Modifier.fillMaxSize()){
         Column(Modifier.safeDrawingPadding().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                Copy(if(management)vm.t("LL Management","ਐੱਲਐੱਲ ਪ੍ਰਬੰਧਨ") else vm.t("LongLiv Assist","ਲੌਂਗਲਿਵ ਅਸਿਸਟ"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=12.dp))
+                Copy(if(management)vm.t("LL Management","ਐੱਲਐੱਲ ਪ੍ਰਬੰਧਨ") else vm.t("LongLiv Assist","ਲੌਂਗਲਿਵ ਅਸਿਸਟ"),style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.primary,modifier=Modifier.padding(top=8.dp))
                 TextButton(onClick={vm.language()}){Copy(vm.t("ਪੰਜਾਬੀ","English"))}
             }
-            Copy(vm.t("Test 1.2 · Simulated payments","ਨਮੂਨਾ 1.2 · ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ"),color=Color(0xFF087F68))
+            if(management || state!=null) Copy(
+                vm.t("Staging · Simulated payments","ਪਰਖ · ਨਮੂਨਾ ਭੁਗਤਾਨ"),
+                style=MaterialTheme.typography.labelMedium,
+                color=MaterialTheme.colorScheme.primary,
+            )
             androidx.compose.animation.AnimatedVisibility(visible=vm.busy){LinearProgressIndicator(Modifier.fillMaxWidth())}
             if(vm.note.isNotBlank())Copy(vm.note,modifier=Modifier.heightIn(max=110.dp).verticalScroll(rememberScrollState()))
             if(vm.offline && vm.session.token().isNotEmpty()){
@@ -270,7 +292,14 @@ class MainActivity:ComponentActivity(){
                 val tabs=sections(role).filter{state.optBoolean("pilot12") || it.first !in listOf("Payouts","Coverage")}
                 Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
                     val entry by nav.currentBackStackEntryAsState()
-                    tabs.forEach { (k,v)->FilterChip(entry?.destination?.route==k,{nav.navigate(k){launchSingleTop=true;popUpTo("Home")}}, {Copy(vm.t(k,v))}) }
+                    tabs.forEach { (key,name)->
+                        FilterChip(
+                            selected=entry?.destination?.route==key,
+                            onClick={nav.navigate(key){launchSingleTop=true;popUpTo("Home")}},
+                            label={Copy(vm.t(key,name))},
+                            modifier=Modifier.heightIn(min=48.dp),
+                        )
+                    }
                 }
                 NavHost(nav,"Home",Modifier.weight(1f)){
                     tabs.forEach { (tab,_)->composable(tab){

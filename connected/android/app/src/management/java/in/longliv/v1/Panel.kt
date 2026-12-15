@@ -77,7 +77,7 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
     val me=data.getJSONObject("me").getString("id")
     fun act(op:String,id:String?=null,value:String?=null){vm.call(op,json("id" to id,"value" to value))}
     when(tab){
-        "Home"->Tile{
+        "Home"->Tile(highlight=true){
             Title(vm.t("Operations centre","ਪ੍ਰਬੰਧ ਕੇਂਦਰ"))
             Copy(providers.count{it.getString("state")=="Available"}.toString()+" available")
             Copy(providers.count{!it.getBoolean("verified")}.toString()+" pending verification")

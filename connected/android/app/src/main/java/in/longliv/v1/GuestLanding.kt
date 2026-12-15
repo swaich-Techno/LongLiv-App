@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
@@ -27,14 +28,18 @@ fun GuestLanding(vm: Model, openSignIn: (String?, Boolean) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when (page) {
             "Home" -> {
-                Tile {
-                    Title(vm.t("Care. Comfort. Convenience.", "ਦੇਖਭਾਲ। ਆਰਾਮ। ਸਹੂਲਤ।"))
-                    Copy(vm.t("Everyday care and local journeys", "ਰੋਜ਼ਾਨਾ ਦੇਖਭਾਲ ਅਤੇ ਸਥਾਨਕ ਸਫ਼ਰ"))
+                Tile(highlight=true) {
+                    Copy(
+                        vm.t("Care. Comfort. Convenience.", "ਦੇਖਭਾਲ। ਆਰਾਮ। ਸਹੂਲਤ।"),
+                        style=MaterialTheme.typography.headlineLarge.copy(fontFamily=if(vm.pa)FontFamily.SansSerif else FontFamily.Serif),
+                        color=MaterialTheme.colorScheme.primary,
+                    )
+                    Copy(vm.t("Daytime help, physiotherapy and local drivers in Central Punjab.", "ਕੇਂਦਰੀ ਪੰਜਾਬ ਵਿੱਚ ਦਿਨ ਦੀ ਸਹਾਇਤਾ, ਫਿਜ਼ੀਓਥੈਰੇਪੀ ਅਤੇ ਸਥਾਨਕ ਡਰਾਈਵਰ।"))
                     Action(vm.t("Find a service", "ਸੇਵਾ ਲੱਭੋ")) { page = "Services" }
-                    Action(vm.t("Work with LongLiv", "ਲੌਂਗਲਿਵ ਨਾਲ ਕੰਮ ਕਰੋ")) { openSignIn(null, true) }
+                    TextButton(onClick={openSignIn(null, true)}) { Copy(vm.t("Work with LongLiv", "ਲੌਂਗਲਿਵ ਨਾਲ ਕੰਮ ਕਰੋ")) }
                 }
                 Tile {
-                    Title(vm.t("Proposed Central Punjab service zone", "ਕੇਂਦਰੀ ਪੰਜਾਬ ਦਾ ਪ੍ਰਸਤਾਵਿਤ ਸੇਵਾ ਖੇਤਰ"))
+                    Title(vm.t("Central Punjab pilot area", "ਕੇਂਦਰੀ ਪੰਜਾਬ ਦਾ ਪਾਇਲਟ ਖੇਤਰ"))
                     Copy(vm.t("Samrala · Khanna · Payal · Doraha", "ਸਮਰਾਲਾ · ਖੰਨਾ · ਪਾਇਲ · ਦੋਰਾਹਾ"))
                 }
             }
