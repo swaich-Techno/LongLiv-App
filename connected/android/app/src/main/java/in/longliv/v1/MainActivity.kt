@@ -187,7 +187,7 @@ class MainActivity:ComponentActivity(){
                 Copy(if(management)vm.t("LL Management","ਐੱਲਐੱਲ ਪ੍ਰਬੰਧਨ") else vm.t("LongLiv Assist","ਲੌਂਗਲਿਵ ਅਸਿਸਟ"),style=MaterialTheme.typography.titleMedium,modifier=Modifier.padding(top=12.dp))
                 TextButton(onClick={vm.language()}){Copy(vm.t("ਪੰਜਾਬੀ","English"))}
             }
-            Copy(vm.t("Test 1.1.1 · Simulated payments","ਨਮੂਨਾ 1.1.1 · ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ"),color=Color(0xFF087F68))
+            Copy(vm.t("Test 1.2 · Simulated payments","ਨਮੂਨਾ 1.2 · ਸਾਰੇ ਭੁਗਤਾਨ ਨਕਲੀ"),color=Color(0xFF087F68))
             androidx.compose.animation.AnimatedVisibility(visible=vm.busy){LinearProgressIndicator(Modifier.fillMaxWidth())}
             if(vm.note.isNotBlank())Copy(vm.note,modifier=Modifier.heightIn(max=110.dp).verticalScroll(rememberScrollState()))
             if(vm.offline && vm.session.token().isNotEmpty()){

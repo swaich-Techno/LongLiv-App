@@ -23,12 +23,31 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Compile candidate Kotlin and check resource merge
+      - name: Compile and package both native release candidates
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0"
           bash gradlew -p connected/android --no-daemon \
-            :app:compileAssistReleaseKotlin :app:compileManagementReleaseKotlin :app:mergeAssistReleaseAssets
+            :app:assembleRelease
           test -f connected/android/app/build/generated/pilotAssets/services.json
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          mkdir -p build-unsigned
+          cp connected/android/app/build/outputs/apk/assist/release/app-assist-release-unsigned.apk build-unsigned/LongLiv_Assist_v1.2-unsigned.apk
+          cp connected/android/app/build/outputs/apk/management/release/app-management-release-unsigned.apk build-unsigned/LL_Management_v1.2-unsigned.apk
+          for name in LongLiv_Assist LL_Management; do
+            "$sdk/aapt" dump badging "build-unsigned/${name}_v1.2-unsigned.apk" > "build-unsigned/${name}-manifest.txt"
+            grep -F "versionCode='120' versionName='1.2'" "build-unsigned/${name}-manifest.txt"
+          done
+          grep -F "in.longliv.v1.assist.stage111" build-unsigned/LongLiv_Assist-manifest.txt
+          grep -F "application-label:'LongLiv Assist'" build-unsigned/LongLiv_Assist-manifest.txt
+          grep -F "in.longliv.v1.management.stage111" build-unsigned/LL_Management-manifest.txt
+          grep -F "application-label:'LL Management'" build-unsigned/LL_Management-manifest.txt
+          (cd build-unsigned && sha256sum *.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LongLiv-1.2-unsigned-candidates
+          path: build-unsigned/
+          if-no-files-found: error
+          retention-days: 14
   web:
     runs-on: ubuntu-24.04
     timeout-minutes: 12

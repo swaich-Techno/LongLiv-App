@@ -151,7 +151,10 @@ export function Collections({ data: x, send, pa }: Props) {
               <h2>{s.partner}</h2>
               <p>
                 {v?.["holder" + s.seat] || s.partner} ·{" "}
-                {v?.["upi" + s.seat] || "Not configured"}
+                {v?.["upi" + s.seat] ||
+                  (x.partnerUpiSupplied?.includes(s.seat)
+                    ? "Supplied · ownership and joint approval pending"
+                    : "Not configured")}
               </p>
               <h3>
                 {t("Outstanding", "ਬਕਾਇਆ")}　{cash(s.net)}

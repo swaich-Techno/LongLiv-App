@@ -337,5 +337,50 @@ export function answer(data: any, name: string) {
         )
         .join("");
   }
+  if (data.pilot12) {
+    const assignments = data.dispatch as any[];
+    const payouts = data.providerPayouts as any[];
+    if (["management", "super"].includes(row[1])) {
+      const waiting = assignments.filter(
+        (a) => a.stage === "Awaiting Management Release",
+      ).length;
+      const help = assignments.filter(
+        (a) => a.help && !["Provider Released", "Cancelled"].includes(a.stage),
+      ).length;
+      const payment = assignments.filter((a) => a.payment === "Pending").length;
+      const reviews = payouts.filter((p) =>
+        ["Requested", "Awaiting Approval"].includes(p.status),
+      ).length;
+      if (
+        [
+          "summary",
+          "open",
+          "workforce",
+          "paid",
+          "approvals",
+          "risk",
+          "report",
+        ].includes(row[3])
+      ) {
+        more += ` · Awaiting management release ${waiting} · Release assistance ${help} · Pending customer payments ${payment} · Provider payout reviews ${reviews}`;
+        if (help) more += " · Review release assistance first";
+      }
+    } else if (
+      data.me.role === "provider" &&
+      ["paid", "verify", "next", "tracking"].includes(row[3])
+    ) {
+      const waiting = assignments.filter(
+        (a) => a.stage === "Awaiting Management Release",
+      ).length;
+      more += ` · Awaiting management release ${waiting} · Eligible payout balance ${sum(data.eligibleItems, "fee")}`;
+      more += data.providerUpi?.verified
+        ? " · Verified UPI"
+        : " · UPI ownership review pending";
+      more += " · Confirm payout requests in My Earnings and Payouts";
+    } else if (data.me.role === "client") {
+      const pending = data.places.filter((p: any) => !p.checked).length;
+      more += ` · Pilot coverage ${data.coverage.status} · Address reviews pending ${pending}`;
+    }
+  }
   return row[2] + ". " + output[row[3]] + more;
 }

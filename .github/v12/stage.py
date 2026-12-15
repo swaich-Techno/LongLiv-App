@@ -44,7 +44,7 @@ row=sql("""select count(*) tables,count(*) filter(where rowsecurity) protected,
   (select count(*) from ll120.financial_journals) journals,
   (select count(*) from ll120.partner_upi_proposals) upi_proposals,
   (select require_mfa from ll120.settings) mfa,
-  (select ll120.pilot_permitted()) real_payment
+  (select trim(prosrc) <> 'select false' from pg_proc where oid = 'll120.pilot_permitted()'::regprocedure) real_payment
  from pg_tables where schemaname in ('ll120','longliv_v12') or (schemaname='public' and tablename='ll120_notifications')""")[0]
 print('STAGING current counts',row,flush=True)
 require(row['tables']==row['protected'] and row['mfa'] and not row['real_payment'],'Guard validation failed')

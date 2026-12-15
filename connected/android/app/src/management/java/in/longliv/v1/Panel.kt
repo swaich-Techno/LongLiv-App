@@ -12,6 +12,7 @@ import org.json.JSONObject
 import org.osmdroid.config.Configuration
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polygon
 import org.osmdroid.util.GeoPoint
 
 const val management=true
@@ -27,17 +28,33 @@ private val atlas=listOf("Executive Briefing","Operations Manager","Live Workfor
 private val extra=listOf("Laboratory Accountant","Security Monitor")
 private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned only","Notary-attested mishap affidavit","Experience letter","Applicable professional licence / qualifications")
 
-@Composable fun LiveMap(locations:List<JSONObject>,providers:List<JSONObject>){
-    if(locations.isEmpty()){Copy("No shared GPS positions. List view below.");return}
+@Composable fun LiveMap(locations:List<JSONObject>,providers:List<JSONObject>,area:JSONObject?=null){
+    if(locations.isEmpty()&&area==null){Copy("No shared GPS positions. List view below.");return}
     AndroidView(modifier=Modifier.fillMaxWidth().height(270.dp),factory={ctx->
         Configuration.getInstance().userAgentValue="LLManagement/1.1 ("+BuildConfig.APPLICATION_ID+")"
         MapView(ctx).apply{
             setMultiTouchControls(true)
             controller.setZoom(13.0)
-            controller.setCenter(GeoPoint(locations.first().getDouble("lat"),locations.first().getDouble("lon")))
+            if(area!=null){
+                controller.setZoom(10.5)
+                controller.setCenter(GeoPoint(area.getDouble("latitude"),area.getDouble("longitude")))
+            }else controller.setCenter(GeoPoint(locations.first().getDouble("lat"),locations.first().getDouble("lon")))
         }
     },onRelease={it.onDetach()},update={map->
         map.overlays.clear()
+        if(area!=null){
+            val centre=GeoPoint(area.getDouble("latitude"),area.getDouble("longitude"))
+            map.overlays.add(Polygon(map).apply{
+                setPoints(Polygon.pointsAsCircle(centre,area.getDouble("radius_metres")))
+                fillPaint.color=0x20338468
+                outlinePaint.color=0xff08745f.toInt()
+                outlinePaint.strokeWidth=3f
+            })
+            area.rows("localities").forEach{town->map.overlays.add(Marker(map).apply{
+                position=GeoPoint(town.getDouble("reference_latitude"),town.getDouble("reference_longitude"))
+                title=town.getString("name")
+            })}
+        }
         locations.forEach{row->
             val provider=providers.firstOrNull{it.optString("id")==row.optString("provider")}
             map.overlays.add(Marker(map).apply{
@@ -67,10 +84,17 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
             Copy(bookings.size.toString()+" bookings")
             Copy(requests.count{it.isNull("checker")}.toString()+" pending joint requests")
             Copy(data.rows("complaints").count{!it.getBoolean("resolved")}.toString()+" open complaints")
+            if(pilot){
+                val dispatch=data.rows("dispatch")
+                Copy("Awaiting management release · "+dispatch.count{it.optString("stage")=="Awaiting Management Release"})
+                Copy("Release assistance · "+dispatch.count{!it.isNull("help")&&it.optString("stage")!="Provider Released"})
+                Copy("Pending customer payments · "+dispatch.count{it.optString("payment")=="Pending"})
+                Copy("Provider payout reviews · "+data.rows("providerPayouts").count{it.optString("status") in listOf("Requested","Awaiting Approval")})
+            }
             Copy("Database connected · "+role)
         }
         "Live"->{
-            LiveMap(locations,providers)
+            LiveMap(locations,providers,data.optJSONObject("coverage"))
             providers.forEach{p->Tile{
                 Title(p.getString("code")+" · "+p.getString("state"))
                 val loc=locations.firstOrNull{it.getString("provider")==p.getString("id")}
