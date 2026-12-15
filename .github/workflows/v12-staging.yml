@@ -57,3 +57,16 @@ jobs:
           PYTHONPATH: .github/longliv
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: python3 .github/v12/hosted_regression.py
+  provider-upi-gate:
+    if: github.repository == 'swaich-Techno/LongLiv-App' && contains(github.event.head_commit.message,'[provider UPI gate]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the staging provider UPI requirement
+        env:
+          PYTHONPATH: .github/longliv
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python3 .github/v12/verify_upi_gate.py
