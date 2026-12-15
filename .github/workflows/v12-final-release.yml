@@ -18,7 +18,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           name: LongLiv-1.2-unsigned-candidates
-          run-id: 49506723482
+          run-id: 49555020478
           path: unsigned
       - name: Reproduce signed APKs and verify handover
         shell: bash
@@ -71,7 +71,7 @@ jobs:
           path: launcher.png
           if-no-files-found: ignore
   publish:
-    if: contains(github.event.head_commit.message,'[publish v12]')
+    if: github.repository == 'swaich-Techno/LongLiv-App' && contains(github.event.head_commit.message,'[publish v12]')
     needs: validate
     runs-on: ubuntu-24.04
     permissions:
@@ -89,10 +89,17 @@ jobs:
           set -eu
           (cd packages && sha256sum -c SHA256SUMS)
           tag=v1.2-staging
-          if gh release view "$tag" >/dev/null 2>&1; then
-            printf 'Release already exists; compare checksums before any replacement\n'
-            exit 1
+          release="$(gh release view "$tag" --json isDraft,assets)"
+          mkdir -p existing
+          for file in LongLiv_Assist_v1.2.apk LL_Management_v1.2.apk SHA256SUMS; do
+            if jq -e --arg file "$file" '.assets | any(.name==$file)' <<< "$release" >/dev/null; then
+              gh release download "$tag" --pattern "$file" --dir existing
+              cmp "packages/$file" "existing/$file"
+            else
+              test "$(jq -r .isDraft <<< "$release")" = true
+              gh release upload "$tag" "packages/$file"
+            fi
+          done
+          if test "$(jq -r .isDraft <<< "$release")" = true; then
+            gh release edit "$tag" --draft=false --latest=false
           fi
-          gh release create "$tag" packages/*.apk packages/SHA256SUMS --target "$GITHUB_SHA" \
-            --prerelease --latest=false --title "LongLiv v1.2 staging" \
-            --notes "Verified release candidates signed with the dedicated v1.2 staging key. These package IDs install alongside v1.1.1. The release includes individual APKs and SHA-256 checksums."
