@@ -15,6 +15,11 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
     Choices(listOf("Client","Day Care"),if(vm.workspace=="client")"Client" else "Day Care"){
         vm.workspace=if(it=="Client")"client" else "provider"
     }
+    if(vm.workspace=="provider"){
+        var showCoverage by remember{mutableStateOf(false)}
+        TextButton(onClick={showCoverage=!showCoverage}){Copy(vm.t("Pilot coverage","ਪਾਇਲਟ ਸੇਵਾ ਖੇਤਰ"))}
+        if(showCoverage)CoverageArtwork(vm)
+    }
     Action(vm.t("Create account","ਖਾਤਾ ਬਣਾਓ")){vm.call("register",credentials)}
 }
 @Composable fun Panel(vm:Model,data:JSONObject,tab:String,role:String){

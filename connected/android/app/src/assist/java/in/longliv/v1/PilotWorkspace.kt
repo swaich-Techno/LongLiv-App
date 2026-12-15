@@ -23,6 +23,7 @@ import org.json.JSONObject
         val area=data.getJSONObject("coverage")
         Copy(area.getString("name")+" · "+area.getInt("radius_metres")/1000+" km")
         Copy(area.rows("localities").joinToString(" · "){it.getString("name")})
+        CoverageArtwork(vm)
     }
     Tile{
         Title("Request service address review")

@@ -956,3 +956,57 @@ button:disabled {
 .pilot-photo figcaption a {
   color: white;
 }
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  max-width: calc(100% - 112px);
+}
+.brand-symbol {
+  width: 39px;
+  height: 39px;
+  object-fit: contain;
+  border-radius: 7px;
+}
+.brand-wordmark {
+  width: clamp(117px, 25vw, 220px);
+  max-width: calc(100% - 48px);
+  height: auto;
+  object-fit: contain;
+}
+.brand-coverage {
+  margin: 0;
+  max-width: 660px;
+}
+.brand-coverage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.brand-coverage figcaption {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.google-sign-in {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 12px;
+  background: white;
+  border: 1px solid #747775;
+  color: #1f1f1f;
+  text-align: start;
+  font-weight: 500;
+}
+.google-sign-in img {
+  flex: 0 0 auto;
+}
+.google-sign-in:not(:disabled):hover {
+  background: #f6f8fc;
+  filter: none;
+}

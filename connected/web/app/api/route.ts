@@ -1,7 +1,13 @@
 import {
   exchange,
   grantGoogle,
+  googleRole,
+  isManagementRole,
   limitGoogle,
+  managementSeed,
+  mfaCookie,
+  mfaLifetime,
+  newMfaGrant,
   origin as pilotOrigin,
   pendingCookie,
   recoveryCookie,
@@ -10,6 +16,7 @@ import {
   startGoogle,
   unseal,
   withToken,
+  type PendingGrant,
 } from "../auth/flow";
 import { validStep } from "./totp";
 import { NextRequest, NextResponse } from "next/server";
@@ -59,7 +66,9 @@ export async function POST(req: NextRequest) {
       });
     const auth = client(key).auth;
     const session = (jwt: string, body: object) => {
-      const res = NextResponse.json(native ? { ...body, token: jwt } : body);
+      const res = NextResponse.json(native ? { ...body, token: jwt } : body, {
+        headers: { "Cache-Control": "no-store" },
+      });
       if (!native)
         res.cookies.set(cookie, jwt, {
           httpOnly: true,
@@ -72,6 +81,101 @@ export async function POST(req: NextRequest) {
         });
       return res;
     };
+    const requiresMfa = (
+      method: PendingGrant["method"],
+      role: PendingGrant["role"],
+      jwt: string,
+    ) => {
+      if (!managementSeed(role))
+        return fail(
+          "Authenticator setup is unavailable. Contact your administrator.",
+          403,
+        );
+      const challenge = newMfaGrant(method, role, jwt);
+      const response = NextResponse.json(
+        native ? { mfaRequired: true, challenge } : { mfaRequired: true },
+        {
+          headers: { "Cache-Control": "no-store" },
+        },
+      );
+      if (!native) setCookie(response, mfaCookie, challenge, mfaLifetime);
+      return response;
+    };
+    const passwordGrant = (jwt: string, step: number | null) =>
+      client(key, jwt).rpc(`${scope}_authorize_session`, {
+        proof: gateway,
+        factor_step: step,
+        management: management === true,
+      });
+    if (isPilot && management === true && op === "mfa_status" && !native) {
+      const grant = unseal<PendingGrant>(
+        req.cookies.get(mfaCookie)?.value,
+        mfaCookie,
+      );
+      return NextResponse.json(
+        { mfaRequired: !!grant && !!managementSeed(grant.role) },
+        {
+          headers: { "Cache-Control": "no-store" },
+        },
+      );
+    }
+    if (isPilot && management === true && op === "mfa_cancel" && !native) {
+      const response = NextResponse.json(
+        { mfaRequired: false },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+      setCookie(response, mfaCookie, "", 0);
+      return response;
+    }
+    if (isPilot && management === true && op === "mfa_verify") {
+      const grant = unseal<PendingGrant>(
+        native === true
+          ? String(d.challenge || "")
+          : req.cookies.get(mfaCookie)?.value,
+        mfaCookie,
+      );
+      if (
+        !grant ||
+        !isManagementRole(grant.role) ||
+        !managementSeed(grant.role)
+      )
+        return fail("Verification expired or unavailable. Sign in again.", 403);
+      const wait = await limitGoogle(req, "mfa-verify", grant.token);
+      if (wait > 0) return fail("Please wait before trying again", 429);
+      const otp = String(d.otp || "").trim();
+      const step = validStep(managementSeed(grant.role) ?? "", otp);
+      if (step === null) return fail("Check your authenticator code", 401);
+      try {
+        let data;
+        if (grant.method === "google") {
+          data = await grantGoogle(grant.token, true, otp);
+        } else {
+          const authorized = await passwordGrant(grant.token, step);
+          if (authorized.error || authorized.data !== true) {
+            if (authorized.error?.message === "Use a fresh code")
+              return fail("Wait for the next authenticator code.", 401);
+            return fail(
+              "Verification expired or unavailable. Sign in again.",
+              403,
+            );
+          }
+          const read = await client(key, grant.token).rpc(`${scope}_read`);
+          if (read.error || !isManagementRole(read.data?.me?.role))
+            return fail("Management workspace unavailable.", 403);
+          data = read.data;
+        }
+        const response = session(grant.token, data);
+        setCookie(response, mfaCookie, "", 0);
+        return response;
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          error.message === "Wait for the next authenticator code."
+        )
+          return fail(error.message, 401);
+        return fail("Verification expired or unavailable. Sign in again.", 403);
+      }
+    }
     if (isPilot && op === "oauth_native_begin" && native === true) {
       const wait = await limitGoogle(req, "oauth-start");
       if (wait > 0) return fail("Please wait before trying again", 429);
@@ -105,10 +209,35 @@ export async function POST(req: NextRequest) {
           ("type" in staged && staged.type === "recovery")
         )
           return fail("Start Google sign-in again", 401);
+        const role = await googleRole(staged.token, management === true);
+        if (role === "pending")
+          return fail(
+            "Google identity submitted. Wait for Super Admin approval.",
+            403,
+          );
+        if (role === "denied")
+          return fail("This Google identity cannot access LongLiv.", 403);
+        if (isManagementRole(role) !== (management === true))
+          return fail(
+            isManagementRole(role)
+              ? "Sign in with LL Management."
+              : "Sign in with LongLiv Assist.",
+            403,
+          );
+        if (
+          op === "oauth_native_finish" &&
+          isManagementRole(role) &&
+          d.otp === undefined
+        ) {
+          if (!managementSeed(role))
+            await auth.admin.signOut(staged.token, "local");
+          return requiresMfa("google", role, staged.token);
+        }
         const data = await grantGoogle(
           staged.token,
           management === true,
           String(d.otp || "").trim(),
+          role,
         );
         const res = session(staged.token, data);
         setCookie(res, pendingCookie, "", 0);
@@ -215,24 +344,26 @@ export async function POST(req: NextRequest) {
       jwt = data.session.access_token;
       {
         const seat = data.user.app_metadata?.prototype_v11;
-        const partner = seat === "admin" || seat === "super";
-        const factors = JSON.parse(process.env.LONG_LIV_FACTORS || "{}");
+        const partner = isManagementRole(seat);
+        if (isPilot && management === true && partner && d.otp === undefined) {
+          if (!managementSeed(seat)) await auth.signOut({ scope: "local" });
+          else
+            await admin.rpc(`${scope}_gateway_limit`, {
+              proof: gateway,
+              keys,
+              success: true,
+            });
+          return requiresMfa("password", seat, jwt);
+        }
         const step = partner
-          ? validStep(factors[seat] || "", String(d.otp ?? "").trim())
+          ? validStep(managementSeed(seat) ?? "", String(d.otp ?? "").trim())
           : null;
         if (partner !== (management === true) || (partner && step === null)) {
           await auth.signOut({ scope: "local" });
           return fail("Check workspace, password and authenticator code.", 401);
         }
         // Use only the freshly issued password grant, never a supplied bearer/cookie.
-        const grant = await client(key, data.session.access_token).rpc(
-          `${scope}_authorize_session`,
-          {
-            proof: gateway,
-            factor_step: step,
-            management: management === true,
-          },
-        );
+        const grant = await passwordGrant(jwt, step);
         if (grant.error || grant.data !== true) {
           await auth.signOut({ scope: "local" });
           if (grant.error?.message === "Use a fresh code")

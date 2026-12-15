@@ -90,6 +90,42 @@ export function CoverageMap({
   );
 }
 
+export function CoverageReference({
+  pa,
+  collapsible = false,
+}: {
+  pa: boolean;
+  collapsible?: boolean;
+}) {
+  const figure = (
+    <figure className="brand-coverage">
+      <img
+        src="/brand/punjab-coverage.webp"
+        width={1100}
+        height={825}
+        loading="lazy"
+        alt={
+          pa
+            ? "ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਦੇ ਪਾਇਲਟ ਖੇਤਰ ਦਾ ਚਿੱਤਰ"
+            : "Illustrated pilot area around Samrala, Khanna, Payal and Doraha"
+        }
+      />
+      <figcaption>
+        {pa
+          ? "ਪਾਇਲਟ ਖੇਤਰ ਦਾ ਚਿੱਤਰ। ਸੇਵਾ ਲਈ ਪਤੇ ਦੀ ਜਾਂਚ ਲਾਜ਼ਮੀ ਹੈ।"
+          : "Illustrated pilot coverage. Service eligibility is confirmed by address."}
+      </figcaption>
+    </figure>
+  );
+  if (!collapsible) return figure;
+  return (
+    <details>
+      <summary>{pa ? "ਪਾਇਲਟ ਸੇਵਾ ਖੇਤਰ ਵੇਖੋ" : "View pilot coverage"}</summary>
+      {figure}
+    </details>
+  );
+}
+
 export function PilotLanding({
   pa,
   openAuth,
@@ -228,7 +264,7 @@ export function PilotLanding({
             )}
           </p>
         </div>
-        <CoverageMap pa={pa} />
+        <CoverageReference pa={pa} />
       </section>
       <section
         id="pilot-provider"
@@ -247,6 +283,9 @@ export function PilotLanding({
           </p>
         </div>
         <div>
+          <a className="text-action" href="#pilot-coverage">
+            {t("Check the pilot coverage area", "ਪਾਇਲਟ ਸੇਵਾ ਖੇਤਰ ਵੇਖੋ")}
+          </a>
           <button
             className="pilot-cta"
             onClick={() => openAuth(undefined, true)}

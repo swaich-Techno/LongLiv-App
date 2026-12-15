@@ -12,6 +12,45 @@ export const origin = "https://longliv-assist-v12.vercel.app";
 export const callback = origin + "/auth/callback";
 export const verifierCookie = "__Host-ll120_flow";
 export const pendingCookie = "__Host-ll120_google";
+export const mfaCookie = "__Host-ll120_mfa";
+export const mfaLifetime = 300;
+
+export type ManagementRole = "admin" | "super";
+export type PendingGrant = {
+  method: "password" | "google";
+  role: ManagementRole;
+  token: string;
+  expires: number;
+};
+
+export function isManagementRole(role: unknown): role is ManagementRole {
+  return role === "admin" || role === "super";
+}
+
+export function managementSeed(role: ManagementRole) {
+  try {
+    const value = JSON.parse(process.env.LONG_LIV_FACTORS || "{}")?.[role];
+    return typeof value === "string" && /^[A-Z2-7]{32}$/.test(value)
+      ? value
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function newMfaGrant(
+  method: PendingGrant["method"],
+  role: ManagementRole,
+  token: string,
+) {
+  const grant: PendingGrant = {
+    method,
+    role,
+    token,
+    expires: Date.now() + mfaLifetime * 1000,
+  };
+  return seal(grant, mfaCookie);
+}
 export const recoveryCookie = "__Host-ll120_recovery";
 const verifierKey = "ll120-pkce-code-verifier";
 
@@ -74,7 +113,7 @@ function cookieKey() {
 }
 
 export function seal(
-  value: Flow | { token: string; expires: number },
+  value: Flow | PendingGrant | { token: string; expires: number },
   type: string,
 ) {
   const iv = randomBytes(12);
@@ -142,7 +181,11 @@ export async function startGoogle(redirectTo: string) {
   const flow = pkce();
   const { data, error } = await flow.sdk.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo, skipBrowserRedirect: true },
+    options: {
+      redirectTo,
+      skipBrowserRedirect: true,
+      queryParams: { prompt: "select_account" },
+    },
   });
   const verifier = flow.verifier();
   if (error || !data.url || !verifier)
@@ -221,19 +264,17 @@ export async function grantGoogle(
   token: string,
   management: boolean,
   otp: string,
+  knownRole?: string,
 ) {
-  const role = await googleRole(token, management);
+  const role = knownRole ?? (await googleRole(token, management));
   if (
-    (role === "admin" || role === "super") !== management ||
-    ["denied", "pending"].includes(role)
+    isManagementRole(role) !== management ||
+    !["client", "provider", "admin", "super"].includes(role)
   ) {
     throw new Error("Google workspace access requires approval");
   }
-  const step = management
-    ? validStep(
-        JSON.parse(process.env.LONG_LIV_FACTORS || "{}")[role] || "",
-        otp,
-      )
+  const step = isManagementRole(role)
+    ? validStep(managementSeed(role) ?? "", otp)
     : null;
   if (management && step === null)
     throw new Error("Check your authenticator code");

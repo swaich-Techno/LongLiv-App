@@ -13,8 +13,8 @@ android {
         applicationId="in.longliv.v1"
         minSdk=28
         targetSdk=36
-        versionCode=120
-        versionName="1.2"
+        versionCode=121
+        versionName="1.2.1"
         val api = providers.gradleProperty("longlivUrl").getOrElse("https://longliv-assist-v12.vercel.app")
         require(api.isEmpty() || api.matches(Regex("https://[a-z0-9.-]+")))
         buildConfigField("String","ENDPOINT","\"$api\"")

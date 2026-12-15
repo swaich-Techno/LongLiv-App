@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CoverageReference } from "./landing";
 import { Localized } from "../locale/translate";
 
 type Row = Record<string, any>;
@@ -430,6 +431,7 @@ export function PlaceWorkspace({
           <p>
             {data.coverage.localities.map((item: Row) => item.name).join(" · ")}
           </p>
+          <CoverageReference pa={pa} collapsible={manager} />
           {manager && <OperationsMap data={data} />}
         </article>
         {!manager && (

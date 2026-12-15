@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
@@ -97,33 +99,52 @@ class Model(private val app:Application):AndroidViewModel(app){
     var offline by mutableStateOf(false)
     var lastReadError by mutableStateOf(false)
     var workspace by mutableStateOf("client")
-    var googleCode by mutableStateOf("")
+    var mfaRequired by mutableStateOf(false)
+        private set
+    private var mfaChallenge = ""
     var adminIdentities by mutableStateOf<JSONObject?>(null)
     var guestAuthOpen by mutableStateOf(false)
     var selectedService by mutableStateOf<String?>(null)
     fun t(en:String,punjabi:String)=if(pa)punjabi else en
-    fun clear(){stopSharing(app);session.clear();data=null;adminIdentities=null;note=""}
+    fun cancelMfa(){
+        mfaRequired=false
+        mfaChallenge=""
+        note=""
+    }
+    fun clear(){
+        stopSharing(app)
+        session.clear()
+        session.clear("google_verifier")
+        data=null
+        adminIdentities=null
+        cancelMfa()
+    }
     fun beginGoogle(open: (String)->Unit){
+        cancelMfa()
         call("oauth_native_begin"){result->
             session.save(result.getString("verifier"),"google_verifier")
             open(result.getString("url"))
         }
     }
     fun callback(uri:Uri?){
-        val path=if(management)"/auth/android/management" else "/auth/android/assist"
-        if(uri?.scheme!="https"||uri.host!="longliv-assist-v12.vercel.app"||uri.path!=path)return
-        guestAuthOpen=true
-        googleCode=uri.getQueryParameter("code").orEmpty()
-        if(googleCode.isEmpty()){session.clear("google_verifier");note="Google sign-in cancelled";return}
-        if(!management)finishGoogle("")
+        val path=if(management) "/auth/android/management" else "/auth/android/assist"
+        if(uri?.scheme!="https"||uri.host!=Uri.parse(BuildConfig.ENDPOINT).host||uri.path!=path)return
+        viewModelScope.launch{
+            while(busy)delay(100)
+            val verifier=session.token("google_verifier")
+            if(verifier.isBlank())return@launch
+            session.clear("google_verifier")
+            guestAuthOpen=true
+            val code=uri.getQueryParameter("code").orEmpty()
+            if(code.isEmpty()){
+                note=t("Google sign-in was cancelled.","ਗੂਗਲ ਸਾਈਨ ਇਨ ਰੱਦ ਹੋ ਗਿਆ ਹੈ।")
+                return@launch
+            }
+            call("oauth_native_finish",json("code" to code,"verifier" to verifier))
+        }
     }
-    fun finishGoogle(otp:String){
-        val verifier=session.token("google_verifier")
-        if(verifier.isBlank()||googleCode.isBlank()){note="Start Google sign-in again";return}
-        val code=googleCode
-        googleCode=""
-        session.clear("google_verifier")
-        call("oauth_native_finish",json("code" to code,"verifier" to verifier,"otp" to otp))
+    fun verifyMfa(otp:String){
+        if(mfaChallenge.isNotBlank())call("mfa_verify",json("challenge" to mfaChallenge,"otp" to otp.trim()))
     }
     init{Punjabi.load(app);if(session.token().isNotBlank())call("read")}
     fun call(op:String,d:JSONObject=json(),success:(JSONObject)->Unit={}){
@@ -142,8 +163,18 @@ class Model(private val app:Application):AndroidViewModel(app){
                 val result=send(op,d,session.token(),workspace)
                 offline=false
                 if(lastReadError){note="";lastReadError=false}
-                if(op in listOf("login","oauth_native_finish"))try{session.save(result.getString("token"))}catch(e:Exception){
-                    session.clear();throw Rejected(401,"Lock failed. Sign in again.")
+                if(result.optBoolean("mfaRequired")){
+                    mfaChallenge=result.getString("challenge")
+                    mfaRequired=true
+                    return@launch
+                }
+                val authorizedToken=result.optString("token")
+                if(authorizedToken.isNotBlank())try{
+                    session.save(authorizedToken)
+                    cancelMfa()
+                }catch(e:Exception){
+                    session.clear()
+                    throw Rejected(401,"Lock failed. Sign in again.")
                 }
                 if(op=="revoke")clear()
                 if(result.has("identityAdmin"))adminIdentities=result.optJSONObject("identityAdmin")
@@ -154,7 +185,7 @@ class Model(private val app:Application):AndroidViewModel(app){
                 success(result)
             }catch(e:Exception){
                 if(e is CancellationException)throw e
-                if(e is Rejected && e.status in listOf(401,403))clear()
+                if(e is Rejected && e.status in listOf(401,403) && !(op=="mfa_verify" && e.status==401))clear()
                 offline=e !is Rejected || e.status>=500
                 lastReadError=op=="read"
                 note=if(e is Rejected)e.message.orEmpty() else "Connection failed. Refresh to check the result."
@@ -230,6 +261,31 @@ class MainActivity:ComponentActivity(){
 @Composable fun Choices(items:List<String>,selected:String,change:(String)->Unit){
     Column{items.forEach {item-> FilterChip(selected==item,{change(item)},{Copy(item)}) }}
 }
+@Composable
+fun CoverageArtwork(vm:Model){
+    Image(
+        painterResource(R.drawable.brand_coverage),
+        contentDescription=vm.t("Illustrated pilot area around Samrala, Khanna, Payal and Doraha","ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਦੇ ਪਾਇਲਟ ਖੇਤਰ ਦਾ ਚਿੱਤਰ"),
+        modifier=Modifier.fillMaxWidth().aspectRatio(4f/3f),
+    )
+    Copy(vm.t("We confirm service eligibility by address.","ਸੇਵਾ ਲਈ ਪਤੇ ਦੀ ਜਾਂਚ ਲਾਜ਼ਮੀ ਹੈ।"))
+}
+
+@Composable
+fun GoogleButton(enabled:Boolean,label:String,onClick:()->Unit){
+    OutlinedButton(
+        onClick=onClick,enabled=enabled,shape=MaterialTheme.shapes.small,
+        modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),
+        contentPadding=PaddingValues(horizontal=14.dp,vertical=10.dp),
+        colors=ButtonDefaults.outlinedButtonColors(containerColor=Color.White,contentColor=Color(0xFF1F1F1)),
+    ){
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){
+            Image(painterResource(R.drawable.google_sign_in),contentDescription=null,modifier=Modifier.size(20.dp))
+            Copy(label)
+        }
+    }
+}
+
 @Composable fun Shell(vm:Model=viewModel(),link:Uri?=null){
     val context=androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(link){vm.callback(link)}
@@ -238,8 +294,14 @@ class MainActivity:ComponentActivity(){
     CompositionLocalProvider(LocalLanguage provides vm.pa){
     Surface(Modifier.fillMaxSize()){
         Column(Modifier.safeDrawingPadding().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
-            Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
-                Copy(if(management)vm.t("LL Management","ਐੱਲਐੱਲ ਪ੍ਰਬੰਧਨ") else vm.t("LongLiv Assist","ਲੌਂਗਲਿਵ ਅਸਿਸਟ"),style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.primary,modifier=Modifier.padding(top=8.dp))
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
+                Image(painterResource(R.drawable.brand_icon),contentDescription=null,modifier=Modifier.size(36.dp))
+                Image(
+                    painterResource(R.drawable.brand_wordmark),
+                    contentDescription=if(management) "LL Management" else "LongLiv Assist",
+                    modifier=Modifier.weight(1f).height(48.dp).padding(horizontal=6.dp),
+                    alignment=Alignment.CenterStart,
+                )
                 TextButton(onClick={vm.language()}){Copy(vm.t("ਪੰਜਾਬੀ","English"))}
             }
             if(management || state!=null) Copy(
@@ -260,18 +322,22 @@ class MainActivity:ComponentActivity(){
                             vm.workspace = if(provider) "provider" else "client"
                             vm.guestAuthOpen = true
                         }
-                    } else Tile{
+                    }else if(management&&vm.mfaRequired){
+                        Tile{
+                            Title(vm.t("Verify authenticator","ਪ੍ਰਮਾਣਕ ਕੋਡ ਤਸਦੀਕ ਕਰੋ"))
+                            val otp=Field(vm.t("Authenticator code","ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ"),hide=true)
+                            Action(vm.t("Verify","ਤਸਦੀਕ ਕਰੋ")){vm.verifyMfa(otp)}
+                            TextButton(onClick={vm.cancelMfa()}){Copy(vm.t("Back to sign in","ਸਾਈਨ ਇਨ ਵੱਲ ਵਾਪਸ ਜਾਓ"))}
+                        }
+                    }else Tile{
                         Title(if(management)vm.t("Partner access","ਭਾਈਵਾਲਾਂ ਲਈ") else vm.t("Everyday support.","ਹਰ ਰੋਜ਼ ਸਹਾਇਤਾ।"))
                         vm.selectedService?.let { Copy(vm.t("Selected service", "ਚੁਣੀ ਹੋਈ ਸੇਵਾ")+" · "+it) }
                         val email=Field(vm.t("Email","ਈਮੇਲ"))
                         val password=Field(vm.t("Password","ਪਾਸਵਰਡ"),hide=true)
-                        val otp=if(management) Field(vm.t("Authenticator code","ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ"),hide=true) else ""
-                        val credentials=json("email" to email.trim(),"password" to password,"otp" to otp.trim())
-                        if(management&&vm.googleCode.isNotEmpty()){
-                            Action(vm.t("Verify authenticator","ਪ੍ਰਮਾਣਕ ਕੋਡ ਤਸਦੀਕ ਕਰੋ")){vm.finishGoogle(otp)}
-                        }else Action(vm.t("Sign in","ਸਾਈਨ ਇਨ")){vm.call("login",credentials)}
-                        Action(vm.t("Continue with Google","ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")){vm.beginGoogle(::openUrl)}
-                        Registration(vm,credentials)
+                        val credentials=json("email" to email.trim(),"password" to password)
+                        Action(vm.t("Sign in","ਸਾਈਨ ਇਨ")){vm.call("login",credentials)}
+                        GoogleButton(!vm.busy,vm.t("Continue with Google","ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")){vm.beginGoogle(::openUrl)}
+                        if(!management)Registration(vm,credentials)
                         TextButton(onClick={openUrl(BuildConfig.ENDPOINT+(if(management)"/management" else "/")+"?auth=recover")}){
                             Copy(vm.t("Forgot password?","ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?"))
                         }

@@ -67,6 +67,7 @@ import org.json.JSONObject
     val area=data.getJSONObject("coverage")
     val nearby=area.rows("localities")
     Title("Service coverage")
+    CoverageArtwork(vm)
     Copy(area.getString("name")+" · "+area.getInt("radius_metres")/1000+" km · "+area.getString("status"))
     Copy(nearby.joinToString(" · "){it.getString("name")})
     data.rows("places").filter{it.isNull("checked")}.forEach{row->Tile{

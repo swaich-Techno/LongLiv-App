@@ -26,7 +26,7 @@ import {
   PayoutWorkspace,
   PlaceWorkspace,
 } from "./pilot/workspaces";
-import { CoverageMap, PilotLanding } from "./pilot/landing";
+import { CoverageMap, CoverageReference, PilotLanding } from "./pilot/landing";
 import { skills, allowed } from "./skills";
 type Row = Record<string, any>;
 const money = (n: number) =>
@@ -135,6 +135,7 @@ export default function Portal({ management: m }: { management: boolean }) {
           I(undefined);
           A("");
         }
+        if (op === "mfa_verify" && response.status === 403) M("login");
         if (!quiet || info || response.status === 503) E(payload.error);
         return;
       }
@@ -159,13 +160,25 @@ export default function Portal({ management: m }: { management: boolean }) {
         if (payload.notice) E(payload.notice);
         return;
       }
+      if (typeof payload.mfaRequired === "boolean") {
+        M(payload.mfaRequired ? "mfa_verify" : "login");
+        if (op === "mfa_status" && !payload.mfaRequired)
+          E(
+            t(
+              "Verification expired. Sign in again.",
+              "ਤਸਦੀਕ ਦੀ ਮਿਆਦ ਮੁੱਕ ਗਈ ਹੈ। ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।",
+            ),
+          );
+        return;
+      }
       if (payload.notice) {
         M("login");
         E(payload.notice);
         return;
       }
       I(payload);
-      if (!quiet && op !== "login") E(t("Saved", "ਸੰਭਾਲਿਆ"));
+      if (!quiet && op !== "login" && op !== "mfa_verify")
+        E(t("Saved", "ਸੰਭਾਲਿਆ"));
       if (op === "book") G("Bookings");
     } catch {
       E(
@@ -187,30 +200,60 @@ export default function Portal({ management: m }: { management: boolean }) {
     if (prior && list.includes(prior)) S(prior);
     if (prompt) {
       history.replaceState({}, "", location.pathname);
-      if (prompt === "otp" || prompt === "reset" || prompt === "recover") {
-        M(
-          prompt === "otp"
-            ? "oauth_otp"
-            : prompt === "reset"
-              ? "password"
-              : "reset",
-        );
+      if (prompt === "otp" && m) {
+        setAuthOpen(true);
+        void api("mfa_status");
+        return;
+      }
+      if (prompt === "reset" || prompt === "recover") {
+        M(prompt === "reset" ? "password" : "reset");
         setAuthOpen(true);
         return;
       }
       if (prompt !== "signed-in") {
         setAuthOpen(true);
+        const messages: Record<string, string> = {
+          approval: t(
+            "Google identity submitted. Wait for Super Admin approval.",
+            "ਗੂਗਲ ਪਛਾਣ ਭੇਜ ਦਿੱਤੀ ਹੈ। ਮੁੱਖ ਪ੍ਰਬੰਧਕ ਦੀ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰੋ।",
+          ),
+          cancelled: t(
+            "Google sign-in was cancelled. You can try again.",
+            "ਗੂਗਲ ਸਾਈਨ ਇਨ ਰੱਦ ਹੋ ਗਿਆ ਹੈ। ਤੁਸੀਂ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰ ਸਕਦੇ ਹੋ।",
+          ),
+          denied: t(
+            "This Google account does not have access to LongLiv. Check the account you selected.",
+            "ਇਸ ਗੂਗਲ ਖਾਤੇ ਕੋਲ ਲੌਂਗਲਿਵ ਦੀ ਪਹੁੰਚ ਨਹੀਂ ਹੈ। ਚੁਣਿਆ ਖਾਤਾ ਜਾਂਚੋ।",
+          ),
+          expired: t(
+            "The sign-in link expired or opened in another browser. Start again in this browser.",
+            "ਲਿੰਕ ਦੀ ਮਿਆਦ ਮੁੱਕ ਗਈ ਹੈ ਜਾਂ ਇਹ ਕਿਸੇ ਹੋਰ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਖੁੱਲ੍ਹਿਆ ਹੈ। ਇਸੇ ਬ੍ਰਾਊਜ਼ਰ ਤੋਂ ਦੁਬਾਰਾ ਸ਼ੁਰੂ ਕਰੋ।",
+          ),
+          "mfa-setup": t(
+            "Authenticator setup is unavailable. Contact your administrator.",
+            "ਪ੍ਰਮਾਣਕ ਸੈਟਅੱਪ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਆਪਣੇ ਪ੍ਰਬੰਧਕ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।",
+          ),
+          "app-link": t(
+            "Android did not open the app. Enable supported links in its app settings and try again, or sign in here.",
+            "ਐਂਡਰਾਇਡ ਨੇ ਐਪ ਨਹੀਂ ਖੋਲ੍ਹੀ। ਐਪ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਸਮਰਥਿਤ ਲਿੰਕ ਚਾਲੂ ਕਰੋ ਜਾਂ ਇੱਥੇ ਸਾਈਨ ਇਨ ਕਰੋ।",
+          ),
+          retry: t(
+            "Too many sign-in attempts. Wait a few minutes and try again.",
+            "ਸਾਈਨ ਇਨ ਦੀਆਂ ਬਹੁਤ ਕੋਸ਼ਿਸ਼ਾਂ ਹੋ ਗਈਆਂ ਹਨ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+          ),
+          unavailable: t(
+            "Google sign-in is temporarily unavailable. Try again or sign in by email.",
+            "ਗੂਗਲ ਸਾਈਨ ਇਨ ਹਾਲੇ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਈਮੇਲ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ।",
+          ),
+        };
         E(
-          prompt === "approval"
-            ? t(
-                "Google identity submitted. Wait for Super Admin approval.",
-                "ਗੂਗਲ ਪਛਾਣ ਭੇਜ ਦਿੱਤੀ ਹੈ। ਮੁੱਖ ਪ੍ਰਬੰਧਕ ਦੀ ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਕਰੋ।",
-              )
-            : t(
-                "Google sign-in did not finish. Try again or sign in by email.",
-                "ਗੂਗਲ ਸਾਈਨ ਇਨ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਈਮੇਲ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ।",
-              ),
+          messages[prompt] ||
+            t(
+              "Sign-in did not finish. Start again.",
+              "ਸਾਈਨ ਇਨ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ। ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ।",
+            ),
         );
+        return;
       }
     }
     const hash = new URLSearchParams(location.hash.slice(1));
@@ -1440,7 +1483,7 @@ export default function Portal({ management: m }: { management: boolean }) {
       void api("admin_control", { id, value });
   };
   const action: Row = {
-    oauth_otp: t("Verify authenticator", "ਪ੍ਰਮਾਣਕ ਕੋਡ ਤਸਦੀਕ ਕਰੋ"),
+    mfa_verify: t("Verify authenticator", "ਪ੍ਰਮਾਣਕ ਕੋਡ ਤਸਦੀਕ ਕਰੋ"),
     login: t("Sign in", "ਸਾਈਨ ਇਨ"),
     register: t("Create account", "ਖਾਤਾ ਬਣਾਓ"),
     reset: t("Send reset link", "ਲਿੰਕ ਭੇਜੋ"),
@@ -1453,10 +1496,28 @@ export default function Portal({ management: m }: { management: boolean }) {
           {t("Skip to content", "ਸਿੱਧੇ ਸਮੱਗਰੀ ਤੇ ਜਾਓ")}
         </a>
         <header>
-          <strong>
-            <span>{m ? <ShieldCheck /> : <HeartHandshake />}</span>
-            {m ? "LL" : "LongLiv"} <em>{m ? "Management" : "Assist"}</em>
-          </strong>
+          <a
+            className="brand-lockup"
+            href={m ? "/management" : "/"}
+            aria-label={m ? "LL Management home" : "LongLiv Assist home"}
+          >
+            <img
+              className="brand-symbol"
+              src={
+                m ? "/brand/management-icon.webp" : "/brand/assist-icon.webp"
+              }
+              alt=""
+            />
+            <img
+              className="brand-wordmark"
+              src={
+                m
+                  ? "/brand/management-wordmark.webp"
+                  : "/brand/assist-wordmark.webp"
+              }
+              alt={m ? "LL Management" : "LongLiv Assist"}
+            />
+          </a>
           <div className="row">
             <button className="light" onClick={() => P(!pa)}>
               {pa ? "English" : "ਪੰਜਾਬੀ"}
@@ -1535,13 +1596,24 @@ export default function Portal({ management: m }: { management: boolean }) {
                       ))}
                     </div>
                   )}
+                  {mode === "mfa_verify" && (
+                    <p>
+                      {t(
+                        "Enter the six-digit code from your authenticator app.",
+                        "ਆਪਣੀ ਪ੍ਰਮਾਣਕ ਐਪ ਤੋਂ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ ਭਰੋ।",
+                      )}
+                    </p>
+                  )}
+                  {mode === "register" && workspace === "provider" && (
+                    <CoverageReference pa={pa} collapsible />
+                  )}
                   {form(
                     mode,
                     <>
                       {mode !== "password" &&
-                        mode !== "oauth_otp" &&
+                        mode !== "mfa_verify" &&
                         field("email", t("Email", "ਈਮੇਲ"), "email")}
-                      {m && ["login", "oauth_otp"].includes(mode) && (
+                      {m && mode === "mfa_verify" && (
                         <label>
                           {t("Authenticator code", "ਪ੍ਰਮਾਣਕ ਐਪ ਦਾ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ")}
                           <input
@@ -1551,11 +1623,12 @@ export default function Portal({ management: m }: { management: boolean }) {
                             required
                             pattern="[0-9]{6}"
                             maxLength={6}
+                            autoFocus
                           />
                         </label>
                       )}
                       {mode !== "reset" &&
-                        mode !== "oauth_otp" &&
+                        mode !== "mfa_verify" &&
                         field(
                           "password",
                           t("Password", "ਪਾਸਵਰਡ") +
@@ -1572,8 +1645,16 @@ export default function Portal({ management: m }: { management: boolean }) {
                         name="workspace"
                         value={m ? "management" : "public"}
                       />
-                      <button className="light">
-                        {t("Continue with Google", "ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")}
+                      <button className="google-sign-in" disabled={busy}>
+                        <img
+                          src="/brand/google.svg"
+                          width={20}
+                          height={20}
+                          alt=""
+                        />
+                        <span>
+                          {t("Continue with Google", "ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")}
+                        </span>
                       </button>
                     </form>
                   )}
@@ -1598,8 +1679,17 @@ export default function Portal({ management: m }: { management: boolean }) {
                         </button>
                       </>
                     ) : (
-                      <button className="link" onClick={() => M("login")}>
-                        {action.login}
+                      <button
+                        className="link"
+                        onClick={() =>
+                          mode === "mfa_verify"
+                            ? void api("mfa_cancel")
+                            : M("login")
+                        }
+                      >
+                        {mode === "mfa_verify"
+                          ? t("Back to sign in", "ਸਾਈਨ ਇਨ ਵੱਲ ਵਾਪਸ ਜਾਓ")
+                          : action.login}
                       </button>
                     )}
                   </div>

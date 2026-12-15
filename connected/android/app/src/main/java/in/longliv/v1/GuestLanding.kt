@@ -40,7 +40,7 @@ fun GuestLanding(vm: Model, openSignIn: (String?, Boolean) -> Unit) {
                 }
                 Tile {
                     Title(vm.t("Central Punjab pilot area", "ਕੇਂਦਰੀ ਪੰਜਾਬ ਦਾ ਪਾਇਲਟ ਖੇਤਰ"))
-                    Copy(vm.t("Samrala · Khanna · Payal · Doraha", "ਸਮਰਾਲਾ · ਖੰਨਾ · ਪਾਇਲ · ਦੋਰਾਹਾ"))
+                    CoverageArtwork(vm)
                 }
             }
             "Services" -> for (index in 0 until services.length()) {
