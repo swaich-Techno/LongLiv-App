@@ -66,14 +66,22 @@ async function factorRequest(token: string, path: string, data: object) {
 }
 
 export async function enrollFactor(token: string) {
-  const factor = await factorRequest(token, "", { factor_type: "totp" });
+  const factor = await factorRequest(token, "", {
+    factor_type: "totp",
+    issuer: "LongLiv",
+  });
+  const image = factor.totp?.qr_code;
   if (
     typeof factor.id !== "string" ||
-    typeof factor.totp?.qr_code !== "string" ||
-    !factor.totp.qr_code.startsWith("data:image/svg+xml")
+    typeof image !== "string" ||
+    !image.trimStart().startsWith("<svg")
   )
     throw new Error("Authenticator setup is unavailable");
-  return { id: factor.id, qrCode: factor.totp.qr_code };
+  return {
+    id: factor.id,
+    qrCode:
+      "data:image/svg+xml;base64," + Buffer.from(image).toString("base64"),
+  };
 }
 
 export async function verifyManagedFactor(

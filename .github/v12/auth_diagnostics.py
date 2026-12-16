@@ -39,6 +39,11 @@ print("AUTH current limiter state", sql("""select count(*) filter (where attempt
  count(*) filter (where attempts>=5 and started>now()-interval '1 day') as recent_threshold_buckets
  from ll120.login_rate_limits"""), flush=True)
 
+print("AUTH database audit events", sql("""select payload->>'action' as action,count(*) as count
+ from auth.audit_log_entries where created_at>now()-interval '1 day'
+ and payload->>'action' in ('login','logout','user_signedup','user_recovery_requested','user_confirmation_requested','user_modified','totp_factor_enrolled')
+ group by 1 order by 1"""), flush=True)
+
 end = datetime.now(timezone.utc)
 start = end - timedelta(days=1)
 try:

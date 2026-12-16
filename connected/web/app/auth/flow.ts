@@ -64,7 +64,9 @@ export function newMfaGrant(
     role,
     token,
     managed,
-    expires: Date.now() + mfaLifetime * 1000,
+    expires:
+      Date.now() +
+      (method === "password" && !managed ? 110 : mfaLifetime) * 1000,
   };
   return seal(grant, mfaCookie);
 }
