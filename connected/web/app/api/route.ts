@@ -3,7 +3,7 @@ import {
   grantGoogle,
   googleRole,
   isManagementRole,
-  limitGoogle,
+  authEvent,
   managementSeed,
   mfaCookie,
   mfaLifetime,
@@ -18,6 +18,7 @@ import {
   withToken,
   type PendingGrant,
 } from "../auth/flow";
+import { authLimit, retryMessage } from "../auth/limits";
 import { validStep } from "./totp";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
@@ -39,6 +40,14 @@ export async function POST(req: NextRequest) {
     NextResponse.json(
       { error },
       { status, headers: { "Cache-Control": "no-store" } },
+    );
+  const throttled = (wait: number) =>
+    NextResponse.json(
+      { error: retryMessage(wait) },
+      {
+        status: 429,
+        headers: { "Cache-Control": "no-store", "Retry-After": String(wait) },
+      },
     );
   if (!url || !key || !secret)
     return fail("Staging connection unavailable", 503);
@@ -140,8 +149,8 @@ export async function POST(req: NextRequest) {
         !managementSeed(grant.role)
       )
         return fail("Verification expired or unavailable. Sign in again.", 403);
-      const wait = await limitGoogle(req, "mfa-verify", grant.role);
-      if (wait > 0) return fail("Please wait before trying again", 429);
+      const wait = await authLimit(req, "factor", grant.role);
+      if (wait > 0) return throttled(wait);
       const otp = String(d.otp || "").trim();
       const step = validStep(managementSeed(grant.role) ?? "", otp);
       if (step === null) return fail("Check your authenticator code", 401);
@@ -166,9 +175,7 @@ export async function POST(req: NextRequest) {
         }
         const response = session(grant.token, data);
         setCookie(response, mfaCookie, "", 0);
-        await limitGoogle(req, "mfa-verify", grant.role, true).catch(
-          () => undefined,
-        );
+        await authLimit(req, "factor", grant.role, true).catch(() => undefined);
         return response;
       } catch (error) {
         if (
@@ -180,8 +187,8 @@ export async function POST(req: NextRequest) {
       }
     }
     if (isPilot && op === "oauth_native_begin" && native === true) {
-      const wait = await limitGoogle(req, "oauth-start");
-      if (wait > 0) return fail("Please wait before trying again", 429);
+      const wait = await authLimit(req, "google_start");
+      if (wait > 0) return throttled(wait);
       const flow = await startGoogle(
         pilotOrigin +
           "/auth/android/" +
@@ -196,8 +203,8 @@ export async function POST(req: NextRequest) {
       ((op === "oauth_otp" && management === true && !native) ||
         (op === "oauth_native_finish" && native === true))
     ) {
-      const wait = await limitGoogle(req, op);
-      if (wait > 0) return fail("Please wait before trying again", 429);
+      const wait = await authLimit(req, "google_finish");
+      if (wait > 0) return throttled(wait);
       try {
         const staged =
           op === "oauth_otp"
@@ -297,23 +304,46 @@ export async function POST(req: NextRequest) {
         hash("pair:" + ip + ":" + email),
         hash("network:" + ip),
       ];
-      const { data: wait, error } = await admin.rpc(`${scope}_gateway_limit`, {
-        proof: gateway,
-        keys,
-        success: false,
-      });
-      if (error || typeof wait !== "number")
-        return fail("Login protection unavailable", 503);
-      if (wait > 0)
-        return NextResponse.json(
-          { error: "Please retry in " + wait + " seconds" },
-          { status: 429, headers: { "Retry-After": String(wait) } },
+      const recoveryNotice = () =>
+        NextResponse.json(
+          {
+            notice: "If an eligible account exists, a reset link will be sent.",
+          },
+          { headers: { "Cache-Control": "no-store" } },
         );
+      const operation =
+        op === "login" ? "password" : op === "register" ? "signup" : "recovery";
+      const limitLogin = async (successful = false) => {
+        if (isPilot) return authLimit(req, operation, email, successful);
+        const { data, error } = await admin.rpc(`${scope}_gateway_limit`, {
+          proof: gateway,
+          keys,
+          success: successful,
+        });
+        if (error || typeof data !== "number")
+          throw new Error("Login protection unavailable");
+        return data;
+      };
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
+        return op === "reset"
+          ? recoveryNotice()
+          : fail("Enter a valid email address");
+      let wait;
+      try {
+        wait = await limitLogin();
+      } catch {
+        return fail("Login protection unavailable", 503);
+      }
+      if (wait > 0) {
+        authEvent(operation, "gateway_throttled");
+        return op === "reset" ? recoveryNotice() : throttled(wait);
+      }
       if (op === "register") {
         if (
           management ||
           !["client", "provider"].includes(workspace) ||
-          password.length < 12
+          password.length < 12 ||
+          password.length > 128
         )
           return fail("Use a public workspace and 12+ character password");
         const { error } = await auth.signUp({
@@ -324,16 +354,19 @@ export async function POST(req: NextRequest) {
             emailRedirectTo: redirect,
           },
         });
+        if (error) authEvent("signup", error.code);
         return error
-          ? fail("Please check registration details.")
+          ? fail(
+              error.code === "over_email_send_rate_limit"
+                ? "Verification email is temporarily limited. Try again later."
+                : "Please check registration details.",
+            )
           : NextResponse.json({
               notice: "Check your email to verify your account.",
             });
       }
       if (op === "reset") {
-        const res = NextResponse.json({
-          notice: "If an eligible account exists, a reset link will be sent.",
-        });
+        const res = recoveryNotice();
         if (isPilot) await recover(email, management === true, res);
         else await auth.resetPasswordForEmail(email, { redirectTo: redirect });
         return res;
@@ -342,20 +375,18 @@ export async function POST(req: NextRequest) {
         email,
         password,
       });
-      if (bad || !data.session)
+      if (bad || !data.session) {
+        authEvent("password", bad?.code);
         return fail("Check email, verification and password", 401);
+      }
       jwt = data.session.access_token;
+      await limitLogin(true).catch(() => undefined);
       {
         const seat = data.user.app_metadata?.prototype_v11;
         const partner = isManagementRole(seat);
         if (isPilot && management === true && partner && d.otp === undefined) {
           if (!managementSeed(seat)) await auth.signOut({ scope: "local" });
-          else
-            await admin.rpc(`${scope}_gateway_limit`, {
-              proof: gateway,
-              keys,
-              success: true,
-            });
+
           return requiresMfa("password", seat, jwt);
         }
         const step = partner
@@ -376,11 +407,6 @@ export async function POST(req: NextRequest) {
             403,
           );
         }
-        await admin.rpc(`${scope}_gateway_limit`, {
-          proof: gateway,
-          keys,
-          success: true,
-        });
       }
     }
     if (!jwt) return fail("Sign in to continue", 401);

@@ -5,12 +5,21 @@ import {
   createHmac,
   randomBytes,
 } from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { validStep } from "../api/totp";
 
 export const origin = "https://longliv-assist-v12.vercel.app";
 export const callback = origin + "/auth/callback";
 export const verifierCookie = "__Host-ll120_flow";
+export const recoveryVerifierCookie = "__Host-ll120_recovery_flow";
+
+export function authEvent(operation: string, code: unknown) {
+  const category =
+    typeof code === "string" && /^[a-z0-9_]{1,60}$/.test(code)
+      ? code
+      : "unknown";
+  console.info("longliv_auth", operation, category);
+}
 export const pendingCookie = "__Host-ll120_google";
 export const mfaCookie = "__Host-ll120_mfa";
 export const mfaLifetime = 300;
@@ -199,22 +208,28 @@ export async function recover(
   res: NextResponse,
 ) {
   const flow = pkce();
-  await flow.sdk.auth.resetPasswordForEmail(email, { redirectTo: callback });
+  const { error } = await flow.sdk.auth.resetPasswordForEmail(email, {
+    redirectTo: origin + "/auth/recovery",
+  });
+  if (error) {
+    authEvent("recovery", error.code);
+    return;
+  }
   const verifier = flow.verifier();
   if (verifier)
     setCookie(
       res,
-      verifierCookie,
+      recoveryVerifierCookie,
       seal(
         {
           verifier,
           management,
           action: "recovery",
-          expires: Date.now() + 600000,
+          expires: Date.now() + 3600000,
         },
-        verifierCookie,
+        recoveryVerifierCookie,
       ),
-      600,
+      3600,
     );
 }
 
@@ -223,7 +238,10 @@ export async function exchange(code: string, verifier: string) {
     throw new Error("Invalid callback");
   const { data, error } =
     await pkce(verifier).sdk.auth.exchangeCodeForSession(code);
-  if (error || !data.session) throw new Error("Callback expired");
+  if (error || !data.session) {
+    authEvent("code_exchange", error?.code);
+    throw new Error("Callback expired");
+  }
   return {
     token: data.session.access_token,
     type:
@@ -239,29 +257,6 @@ export async function googleRole(token: string, management: boolean) {
   });
   if (error || typeof data !== "string")
     throw new Error("Google account could not be verified");
-  return data;
-}
-
-export async function limitGoogle(
-  req: NextRequest,
-  kind: string,
-  user = "",
-  success = false,
-) {
-  const ip = req.headers.get("x-real-ip") || "unknown";
-  const { proof } = settings();
-  const keys = [
-    kind + ":ip:" + ip,
-    kind + ":pair:" + ip + ":" + user,
-    kind + ":account:" + (user || ip),
-  ].map((k) => createHmac("sha256", proof).update(k).digest("hex"));
-  const { data, error } = await withToken().rpc("ll120_gateway_limit", {
-    proof,
-    keys,
-    success,
-  });
-  if (error || typeof data !== "number")
-    throw new Error("Login protection unavailable");
   return data;
 }
 

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import {
+  authEvent,
   exchange,
   googleRole,
   grantGoogle,
@@ -9,6 +10,7 @@ import {
   mfaLifetime,
   newMfaGrant,
   recoveryCookie,
+  recoveryVerifierCookie,
   seal,
   setCookie,
   status,
@@ -19,22 +21,31 @@ import {
 } from "../flow";
 
 export async function GET(req: NextRequest) {
-  const flow = unseal<Flow>(
-    req.cookies.get(verifierCookie)?.value,
-    verifierCookie,
-  );
+  const cookie =
+    req.nextUrl.pathname === "/auth/recovery"
+      ? recoveryVerifierCookie
+      : verifierCookie;
+  const flow = unseal<Flow>(req.cookies.get(cookie)?.value, cookie);
   const result = (name: string, management = flow?.management) => {
     const response = status(name, management);
-    setCookie(response, verifierCookie, "", 0);
+    setCookie(response, cookie, "", 0);
     return response;
   };
 
   const providerError = req.nextUrl.searchParams.get("error");
-  if (providerError)
+  if (providerError) {
+    authEvent(
+      "provider_callback",
+      req.nextUrl.searchParams.get("error_code") || providerError,
+    );
     return result(
       providerError === "access_denied" ? "cancelled" : "unavailable",
     );
-  if (!flow) return result("expired");
+  }
+  if (!flow) {
+    authEvent("callback", "missing_verifier");
+    return result("expired");
+  }
   let exchangeResult;
   try {
     exchangeResult = await exchange(
@@ -81,6 +92,7 @@ export async function GET(req: NextRequest) {
     setCookie(response, "ll120_public", token, 3600);
     return response;
   } catch {
+    authEvent("google", "workspace_grant_denied");
     return result("denied");
   }
 }

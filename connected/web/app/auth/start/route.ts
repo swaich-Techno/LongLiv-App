@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { authLimit } from "../limits";
 import {
   callback,
-  limitGoogle,
+  authEvent,
   seal,
   setCookie,
   startGoogle,
@@ -16,7 +17,7 @@ export async function POST(req: NextRequest) {
   try {
     const form = await req.formData();
     management = form.get("workspace") === "management";
-    if ((await limitGoogle(req, "oauth-start")) > 0)
+    if ((await authLimit(req, "google_start")) > 0)
       return status("retry", management);
     const flow = await startGoogle(callback);
     const res = NextResponse.redirect(flow.url, 303);
@@ -37,6 +38,7 @@ export async function POST(req: NextRequest) {
     );
     return res;
   } catch {
+    authEvent("google", "start_failed");
     return status("unavailable", management);
   }
 }
