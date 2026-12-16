@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { managedContext, verifiedFactor } from "../managed";
 import {
   authEvent,
   exchange,
@@ -70,6 +71,24 @@ export async function GET(req: NextRequest) {
 
   if (type === "recovery") return result("invalid");
   try {
+    const managed = await managedContext(token, true);
+    if (managed?.status === "approved") {
+      const factorId = await verifiedFactor(token);
+      const response = result("otp", true);
+      setCookie(
+        response,
+        mfaCookie,
+        newMfaGrant("google", managed.role, token, {
+          subject: managed.subject,
+          factorId,
+          enroll: !factorId,
+        }),
+        mfaLifetime,
+      );
+      return response;
+    }
+    if (managed)
+      return result(managed.status === "pending" ? "approval" : "denied", true);
     const role = await googleRole(token, flow.management);
     if (role === "pending") return result("approval", true);
     if (isManagementRole(role)) {

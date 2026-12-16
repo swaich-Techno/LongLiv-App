@@ -119,3 +119,16 @@ jobs:
         env:
           PYTHONPATH: .github/longliv
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  management-repair:
+    if: github.repository == 'swaich-Techno/LongLiv-App' && contains(github.event.head_commit.message,'[management repair]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test and install verified management identities and financial separation
+        run: python3 .github/v12/management_repair.py
+        env:
+          PYTHONPATH: .github/longliv
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}

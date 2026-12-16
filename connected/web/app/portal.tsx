@@ -86,6 +86,7 @@ export default function Portal({ management: m }: { management: boolean }) {
     [service, S] = useState(""),
     [reply, A] = useState(""),
     [recovery, R] = useState("");
+  const [setupCode, setSetupCode] = useState("");
   const [identityAdmin, setIdentityAdmin] = useState<Row>();
   const [authOpen, setAuthOpen] = useState(false);
   const [bookingScope, setBookingScope] = useState("all");
@@ -160,8 +161,20 @@ export default function Portal({ management: m }: { management: boolean }) {
         if (payload.notice) E(payload.notice);
         return;
       }
+      if (payload.enrollment?.qrCode) {
+        setSetupCode(payload.enrollment.qrCode);
+        M("mfa_verify");
+        return;
+      }
       if (typeof payload.mfaRequired === "boolean") {
-        M(payload.mfaRequired ? "mfa_verify" : "login");
+        setSetupCode("");
+        M(
+          payload.setupRequired
+            ? "mfa_enroll"
+            : payload.mfaRequired
+              ? "mfa_verify"
+              : "login",
+        );
         if (op === "mfa_status" && !payload.mfaRequired)
           E(
             t(
@@ -177,6 +190,7 @@ export default function Portal({ management: m }: { management: boolean }) {
         return;
       }
       I(payload);
+      setSetupCode("");
       if (!quiet && op !== "login" && op !== "mfa_verify")
         E(t("Saved", "ਸੰਭਾਲਿਆ"));
       if (op === "book") G("Bookings");
@@ -368,14 +382,23 @@ export default function Portal({ management: m }: { management: boolean }) {
     provider = role === "provider",
     superuser = role === "super",
     p = info?.providers[0];
+  const financial = m && info?.me.operationalOnly !== true;
   const sections: any[] = [
     ["Home", t("Overview", "ਮੁੱਖ"), Leaf],
     ["Bookings", t("Bookings", "ਬੁਕਿੰਗਾਂ"), CalendarDays],
     ...(m
       ? [
           ["Team", t("Operations", "ਸੰਚਾਲਨ"), Users],
-          ["Finance", t("Finance", "ਵਿੱਤ"), Wallet],
-          ["Collections", t("UPI & closing", "ਯੂਪੀਆਈ ਅਤੇ ਹਿਸਾਬ"), ArrowLeftRight],
+          ...(financial
+            ? [
+                ["Finance", t("Finance", "ਵਿੱਤ"), Wallet],
+                [
+                  "Collections",
+                  t("UPI & closing", "ਯੂਪੀਆਈ ਅਤੇ ਹਿਸਾਬ"),
+                  ArrowLeftRight,
+                ],
+              ]
+            : []),
         ]
       : [["Profile", t("Profile", "ਪ੍ਰੋਫ਼ਾਈਲ"), Users]]),
     ["Support", t("Support", "ਸਹਾਇਤਾ"), MessageCircle],
@@ -384,7 +407,7 @@ export default function Portal({ management: m }: { management: boolean }) {
     ...(superuser ? [["System", t("System", "ਸਿਸਟਮ"), Settings]] : []),
   ];
   if (info?.pilot12) {
-    if (m || provider)
+    if (financial || provider)
       sections.push(["ProviderPayouts", t("Payouts", "ਅਦਾਇਗੀਆਂ"), Wallet]);
     if (m || client)
       sections.push(["Coverage", t("Coverage", "ਸੇਵਾ ਖੇਤਰ"), Users]);
@@ -903,7 +926,7 @@ export default function Portal({ management: m }: { management: boolean }) {
             </article>
           </>
         )}
-        {(page === "Home" || page === "Finance") && m && (
+        {(page === "Home" || page === "Finance") && financial && (
           <section aria-labelledby="finance-summary">
             <h2 id="finance-summary">{t("Financial summary", "ਵਿੱਤੀ ਸਾਰ")}</h2>
             <div className="surface-table">
@@ -926,7 +949,7 @@ export default function Portal({ management: m }: { management: boolean }) {
             </div>
           </section>
         )}
-        {page === "Collections" && m && (
+        {page === "Collections" && financial && (
           <Collections data={info} send={api} pa={pa} />
         )}
         {info.pilot12 && page === "ProviderPayouts" && (m || provider) && (
@@ -1234,7 +1257,7 @@ export default function Portal({ management: m }: { management: boolean }) {
             </div>
           </>
         )}
-        {page === "Finance" && (
+        {page === "Finance" && financial && (
           <>
             <a
               download="longliv-simulation.csv"
@@ -1424,7 +1447,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                 </button>
               )}
               {identityAdmin?.identities.map((entry: Row) => (
-                <div key={entry.subject}>
+                <div key={entry.subject || entry.email}>
                   <p>
                     <bdi translate="no">{entry.email}</bdi> · {entry.state}
                   </p>
@@ -1449,7 +1472,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                       Restore Admin identity
                     </button>
                   )}
-                  {entry.state !== "revoked" && (
+                  {entry.subject && entry.state !== "revoked" && (
                     <button
                       className="light"
                       onClick={() => identityAction(entry.subject, "revoke")}
@@ -1484,6 +1507,7 @@ export default function Portal({ management: m }: { management: boolean }) {
   };
   const action: Row = {
     mfa_verify: t("Verify authenticator", "ਪ੍ਰਮਾਣਕ ਕੋਡ ਤਸਦੀਕ ਕਰੋ"),
+    mfa_enroll: t("Set up your authenticator", "ਆਪਣਾ ਪ੍ਰਮਾਣਕ ਸੈੱਟ ਕਰੋ"),
     login: t("Sign in", "ਸਾਈਨ ਇਨ"),
     register: t("Create account", "ਖਾਤਾ ਬਣਾਓ"),
     reset: t("Send reset link", "ਲਿੰਕ ਭੇਜੋ"),
@@ -1596,6 +1620,33 @@ export default function Portal({ management: m }: { management: boolean }) {
                       ))}
                     </div>
                   )}
+                  {mode === "mfa_enroll" && (
+                    <p>
+                      {t(
+                        "Add a verification code in your authenticator app to finish management access.",
+                        "ਪ੍ਰਬੰਧਕੀ ਪਹੁੰਚ ਪੂਰੀ ਕਰਨ ਲਈ ਆਪਣੀ ਪ੍ਰਮਾਣਕ ਐਪ ਵਿੱਚ ਤਸਦੀਕੀ ਕੋਡ ਸ਼ਾਮਲ ਕਰੋ।",
+                      )}
+                    </p>
+                  )}
+                  {mode === "mfa_verify" && setupCode && (
+                    <figure>
+                      <img
+                        src={setupCode}
+                        width={176}
+                        height={176}
+                        alt={t(
+                          "Scan with your authenticator app",
+                          "ਆਪਣੀ ਪ੍ਰਮਾਣਕ ਐਪ ਨਾਲ ਸਕੈਨ ਕਰੋ",
+                        )}
+                      />
+                      <figcaption>
+                        {t(
+                          "Scan this code in your authenticator app, then enter its six-digit code.",
+                          "ਕੋਡ ਨੂੰ ਆਪਣੀ ਪ੍ਰਮਾਣਕ ਐਪ ਨਾਲ ਸਕੈਨ ਕਰੋ, ਫਿਰ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ ਭਰੋ।",
+                        )}
+                      </figcaption>
+                    </figure>
+                  )}
                   {mode === "mfa_verify" && (
                     <p>
                       {t(
@@ -1612,6 +1663,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                     <>
                       {mode !== "password" &&
                         mode !== "mfa_verify" &&
+                        mode !== "mfa_enroll" &&
                         field("email", t("Email", "ਈਮੇਲ"), "email")}
                       {m && mode === "mfa_verify" && (
                         <label>
@@ -1629,6 +1681,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                       )}
                       {mode !== "reset" &&
                         mode !== "mfa_verify" &&
+                        mode !== "mfa_enroll" &&
                         field(
                           "password",
                           t("Password", "ਪਾਸਵਰਡ") +
@@ -1682,12 +1735,12 @@ export default function Portal({ management: m }: { management: boolean }) {
                       <button
                         className="link"
                         onClick={() =>
-                          mode === "mfa_verify"
+                          mode.startsWith("mfa_")
                             ? void api("mfa_cancel")
                             : M("login")
                         }
                       >
-                        {mode === "mfa_verify"
+                        {mode.startsWith("mfa_")
                           ? t("Back to sign in", "ਸਾਈਨ ਇਨ ਵੱਲ ਵਾਪਸ ਜਾਓ")
                           : action.login}
                       </button>

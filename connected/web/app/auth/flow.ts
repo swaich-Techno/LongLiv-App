@@ -25,11 +25,17 @@ export const mfaCookie = "__Host-ll120_mfa";
 export const mfaLifetime = 300;
 
 export type ManagementRole = "admin" | "super";
+export type ManagedFactor = {
+  subject: string;
+  factorId?: string;
+  enroll?: boolean;
+};
 export type PendingGrant = {
   method: "password" | "google";
   role: ManagementRole;
   token: string;
   expires: number;
+  managed?: ManagedFactor;
 };
 
 export function isManagementRole(role: unknown): role is ManagementRole {
@@ -51,11 +57,13 @@ export function newMfaGrant(
   method: PendingGrant["method"],
   role: ManagementRole,
   token: string,
+  managed?: ManagedFactor,
 ) {
   const grant: PendingGrant = {
     method,
     role,
     token,
+    managed,
     expires: Date.now() + mfaLifetime * 1000,
   };
   return seal(grant, mfaCookie);

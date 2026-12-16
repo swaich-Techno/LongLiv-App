@@ -12,12 +12,21 @@ import {
   pendingCookie,
   recoveryCookie,
   recover,
+  seal,
   setCookie,
   startGoogle,
   unseal,
   withToken,
+  type ManagedFactor,
   type PendingGrant,
 } from "../auth/flow";
+import {
+  enrollFactor,
+  managedContext,
+  managedMessage,
+  verifiedFactor,
+  verifyManagedFactor,
+} from "../auth/managed";
 import { authLimit, retryMessage } from "../auth/limits";
 import { validStep } from "./totp";
 import { NextRequest, NextResponse } from "next/server";
@@ -94,13 +103,19 @@ export async function POST(req: NextRequest) {
       method: PendingGrant["method"],
       role: PendingGrant["role"],
       jwt: string,
+      managed?: ManagedFactor,
     ) => {
-      if (!managementSeed(role))
+      if (!managed && !managementSeed(role))
         return fail(
           "Authenticator setup is unavailable. Contact your administrator.",
           403,
         );
-      const challenge = newMfaGrant(method, role, jwt);
+      if (native && managed && !managed.factorId)
+        return fail(
+          "Finish authenticator setup on the LL Management website first.",
+          403,
+        );
+      const challenge = newMfaGrant(method, role, jwt, managed);
       const response = NextResponse.json(
         native ? { mfaRequired: true, challenge } : { mfaRequired: true },
         {
@@ -122,7 +137,11 @@ export async function POST(req: NextRequest) {
         mfaCookie,
       );
       return NextResponse.json(
-        { mfaRequired: !!grant && !!managementSeed(grant.role) },
+        {
+          mfaRequired:
+            !!grant && (!!grant.managed || !!managementSeed(grant.role)),
+          setupRequired: !!grant?.managed?.enroll && !grant.managed.factorId,
+        },
         {
           headers: { "Cache-Control": "no-store" },
         },
@@ -136,6 +155,45 @@ export async function POST(req: NextRequest) {
       setCookie(response, mfaCookie, "", 0);
       return response;
     }
+    if (isPilot && management === true && op === "mfa_enroll" && !native) {
+      const grant = unseal<PendingGrant>(
+        req.cookies.get(mfaCookie)?.value,
+        mfaCookie,
+      );
+      if (
+        !grant?.managed?.enroll ||
+        grant.managed.factorId ||
+        grant.method !== "google"
+      )
+        return fail(
+          "Start verified Google sign-in again to set up your authenticator.",
+          403,
+        );
+      const wait = await authLimit(req, "factor", grant.managed.subject);
+      if (wait > 0) return throttled(wait);
+      try {
+        const enrollment = await enrollFactor(grant.token);
+        const response = NextResponse.json(
+          { enrollment: { qrCode: enrollment.qrCode } },
+          {
+            headers: { "Cache-Control": "no-store" },
+          },
+        );
+        grant.managed.factorId = enrollment.id;
+        setCookie(
+          response,
+          mfaCookie,
+          seal(grant, mfaCookie),
+          Math.max(1, Math.ceil((grant.expires - Date.now()) / 1000)),
+        );
+        return response;
+      } catch {
+        return fail(
+          "Authenticator setup is temporarily unavailable. Start again from Google sign-in.",
+          400,
+        );
+      }
+    }
     if (isPilot && management === true && op === "mfa_verify") {
       const grant = unseal<PendingGrant>(
         native === true
@@ -146,12 +204,35 @@ export async function POST(req: NextRequest) {
       if (
         !grant ||
         !isManagementRole(grant.role) ||
-        !managementSeed(grant.role)
+        (!grant.managed && !managementSeed(grant.role))
       )
         return fail("Verification expired or unavailable. Sign in again.", 403);
-      const wait = await authLimit(req, "factor", grant.role);
+      const subject = grant.managed?.subject ?? grant.role;
+      const wait = await authLimit(req, "factor", subject);
       if (wait > 0) return throttled(wait);
       const otp = String(d.otp || "").trim();
+      if (grant.managed) {
+        if (!grant.managed.factorId)
+          return fail("Set up your authenticator first.", 400);
+        try {
+          const verified = await verifyManagedFactor(
+            grant.token,
+            grant.managed.factorId,
+            otp,
+          );
+          const response = session(verified.token, verified.data);
+          setCookie(response, mfaCookie, "", 0);
+          await authLimit(req, "factor", subject, true).catch(() => undefined);
+          return response;
+        } catch (error) {
+          return fail(
+            error instanceof Error
+              ? error.message
+              : "Management verification failed.",
+            401,
+          );
+        }
+      }
       const step = validStep(managementSeed(grant.role) ?? "", otp);
       if (step === null) return fail("Check your authenticator code", 401);
       try {
@@ -219,6 +300,20 @@ export async function POST(req: NextRequest) {
           ("type" in staged && staged.type === "recovery")
         )
           return fail("Start Google sign-in again", 401);
+        const member = await managedContext(
+          staged.token,
+          op === "oauth_native_finish",
+        );
+        if (member?.status === "approved") {
+          if (management !== true)
+            return fail("Sign in with LL Management.", 403);
+          const factorId = await verifiedFactor(staged.token);
+          return requiresMfa("google", member.role, staged.token, {
+            subject: member.subject,
+            factorId,
+          });
+        }
+        if (member) return fail(managedMessage(member.status), 403);
         const role = await googleRole(staged.token, management === true);
         if (role === "pending")
           return fail(
@@ -382,6 +477,23 @@ export async function POST(req: NextRequest) {
       jwt = data.session.access_token;
       await limitLogin(true).catch(() => undefined);
       {
+        const member =
+          isPilot && management === true
+            ? await managedContext(jwt, false)
+            : null;
+        if (member?.status === "approved") {
+          const factorId = await verifiedFactor(jwt);
+          if (!factorId)
+            return fail(
+              "Set up your authenticator using Google sign-in on LL Management.",
+              403,
+            );
+          return requiresMfa("password", member.role, jwt, {
+            subject: member.subject,
+            factorId,
+          });
+        }
+        if (member) return fail(managedMessage(member.status), 403);
         const seat = data.user.app_metadata?.prototype_v11;
         const partner = isManagementRole(seat);
         if (isPilot && management === true && partner && d.otp === undefined) {
