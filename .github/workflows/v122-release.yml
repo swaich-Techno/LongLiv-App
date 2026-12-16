@@ -1,0 +1,118 @@
+name: LongLiv 1.2.2 signed staging release
+on:
+  push:
+    branches: [codex/longliv-v1.2]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  validate:
+    if: github.repository == 'swaich-Techno/LongLiv-App' && contains(github.event.head_commit.message,'[publish v122]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Read pinned compile run
+        id: compile
+        run: |
+          id="$(cat .github/v12/build-122.txt)"
+          [[ "$id" =~ ^[0-9]+$ ]]
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          name: LongLiv-1.2.2-unsigned-candidates
+          run-id: ${{ steps.compile.outputs.id }}
+          path: unsigned
+      - name: Reproduce signed APKs and verify handover
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME/build-tools/36.0.0"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;36.0.0"
+          mkdir -p packages
+          python3 .github/v12/assemble_release.py 1.2.2
+          pin="$(python3 -c 'import json; print(json.load(open("connected/v12/android-signing.json"))["sha256"])')"
+          for name in LongLiv_Assist LL_Management; do
+            file="packages/${name}_v1.2.2.apk"
+            "$sdk/apksigner" verify --min-sdk-version 24 --verbose --print-certs "$file" > "${name}-verify.txt"
+            grep -F "certificate SHA-256 digest: $pin" "${name}-verify.txt"
+            grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' "${name}-verify.txt"
+            grep -F 'Verified using v3 scheme (APK Signature Scheme v3): true' "${name}-verify.txt"
+            "$sdk/aapt" dump badging "$file" > "${name}-manifest.txt"
+            grep -F "versionCode='122' versionName='1.2.2'" "${name}-manifest.txt"
+          done
+          grep -F "in.longliv.v1.assist.stage12" LongLiv_Assist-manifest.txt
+          grep -F "application-label:'LongLiv Assist'" LongLiv_Assist-manifest.txt
+          grep -F "in.longliv.v1.management.stage12" LL_Management-manifest.txt
+          grep -F "application-label:'LL Management'" LL_Management-manifest.txt
+          (cd packages && sha256sum *.apk > SHA256SUMS)
+      - name: Verify upgrades and the sign-in entry screens
+        shell: bash
+        run: |
+          sed '/^adb install packages/d' .github/v11/emulator.sh > "$RUNNER_TEMP/boot.sh"
+          source "$RUNNER_TEMP/boot.sh"
+          base="https://github.com/swaich-Techno/LongLiv-App/releases/download/v1.2.1-staging"
+          for name in LongLiv_Assist LL_Management; do
+            curl -fsSL --max-time 65 "$base/${name}_v1.2.1.apk" -o "$RUNNER_TEMP/${name}-previous.apk"
+            adb install "$RUNNER_TEMP/${name}-previous.apk"
+          done
+          for app in assist management; do
+            adb shell dumpsys package "in.longliv.v1.$app.stage12" | grep -E 'userId=|firstInstallTime=' > "$RUNNER_TEMP/$app-before"
+          done
+          for name in LongLiv_Assist LL_Management; do
+            adb install -r "packages/${name}_v1.2.2.apk"
+          done
+          for app in assist management; do
+            adb shell dumpsys package "in.longliv.v1.$app.stage12" | grep -F 'versionName=1.2.2'
+            adb shell dumpsys package "in.longliv.v1.$app.stage12" | grep -E 'userId=|firstInstallTime=' > "$RUNNER_TEMP/$app-after"
+            diff "$RUNNER_TEMP/$app-before" "$RUNNER_TEMP/$app-after"
+          done
+          python3 .github/v11/launcher.py
+          LONGLIV_STEP_UP=1 python3 .github/v12/emulator.py
+          python3 .github/v12/android_links.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Signed-LongLiv-1.2.2
+          path: packages/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LongLiv-1.2.2-launcher
+          path: launcher.png
+          if-no-files-found: ignore
+  publish:
+    if: github.repository == 'swaich-Techno/LongLiv-App' && contains(github.event.head_commit.message,'[publish v122]')
+    needs: validate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Signed-LongLiv-1.2.2
+          path: packages
+      - name: Publish separate APK downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: swaich-Techno/LongLiv-App
+        run: |
+          set -eu
+          (cd packages && sha256sum -c SHA256SUMS)
+          tag=v1.2.2-staging
+          release="$(gh release view "$tag" --json isDraft,assets)"
+          mkdir -p existing
+          for file in LongLiv_Assist_v1.2.2.apk LL_Management_v1.2.2.apk SHA256SUMS; do
+            if jq -e --arg file "$file" '.assets | any(.name==$file)' <<< "$release" >/dev/null; then
+              gh release download "$tag" --pattern "$file" --dir existing
+              cmp "packages/$file" "existing/$file"
+            else
+              test "$(jq -r .isDraft <<< "$release")" = true
+              gh release upload "$tag" "packages/$file"
+            fi
+          done
+          if test "$(jq -r .isDraft <<< "$release")" = true; then
+            gh release edit "$tag" --draft=false --latest=false
+          fi

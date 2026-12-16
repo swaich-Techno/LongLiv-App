@@ -24,7 +24,7 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.compose.*
 import kotlinx.coroutines.*
 import org.json.JSONObject
@@ -55,9 +55,20 @@ class Session(context:Context){
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())
         }.generateKey()
     }
-    fun save(jwt:String,field:String="session"){
+    fun save(jwt:String,field:String="session",persistNow:Boolean=false){
         val cipher=Cipher.getInstance("AES/GCM/NoPadding").apply{init(Cipher.ENCRYPT_MODE,key())}
-        prefs.edit().putString(field,Base64.encodeToString(cipher.iv+cipher.doFinal(jwt.toByteArray()),Base64.NO_WRAP)).apply()
+        val edit=prefs.edit().putString(field,Base64.encodeToString(cipher.iv+cipher.doFinal(jwt.toByteArray()),Base64.NO_WRAP))
+        if(persistNow)check(edit.commit()){"Sign-in state could not be saved."} else edit.apply()
+    }
+    fun savePending(field:String,value:String,ttlMillis:Long){
+        val expires=System.currentTimeMillis()+ttlMillis
+        save(json("value" to value,"expires" to expires).toString(),field,persistNow=true)
+    }
+    fun pending(field:String):String{
+        val value=runCatching{JSONObject(token(field))}.getOrNull() ?: return ""
+        if(value.optLong("expires")>System.currentTimeMillis()) return value.optString("value")
+        clear(field)
+        return ""
     }
     fun token(field:String="session")=runCatching{
         val bytes=Base64.decode(prefs.getString(field,null)?:return@runCatching "",Base64.NO_WRAP)
@@ -99,9 +110,9 @@ class Model(private val app:Application):AndroidViewModel(app){
     var offline by mutableStateOf(false)
     var lastReadError by mutableStateOf(false)
     var workspace by mutableStateOf("client")
-    var mfaRequired by mutableStateOf(false)
+    private var mfaChallenge = if(management)session.pending("pending_mfa") else ""
+    var mfaRequired by mutableStateOf(mfaChallenge.isNotBlank())
         private set
-    private var mfaChallenge = ""
     var adminIdentities by mutableStateOf<JSONObject?>(null)
     var guestAuthOpen by mutableStateOf(false)
     var selectedService by mutableStateOf<String?>(null)
@@ -109,12 +120,13 @@ class Model(private val app:Application):AndroidViewModel(app){
     fun cancelMfa(){
         mfaRequired=false
         mfaChallenge=""
+        session.clear("pending_mfa")
         note=""
     }
     fun clear(){
         stopSharing(app)
         session.clear()
-        session.clear("google_verifier")
+        session.clear("google_pending")
         data=null
         adminIdentities=null
         cancelMfa()
@@ -122,29 +134,46 @@ class Model(private val app:Application):AndroidViewModel(app){
     fun beginGoogle(open: (String)->Unit){
         cancelMfa()
         call("oauth_native_begin"){result->
-            session.save(result.getString("verifier"),"google_verifier")
+            session.savePending("google_pending",result.getString("verifier"),10*60*1000L)
             open(result.getString("url"))
         }
     }
-    fun callback(uri:Uri?){
+    fun callback(uri:Uri){
+        if(!uri.isHierarchical || uri.userInfo!=null)return
         val path=if(management) "/auth/android/management" else "/auth/android/assist"
-        if(uri?.scheme!="https"||uri.host!=Uri.parse(BuildConfig.ENDPOINT).host||uri.path!=path)return
+        val appLink=uri.scheme=="https" && uri.host==Uri.parse(BuildConfig.ENDPOINT).host &&
+            uri.port in listOf(-1,443) && uri.path==path
+        val returnLink=uri.scheme==BuildConfig.APPLICATION_ID && uri.host=="oauth" &&
+            uri.port==-1 && uri.path=="/return"
+        if(!appLink && !returnLink)return
         viewModelScope.launch{
             while(busy)delay(100)
-            val verifier=session.token("google_verifier")
-            if(verifier.isBlank())return@launch
-            session.clear("google_verifier")
+            if(session.token().isNotBlank() || mfaRequired)return@launch
             guestAuthOpen=true
-            val code=uri.getQueryParameter("code").orEmpty()
-            if(code.isEmpty()){
-                note=t("Google sign-in was cancelled.","ਗੂਗਲ ਸਾਈਨ ਇਨ ਰੱਦ ਹੋ ਗਿਆ ਹੈ।")
+            val verifier=session.pending("google_pending")
+            if(verifier.isBlank()){
+                note=t("Start Google sign-in in this app before opening a return link.","ਵਾਪਸੀ ਲਿੰਕ ਖੋਲ੍ਹਣ ਤੋਂ ਪਹਿਲਾਂ ਇਸ ਐਪ ਵਿੱਚ ਗੂਗਲ ਸਾਈਨ ਇਨ ਸ਼ੁਰੂ ਕਰੋ।")
                 return@launch
             }
-            call("oauth_native_finish",json("code" to code,"verifier" to verifier))
+            val key=if(appLink)"code" else "handoff"
+            val value=uri.getQueryParameters(key).singleOrNull().orEmpty()
+            val pattern=if(appLink) Regex("[A-Za-z0-9._~-]{16,512}") else Regex("[A-Za-z0-9_-]{32,1400}")
+            if(!pattern.matches(value)){
+                if(appLink && uri.getQueryParameter("error")=="access_denied")session.clear("google_pending")
+                note=t("Google sign-in did not finish. Try signing in again.","ਗੂਗਲ ਸਾਈਨ ਇਨ ਪੂਰਾ ਨਹੀਂ ਹੋਇਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।")
+                return@launch
+            }
+            call("oauth_native_finish",json(key to value,"verifier" to verifier))
         }
     }
     fun verifyMfa(otp:String){
-        if(mfaChallenge.isNotBlank())call("mfa_verify",json("challenge" to mfaChallenge,"otp" to otp.trim()))
+        mfaChallenge=session.pending("pending_mfa")
+        if(mfaChallenge.isBlank()){
+            cancelMfa()
+            note=t("Verification expired. Sign in again.","ਪੁਸ਼ਟੀ ਦੀ ਮਿਆਦ ਪੁੱਗ ਗਈ। ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।")
+            return
+        }
+        call("mfa_verify",json("challenge" to mfaChallenge,"otp" to otp.trim()))
     }
     init{Punjabi.load(app);if(session.token().isNotBlank())call("read")}
     fun call(op:String,d:JSONObject=json(),success:(JSONObject)->Unit={}){
@@ -165,12 +194,15 @@ class Model(private val app:Application):AndroidViewModel(app){
                 if(lastReadError){note="";lastReadError=false}
                 if(result.optBoolean("mfaRequired")){
                     mfaChallenge=result.getString("challenge")
+                    session.savePending("pending_mfa",mfaChallenge,5*60*1000L)
+                    session.clear("google_pending")
                     mfaRequired=true
                     return@launch
                 }
                 val authorizedToken=result.optString("token")
                 if(authorizedToken.isNotBlank())try{
-                    session.save(authorizedToken)
+                    session.save(authorizedToken,persistNow=true)
+                    session.clear("google_pending")
                     cancelMfa()
                 }catch(e:Exception){
                     session.clear()
@@ -185,7 +217,7 @@ class Model(private val app:Application):AndroidViewModel(app){
                 success(result)
             }catch(e:Exception){
                 if(e is CancellationException)throw e
-                if(e is Rejected && e.status in listOf(401,403) && !(op=="mfa_verify" && e.status==401))clear()
+                if(e is Rejected && e.status in listOf(401,403) && op!="oauth_native_finish" && !(op=="mfa_verify" && e.status==401))clear()
                 offline=e !is Rejected || e.status>=500
                 lastReadError=op=="read"
                 note=if(e is Rejected)e.message.orEmpty() else "Connection failed. Refresh to check the result."
@@ -202,15 +234,20 @@ class Model(private val app:Application):AndroidViewModel(app){
 }
 
 class MainActivity:ComponentActivity(){
-    private var latestLink by mutableStateOf<Uri?>(null)
+    private val model by lazy { ViewModelProvider(this)[Model::class.java] }
+    private fun handleCallback(incoming:Intent){
+        val uri=incoming.data ?: return
+        incoming.data=null
+        setIntent(incoming)
+        model.callback(uri)
+    }
     override fun onNewIntent(intent:Intent){
         super.onNewIntent(intent)
-        setIntent(intent)
-        latestLink=intent.data
+        handleCallback(intent)
     }
     override fun onCreate(state:Bundle?){
         super.onCreate(state)
-        latestLink=intent?.data
+        intent?.let(::handleCallback)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContent{
             MaterialTheme(
@@ -225,7 +262,7 @@ class MainActivity:ComponentActivity(){
                     medium=RoundedCornerShape(8.dp),large=RoundedCornerShape(12.dp),
                 ),
             ){
-                Shell(link=latestLink)
+                Shell(vm=model)
             }
         }
     }
@@ -286,9 +323,8 @@ fun GoogleButton(enabled:Boolean,label:String,onClick:()->Unit){
     }
 }
 
-@Composable fun Shell(vm:Model=viewModel(),link:Uri?=null){
+@Composable fun Shell(vm:Model){
     val context=androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(link){vm.callback(link)}
     fun openUrl(url:String){context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))}
     val state=vm.data
     CompositionLocalProvider(LocalLanguage provides vm.pa){

@@ -1,3 +1,4 @@
+import { codeFromAndroidHandoff } from "../auth/android/handoff";
 import {
   exchange,
   grantGoogle,
@@ -286,6 +287,23 @@ export async function POST(req: NextRequest) {
     ) {
       const wait = await authLimit(req, "google_finish");
       if (wait > 0) return throttled(wait);
+      const panel = management === true ? "management" : "assist";
+      const code =
+        d.handoff === undefined
+          ? d.code
+          : typeof d.handoff === "string" && d.code === undefined
+            ? codeFromAndroidHandoff(panel, d.handoff)
+            : null;
+      if (
+        op === "oauth_native_finish" &&
+        (typeof code !== "string" ||
+          typeof d.verifier !== "string" ||
+          !d.verifier)
+      )
+        return fail(
+          "This return link expired or belongs to the other LongLiv app. Start again in the app.",
+          400,
+        );
       try {
         const staged =
           op === "oauth_otp"
@@ -293,7 +311,7 @@ export async function POST(req: NextRequest) {
                 req.cookies.get(pendingCookie)?.value,
                 pendingCookie,
               )
-            : await exchange(String(d.code || ""), String(d.verifier || ""));
+            : await exchange(code, d.verifier);
         if (
           !staged ||
           !staged.token ||

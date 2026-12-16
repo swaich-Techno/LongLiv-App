@@ -6,9 +6,13 @@ import zlib
 import base64
 import sys
 version = sys.argv[1] if len(sys.argv) == 2 else '1.2'
-assert version in ('1.2','1.2.1')
+signature_suffix = {
+    '1.2': '.public-signature.json',
+    '1.2.1': '.121-signature.json',
+    '1.2.2': '.122-signature.json',
+}[version]
 for title in ('LongLiv_Assist','LL_Management'):
- meta=json.loads(Path('.github/v12',title+('.public-signature.json' if version=='1.2' else '.121-signature.json')).read_text())
+ meta=json.loads(Path('.github/v12',title+signature_suffix).read_text())
  src=Path('unsigned',f'{title}_v{version}-unsigned.apk')
  raw=src.read_bytes()
  assert hashlib.sha256(raw).hexdigest()==meta['unsigned']

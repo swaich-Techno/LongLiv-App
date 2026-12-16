@@ -12,5 +12,11 @@
    <category android:name="android.intent.category.BROWSABLE"/>
    <data android:scheme="https" android:host="longliv-assist-v12.vercel.app" android:path="/auth/android/assist"/>
   </intent-filter>
+  <intent-filter>
+   <action android:name="android.intent.action.VIEW"/>
+   <category android:name="android.intent.category.DEFAULT"/>
+   <category android:name="android.intent.category.BROWSABLE"/>
+   <data android:scheme="in.longliv.v1.assist.stage12" android:host="oauth" android:path="/return"/>
+  </intent-filter>
  </activity></application>
 </manifest>

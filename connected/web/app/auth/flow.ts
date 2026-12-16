@@ -131,10 +131,7 @@ function cookieKey() {
     .digest();
 }
 
-export function seal(
-  value: Flow | PendingGrant | { token: string; expires: number },
-  type: string,
-) {
+export function seal<T extends { expires: number }>(value: T, type: string) {
   const iv = randomBytes(12);
   const cipher = createCipheriv("aes-256-gcm", cookieKey(), iv);
   cipher.setAAD(Buffer.from(type));

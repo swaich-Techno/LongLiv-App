@@ -16,7 +16,11 @@ certificate=subprocess.check_output(['keytool','-exportcert','-alias','longliv-s
  '-keystore',root/'LongLiv-stage12.p12','-storepass:file',root/'passphrase'])
 assert hashlib.sha256(certificate).hexdigest()==manifest['sha256']
 version = sys.argv[1] if len(sys.argv) == 2 else '1.2'
-assert version in ('1.2','1.2.1')
+signature_suffix = {
+    '1.2': '.public-signature.json',
+    '1.2.1': '.121-signature.json',
+    '1.2.2': '.122-signature.json',
+}[version]
 artifact=root/f'LongLiv-{version}-unsigned-candidates'
 kit=root/'LongLiv-Android-SDK-signature-verifier'/'apksigner.jar'
 subprocess.run(['sha256sum','-c','SHA256SUMS'],cwd=artifact,check=True)
@@ -42,6 +46,6 @@ for title in ('LongLiv_Assist','LL_Management'):
  assert raw[:offset]+block+raw[offset:-6]+(offset+len(block)).to_bytes(4,'little')+raw[-2:]==signed
  metadata=dict(unsigned=hashlib.sha256(raw).hexdigest(),signed=hashlib.sha256(signed).hexdigest(),offset=offset,
    block=base64.b64encode(zlib.compress(block)).decode())
- Path('.github/v12',title+('.public-signature.json' if version=='1.2' else '.121-signature.json')).write_text(json.dumps(metadata,indent=2)+'\n')
+ Path('.github/v12',title+signature_suffix).write_text(json.dumps(metadata,indent=2)+'\n')
  (outputs/(title+'_signature.txt')).write_text(result)
  print('PASS v2 and v3 signatures',dst.name,metadata['signed'])
