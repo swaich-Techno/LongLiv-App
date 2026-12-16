@@ -221,26 +221,25 @@ export async function recover(
   const { error } = await flow.sdk.auth.resetPasswordForEmail(email, {
     redirectTo: origin + "/auth/recovery",
   });
-  if (error) {
-    authEvent("recovery", error.code);
-    return;
-  }
-  const verifier = flow.verifier();
-  if (verifier)
-    setCookie(
-      res,
+  if (error) authEvent("recovery", error.code);
+  // Match the PKCE cookie shape even if the provider refuses to send mail.
+  const verifier =
+    flow.verifier() ??
+    JSON.stringify(randomBytes(56).toString("hex") + "/recovery");
+  setCookie(
+    res,
+    recoveryVerifierCookie,
+    seal(
+      {
+        verifier,
+        management,
+        action: "recovery",
+        expires: Date.now() + 3600000,
+      },
       recoveryVerifierCookie,
-      seal(
-        {
-          verifier,
-          management,
-          action: "recovery",
-          expires: Date.now() + 3600000,
-        },
-        recoveryVerifierCookie,
-      ),
-      3600,
-    );
+    ),
+    3600,
+  );
 }
 
 export async function exchange(code: string, verifier: string) {
