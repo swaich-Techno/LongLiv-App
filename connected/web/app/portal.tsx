@@ -41,6 +41,10 @@ const when = (s: string) =>
 const sum = (rows: Row[], key = "amount") =>
   rows.reduce((n, row) => n + row[key], 0);
 const list = catalog.map((entry) => entry.name);
+function serviceName(title: string) {
+  return title === "Day Care Helper" ? "Day Carer" :
+    list.find(name => name.toLowerCase() === title.toLowerCase()) ?? title;
+}
 function visitKinds(title: string, minutes: number) {
   switch (title) {
     case "Day Carer":
@@ -501,7 +505,7 @@ export default function Portal({ management: m }: { management: boolean }) {
       : [];
   const members = info?.providers.filter(
     (a: Row) =>
-      (!service || a.title === service) &&
+      (!service || serviceName(a.title) === service) &&
       [a.code, a.name, a.title, punjabi(a.title)]
         .join(" ")
         .toLowerCase()
@@ -640,14 +644,14 @@ export default function Portal({ management: m }: { management: boolean }) {
         {page === "Home" && client && (
           <>
             <div className="grid service-options">
-              {icons.map((Icon, i) => (
+              {catalog.map((entry, i) => info.services.some((row: Row) => serviceName(row.title) === entry.name) && (
                 <button
                   className="tile"
                   aria-pressed={service === list[i]}
                   key={i}
                   onClick={() => S(service === list[i] ? "" : list[i])}
                 >
-                  <Icon />
+                  <img src={"/services/" + entry.art + ".webp"} width="86" height="69" alt="" />
                   {titles[i]}
                 </button>
               ))}
@@ -734,7 +738,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                           [
                             "pickup",
                             ...(["Driver Only", "Driver with Taxi"].includes(
-                              a.title,
+                              serviceName(a.title),
                             )
                               ? ["destination"]
                               : []),
@@ -981,15 +985,12 @@ export default function Portal({ management: m }: { management: boolean }) {
               aria-label={t("Operational workload", "ਸੰਚਾਲਨ ਦਾ ਕੰਮ")}
             >
               <h2>{t("Live operations", "ਚੱਲ ਰਿਹਾ ਸੰਚਾਲਨ")}</h2>
-              <p>
-                {activeBookings.length} {t("active bookings", "ਚੱਲ ਰਹੀਆਂ ਬੁਕਿੰਗਾਂ")}{" "}
-                ·{" "}
-                {
-                  info.providers.filter((row: Row) => row.state === "Available")
-                    .length
-                }{" "}
-                {t("available providers", "ਉਪਲਬਧ ਪ੍ਰਦਾਤਾ")}
-              </p>
+              <div className="ops-counts">
+                <div><b>{activeBookings.length}</b>{t("Active bookings", "ਚੱਲ ਰਹੀਆਂ ਬੁਕਿੰਗਾਂ")}</div>
+                <div><b>{info.providers.filter((row: Row) => row.state === "Available").length}</b>
+                  {t("Available providers", "ਉਪਲਬਧ ਪ੍ਰਦਾਤਾ")}</div>
+                <div><b>{releaseQueue.length}</b>{t("Release queue", "ਰਿਹਾਈ ਦੀ ਕਤਾਰ")}</div>
+              </div>
               <button className="light" onClick={() => openBookings("active")}>
                 {t("View active bookings", "ਚੱਲ ਰਹੀਆਂ ਬੁਕਿੰਗਾਂ ਵੇਖੋ")}
               </button>
@@ -1393,7 +1394,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                                   name="review"
                                   value="category_checked"
                                 />{" "}
-                                {reviewRequirement(a.title)} · Prototype
+                                {reviewRequirement(serviceName(a.title))} · Prototype
                                 approval only. No real documents or professional
                                 credentials are verified.
                               </label>
@@ -1885,6 +1886,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                   )}
                   {mode === "login" && (
                     <form method="post" action="/auth/start">
+                      {process.env.NEXT_PUBLIC_PILOT13_READY === "1" && (
                       <button
                         type="button"
                         className="light"
@@ -1895,6 +1897,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                           "ਈਮੇਲ ਕੋਡ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ",
                         )}
                       </button>
+                      )}
                       <input
                         type="hidden"
                         name="workspace"

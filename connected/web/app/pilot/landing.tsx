@@ -1,23 +1,7 @@
-import {
-  ArrowRight,
-  Car,
-  HeartHandshake,
-  KeyRound,
-  TestTubeDiagonal,
-  MapPin,
-  Stethoscope,
-} from "lucide-react";
-import { useState } from "react";
+import { ArrowRight, MapPin } from "lucide-react";
+import { useEffect, useState } from "react";
 import zone from "./zone.json";
 import services from "./services.json";
-
-const serviceIcons = [
-  HeartHandshake,
-  Stethoscope,
-  Car,
-  KeyRound,
-  TestTubeDiagonal,
-];
 
 export function CoverageMap({
   pa,
@@ -230,6 +214,10 @@ export function PilotLanding({
   pa: boolean;
   openAuth: (service?: string, provider?: boolean) => void;
 }) {
+  const [gallery, setGallery] = useState(false);
+  useEffect(() => {
+    setGallery(new URLSearchParams(window.location.search).get("cards") === "gallery");
+  }, []);
   const t = (en: string, punjabi: string) => (pa ? punjabi : en);
   return (
     <div className="pilot-landing">
@@ -271,35 +259,11 @@ export function PilotLanding({
             </a>
           </div>
         </div>
-        <figure className="pilot-photo">
-          <img
-            src="/pilot-punjab.webp"
-            width="1040"
-            height="1000"
-            alt={t(
-              "Rooftops in the Punjabi village of Punian",
-              "ਪੰਜਾਬ ਦੇ ਪਿੰਡ ਪੁਨੀਆਂ ਦੀਆਂ ਛੱਤਾਂ",
-            )}
-            fetchPriority="high"
-          />
-          <figcaption>
-            <a
-              href="https://commons.wikimedia.org/wiki/File:View_of_Village_Punian.jpg"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t("Punian, Punjab", "ਪੁਨੀਆਂ, ਪੰਜਾਬ")} · Arvindrchohan
-            </a>{" "}
-            ·{" "}
-            <a
-              href="https://creativecommons.org/licenses/by-sa/4.0/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              CC BY-SA 4.0
-            </a>
-          </figcaption>
-        </figure>
+        <a className="pilot-region-map" href="#pilot-coverage">
+          <img src="/brand/punjab-coverage.webp" width={1100} height={825}
+            alt={t("Punjab pilot map highlighting Samrala, Khanna, Payal and Doraha. Explore coverage.",
+              "ਪੰਜਾਬ ਦੇ ਨਕਸ਼ੇ ’ਤੇ ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਦਾ ਸੇਵਾ ਖੇਤਰ ਵੇਖੋ।")} />
+        </a>
       </section>
       <section
         id="pilot-services"
@@ -315,27 +279,23 @@ export function PilotLanding({
             )}
           </p>
         </div>
-        <div className="pilot-services">
-          {services.map((service, index) => {
-            const Icon = serviceIcons[index];
+        <div className="pilot-services" data-gallery={gallery}>
+          {services.map((service) => {
+            const preview = service.art === "sample" && process.env.NEXT_PUBLIC_PILOT13_READY !== "1";
             return (
-              <article key={service.name}>
-                <Icon size={24} aria-hidden="true" />
+              <article key={service.art}>
+                <img src={"/services/" + service.art + ".webp"} width={480} height={384} alt="" />
                 <div>
                   <h3>{pa ? service.pa : service.name}</h3>
-                  <p>{pa ? service.descriptionPa : service.description}</p>
+                  <p>{gallery ? (pa ? service.descriptionPa : service.description)
+                              : (pa ? service.shortPa : service.short)}</p>
+                  {preview ? <span>{t("Preview only", "ਸਿਰਫ਼ ਝਲਕ")}</span> :
+                    <button type="button" onClick={() => openAuth(service.name)}
+                      aria-label={t("Request " + service.name, service.pa + " ਲਈ ਬੇਨਤੀ ਕਰੋ")}>
+                      {t("Request service", "ਸੇਵਾ ਲਈ ਬੇਨਤੀ ਕਰੋ")}
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </button>}
                 </div>
-                <button
-                  className="light"
-                  onClick={() => openAuth(service.name)}
-                  aria-label={t(
-                    "Request " + service.name,
-                    service.pa + " ਲਈ ਬੇਨਤੀ ਕਰੋ",
-                  )}
-                >
-                  {t("Request service", "ਸੇਵਾ ਲਈ ਬੇਨਤੀ ਕਰੋ")}{" "}
-                  <ArrowRight size={15} aria-hidden="true" />
-                </button>
               </article>
             );
           })}
@@ -363,7 +323,7 @@ export function PilotLanding({
         </div>
         <div>
           <CoverageMap pa={pa} />
-          <CoverageReference pa={pa} collapsible />
+
         </div>
       </section>
       <section
