@@ -178,32 +178,13 @@ export function CoverageReference({
   pa: boolean;
   collapsible?: boolean;
 }) {
-  const figure = (
-    <figure className="brand-coverage">
-      <img
-        src="/brand/punjab-coverage.webp"
-        width={1100}
-        height={825}
-        loading="lazy"
-        alt={
-          pa
-            ? "ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਦੇ ਪਾਇਲਟ ਖੇਤਰ ਦਾ ਚਿੱਤਰ"
-            : "Illustrated pilot area around Samrala, Khanna, Payal and Doraha"
-        }
-      />
-      <figcaption>
-        {pa
-          ? "ਪਾਇਲਟ ਖੇਤਰ ਦਾ ਚਿੱਤਰ। ਸੇਵਾ ਲਈ ਪਤੇ ਦੀ ਜਾਂਚ ਲਾਜ਼ਮੀ ਹੈ।"
-          : "Illustrated pilot coverage. Service eligibility is confirmed by address."}
-      </figcaption>
-    </figure>
-  );
-  if (!collapsible) return figure;
-  return (
+  return collapsible ? (
     <details>
-      <summary>{pa ? "ਪਾਇਲਟ ਸੇਵਾ ਖੇਤਰ ਵੇਖੋ" : "View pilot coverage"}</summary>
-      {figure}
+      <summary>{pa ? "ਪਾਇਲਟ ਖੇਤਰ" : "Pilot area"}</summary>
+      <CoverageMap pa={pa} />
     </details>
+  ) : (
+    <CoverageMap pa={pa} />
   );
 }
 
@@ -214,9 +195,23 @@ export function PilotLanding({
   pa: boolean;
   openAuth: (service?: string, provider?: boolean) => void;
 }) {
+  const [ask, setAsk] = useState("");
+  const query = ask.trim().toLowerCase();
+  const matches = services.filter(
+    (item) =>
+      item.phrases.some((word) => query.includes(word.trim())) ||
+      query.includes(item.name.toLowerCase()) ||
+      query.includes(item.pa),
+  );
+  const town = zone.localities.find(
+    (item) =>
+      query.includes(item.name.toLowerCase()) || query.includes(item.pa),
+  );
   const [gallery, setGallery] = useState(false);
   useEffect(() => {
-    setGallery(new URLSearchParams(window.location.search).get("cards") === "gallery");
+    setGallery(
+      new URLSearchParams(window.location.search).get("cards") === "gallery",
+    );
   }, []);
   const t = (en: string, punjabi: string) => (pa ? punjabi : en);
   return (
@@ -243,12 +238,54 @@ export function PilotLanding({
           <h1 id="pilot-title">
             {t("Care. Comfort. Convenience.", "ਦੇਖਭਾਲ। ਆਰਾਮ। ਸਹੂਲਤ।")}
           </h1>
-          <p>
-            {t(
-              "Explore home care, physiotherapy, local travel and pilot sample collection in Samrala, Khanna, Payal and Doraha.",
-              "ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਵਿੱਚ ਘਰੇਲੂ ਦੇਖਭਾਲ, ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ, ਸਫ਼ਰ ਅਤੇ ਨਮੂਨਾ ਇਕੱਠਾ ਕਰਨ ਦੀ ਪਰਖ ਬਾਰੇ ਜਾਣੋ।",
-            )}
-          </p>
+          <label className="compass">
+            {t("Ask LIVA what you need", "ਲੀਵਾ ਨੂੰ ਆਪਣੀ ਲੋੜ ਦੱਸੋ")}
+            <input
+              type="search"
+              maxLength={160}
+              value={ask}
+              onChange={(e) => setAsk(e.target.value)}
+              placeholder={t("A taxi in Khanna", "ਖੰਨਾ ਵਿੱਚ ਟੈਕਸੀ")}
+            />
+          </label>
+          <div role="status">
+            {query &&
+              (matches.length ? (
+                <>
+                  <p>
+                    {town ? (pa ? town.pa : town.name) + " · " : ""}
+                    {t(
+                      "Confirm your address and time after sign-in. No booking made.",
+                      "ਸਾਈਨ ਇਨ ਪਿੱਛੋਂ ਪਤਾ ਤੇ ਸਮਾਂ ਚੁਣੋ। ਬੁਕਿੰਗ ਨਹੀਂ ਹੋਈ।",
+                    )}
+                  </p>
+                  {matches.map((item) =>
+                    item.art === "sample" ? (
+                      <p key={item.art}>
+                        {t(
+                          "Sample collection is a preview only.",
+                          "ਨਮੂਨਾ ਸੇਵਾ ਸਿਰਫ਼ ਝਲਕ ਹੈ।",
+                        )}
+                      </p>
+                    ) : (
+                      <button
+                        key={item.art}
+                        onClick={() => openAuth(item.name)}
+                      >
+                        {pa ? item.pa : item.name} →
+                      </button>
+                    ),
+                  )}
+                </>
+              ) : (
+                <p>
+                  {t(
+                    "Try home help, physiotherapy, taxi, driver only or blood sample.",
+                    "ਦੇਖਭਾਲ, ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ, ਟੈਕਸੀ, ਸਿਰਫ਼ ਡਰਾਈਵਰ ਜਾਂ ਨਮੂਨਾ ਲਿਖੋ।",
+                  )}
+                </p>
+              ))}
+          </div>
           <div className="row">
             <a className="pilot-cta" href="#pilot-services">
               {t("Find a service", "ਸੇਵਾ ਲੱਭੋ")}
@@ -259,11 +296,7 @@ export function PilotLanding({
             </a>
           </div>
         </div>
-        <a className="pilot-region-map" href="#pilot-coverage">
-          <img src="/brand/punjab-coverage.webp" width={1100} height={825}
-            alt={t("Punjab pilot map highlighting Samrala, Khanna, Payal and Doraha. Explore coverage.",
-              "ਪੰਜਾਬ ਦੇ ਨਕਸ਼ੇ ’ਤੇ ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਦਾ ਸੇਵਾ ਖੇਤਰ ਵੇਖੋ।")} />
-        </a>
+        <CoverageMap pa={pa} />
       </section>
       <section
         id="pilot-services"
@@ -281,20 +314,43 @@ export function PilotLanding({
         </div>
         <div className="pilot-services" data-gallery={gallery}>
           {services.map((service) => {
-            const preview = service.art === "sample" && process.env.NEXT_PUBLIC_PILOT13_READY !== "1";
+            const preview =
+              service.art === "sample" &&
+              process.env.NEXT_PUBLIC_PILOT13_READY !== "1";
             return (
               <article key={service.art}>
-                <img src={"/services/" + service.art + ".webp"} width={480} height={384} alt="" />
+                <img
+                  src={"/services/" + service.art + ".webp"}
+                  width={480}
+                  height={384}
+                  alt=""
+                />
                 <div>
                   <h3>{pa ? service.pa : service.name}</h3>
-                  <p>{gallery ? (pa ? service.descriptionPa : service.description)
-                              : (pa ? service.shortPa : service.short)}</p>
-                  {preview ? <span>{t("Preview only", "ਸਿਰਫ਼ ਝਲਕ")}</span> :
-                    <button type="button" onClick={() => openAuth(service.name)}
-                      aria-label={t("Request " + service.name, service.pa + " ਲਈ ਬੇਨਤੀ ਕਰੋ")}>
+                  <p>
+                    {gallery
+                      ? pa
+                        ? service.descriptionPa
+                        : service.description
+                      : pa
+                        ? service.shortPa
+                        : service.short}
+                  </p>
+                  {preview ? (
+                    <span>{t("Preview only", "ਸਿਰਫ਼ ਝਲਕ")}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => openAuth(service.name)}
+                      aria-label={t(
+                        "Request " + service.name,
+                        service.pa + " ਲਈ ਬੇਨਤੀ ਕਰੋ",
+                      )}
+                    >
                       {t("Request service", "ਸੇਵਾ ਲਈ ਬੇਨਤੀ ਕਰੋ")}
                       <ArrowRight size={17} aria-hidden="true" />
-                    </button>}
+                    </button>
+                  )}
                 </div>
               </article>
             );
@@ -321,10 +377,9 @@ export function PilotLanding({
             )}
           </p>
         </div>
-        <div>
-          <CoverageMap pa={pa} />
-
-        </div>
+        <a className="text-action" href="#pilot-home">
+          {t("Explore the map", "ਨਕਸ਼ਾ ਵੇਖੋ")} ↑
+        </a>
       </section>
       <section
         id="pilot-provider"
@@ -350,7 +405,7 @@ export function PilotLanding({
             className="pilot-cta"
             onClick={() => openAuth(undefined, true)}
           >
-            {t("Create a provider profile", "ਪ੍ਰਦਾਤਾ ਪ੍ਰੋਫ਼ਾਈਲ ਬਣਾਓ")}
+            {t("Provider sign in", "ਪ੍ਰਦਾਤਾ ਸਾਈਨ ਇਨ")}
             <ArrowRight size={17} aria-hidden="true" />
           </button>
         </div>

@@ -1,4 +1,5 @@
 "use client";
+import { Journey, Inbox } from "./pilot/journey";
 import catalog from "./pilot/services.json";
 import { Localized, punjabi } from "./locale/translate";
 import { useState, useEffect, useRef } from "react";
@@ -42,8 +43,10 @@ const sum = (rows: Row[], key = "amount") =>
   rows.reduce((n, row) => n + row[key], 0);
 const list = catalog.map((entry) => entry.name);
 function serviceName(title: string) {
-  return title === "Day Care Helper" ? "Day Carer" :
-    list.find(name => name.toLowerCase() === title.toLowerCase()) ?? title;
+  return title === "Day Care Helper"
+    ? "Day Carer"
+    : (list.find((name) => name.toLowerCase() === title.toLowerCase()) ??
+        title);
 }
 function visitKinds(title: string, minutes: number) {
   switch (title) {
@@ -121,6 +124,11 @@ export default function Portal({ management: m }: { management: boolean }) {
     [recovery, R] = useState("");
   const [setupCode, setSetupCode] = useState("");
   const [identityAdmin, setIdentityAdmin] = useState<Row>();
+  const [large, setLarge] = useState(false);
+  useEffect(() => {
+    setLarge(localStorage.getItem("ll-large") === "yes");
+  }, []);
+  const verifiedMail = process.env.NEXT_PUBLIC_MAIL_TESTED === "1";
   const [authOpen, setAuthOpen] = useState(false);
   const [bookingScope, setBookingScope] = useState("all");
   const [bookingSearch, setBookingSearch] = useState("");
@@ -644,17 +652,27 @@ export default function Portal({ management: m }: { management: boolean }) {
         {page === "Home" && client && (
           <>
             <div className="grid service-options">
-              {catalog.map((entry, i) => info.services.some((row: Row) => serviceName(row.title) === entry.name) && (
-                <button
-                  className="tile"
-                  aria-pressed={service === list[i]}
-                  key={i}
-                  onClick={() => S(service === list[i] ? "" : list[i])}
-                >
-                  <img src={"/services/" + entry.art + ".webp"} width="86" height="69" alt="" />
-                  {titles[i]}
-                </button>
-              ))}
+              {catalog.map(
+                (entry, i) =>
+                  info.services.some(
+                    (row: Row) => serviceName(row.title) === entry.name,
+                  ) && (
+                    <button
+                      className="tile"
+                      aria-pressed={service === list[i]}
+                      key={i}
+                      onClick={() => S(service === list[i] ? "" : list[i])}
+                    >
+                      <img
+                        src={"/services/" + entry.art + ".webp"}
+                        width="86"
+                        height="69"
+                        alt=""
+                      />
+                      {titles[i]}
+                    </button>
+                  ),
+              )}
             </div>
             <label className="search">
               <Search />
@@ -985,11 +1003,57 @@ export default function Portal({ management: m }: { management: boolean }) {
               aria-label={t("Operational workload", "ਸੰਚਾਲਨ ਦਾ ਕੰਮ")}
             >
               <h2>{t("Live operations", "ਚੱਲ ਰਿਹਾ ਸੰਚਾਲਨ")}</h2>
+              <div className="command">
+                <CoverageMap
+                  pa={pa}
+                  locations={(info.locations ?? []).flatMap((loc: Row) => {
+                    const owner = info.providers.find(
+                      (p: Row) => p.id === loc.provider,
+                    );
+                    return owner
+                      ? [
+                          {
+                            lat: Number(loc.lat),
+                            lon: Number(loc.lon),
+                            stale: !!loc.stale,
+                            code: owner.code,
+                          },
+                        ]
+                      : [];
+                  })}
+                />
+                <Inbox
+                  data={info}
+                  pa={pa}
+                  financial={financial}
+                  go={(key) =>
+                    key === "release"
+                      ? openBookings("release")
+                      : key === "Bookings"
+                        ? openBookings("all")
+                        : G(key)
+                  }
+                />
+              </div>
               <div className="ops-counts">
-                <div><b>{activeBookings.length}</b>{t("Active bookings", "ਚੱਲ ਰਹੀਆਂ ਬੁਕਿੰਗਾਂ")}</div>
-                <div><b>{info.providers.filter((row: Row) => row.state === "Available").length}</b>
-                  {t("Available providers", "ਉਪਲਬਧ ਪ੍ਰਦਾਤਾ")}</div>
-                <div><b>{releaseQueue.length}</b>{t("Release queue", "ਰਿਹਾਈ ਦੀ ਕਤਾਰ")}</div>
+                <div>
+                  <b>{activeBookings.length}</b>
+                  {t("Active bookings", "ਚੱਲ ਰਹੀਆਂ ਬੁਕਿੰਗਾਂ")}
+                </div>
+                <div>
+                  <b>
+                    {
+                      info.providers.filter(
+                        (row: Row) => row.state === "Available",
+                      ).length
+                    }
+                  </b>
+                  {t("Available providers", "ਉਪਲਬਧ ਪ੍ਰਦਾਤਾ")}
+                </div>
+                <div>
+                  <b>{releaseQueue.length}</b>
+                  {t("Release queue", "ਰਿਹਾਈ ਦੀ ਕਤਾਰ")}
+                </div>
               </div>
               <button className="light" onClick={() => openBookings("active")}>
                 {t("View active bookings", "ਚੱਲ ਰਹੀਆਂ ਬੁਕਿੰਗਾਂ ਵੇਖੋ")}
@@ -1121,6 +1185,7 @@ export default function Portal({ management: m }: { management: boolean }) {
             )}
             {visibleBookings.map((b: Row) => (
               <article key={b.id}>
+                <Journey booking={b} assignment={dispatch.get(b.id)} pa={pa} />
                 <small>
                   {b.status} · {b.id.slice(0, 8)}
                 </small>
@@ -1138,6 +1203,30 @@ export default function Portal({ management: m }: { management: boolean }) {
                 <p>
                   Provider {money(b.fee)} · Company {money(b.charge)}
                 </p>
+                {client &&
+                  dispatch.get(b.id)?.payment === "Verified Simulation" && (
+                    <a
+                      download={"LongLiv-" + b.id + ".txt"}
+                      href={
+                        "data:text/plain;charset=utf-8," +
+                        encodeURIComponent(
+                          [
+                            t("LongLiv · SIMULATION ONLY", "ਲੌਂਗਲਿਵ · ਕੇਵਲ ਪਰਖ"),
+                            b.id,
+                            b.title,
+                            when(b.starts),
+                            t("Fee", "ਫ਼ੀਸ") + " " + money(b.fee),
+                            t("Company charge", "ਕੰਪਨੀ ਦਾ ਚਾਰਜ") +
+                              " " +
+                              money(b.charge),
+                            t("Total", "ਕੁੱਲ") + " " + money(b.total),
+                          ].join("\n"),
+                        )
+                      }
+                    >
+                      {t("Download simulated receipt", "ਪਰਖ ਰਸੀਦ ਡਾਊਨਲੋਡ ਕਰੋ")}
+                    </a>
+                  )}
                 {info.pilot12 && (
                   <DispatchControls
                     assignment={info.dispatch.find(
@@ -1394,9 +1483,9 @@ export default function Portal({ management: m }: { management: boolean }) {
                                   name="review"
                                   value="category_checked"
                                 />{" "}
-                                {reviewRequirement(serviceName(a.title))} · Prototype
-                                approval only. No real documents or professional
-                                credentials are verified.
+                                {reviewRequirement(serviceName(a.title))} ·
+                                Prototype approval only. No real documents or
+                                professional credentials are verified.
                               </label>
                             </>,
                             "Approve for testing",
@@ -1530,7 +1619,31 @@ export default function Portal({ management: m }: { management: boolean }) {
         )}
         {page === "Assistant" && (
           <article>
-            <small>Deterministic · Read only · Live data</small>
+            <small>
+              {t(
+                "Deterministic · Read only · Live data",
+                "ਨਿਯਮ ਅਧਾਰਿਤ · ਕੇਵਲ ਪੜ੍ਹਨ ਲਈ · ਮੌਜੂਦਾ ਡਾਟਾ",
+              )}
+            </small>
+            {m && (
+              <section>
+                <h2>{t("Bookings by service", "ਸੇਵਾ ਅਨੁਸਾਰ ਬੁਕਿੰਗਾਂ")}</h2>
+                {info.services.map((row: Row) => (
+                  <p key={row.id}>
+                    {serviceName(row.title)} ·{" "}
+                    {
+                      info.bookings.filter(
+                        (b: Row) =>
+                          serviceName(b.title) === serviceName(row.title),
+                      ).length
+                    }
+                  </p>
+                ))}
+                <p>
+                  {t("Release queue", "ਰਿਹਾਈ ਦੀ ਕਤਾਰ")} · {releaseQueue.length}
+                </p>
+              </section>
+            )}
             {form(
               "assistant",
               <select name="value">
@@ -1693,7 +1806,11 @@ export default function Portal({ management: m }: { management: boolean }) {
   };
   return (
     <Localized pa={pa}>
-      <main lang={pa ? "pa" : "en"} className={m ? "is-management" : undefined}>
+      <main
+        data-large={large}
+        lang={pa ? "pa" : "en"}
+        className={m ? "is-management" : undefined}
+      >
         <a className="skip-link" href="#main-content">
           {t("Skip to content", "ਸਿੱਧੇ ਸਮੱਗਰੀ ਤੇ ਜਾਓ")}
         </a>
@@ -1721,6 +1838,17 @@ export default function Portal({ management: m }: { management: boolean }) {
             />
           </a>
           <div className="row">
+            <button
+              className="light"
+              aria-pressed={large}
+              aria-label={t("Large text", "ਵੱਡੇ ਅੱਖਰ")}
+              onClick={() => {
+                localStorage.setItem("ll-large", large ? "no" : "yes");
+                setLarge(!large);
+              }}
+            >
+              {large ? "A−" : "A+"}
+            </button>
             <button className="light" onClick={() => P(!pa)}>
               {pa ? "English" : "ਪੰਜਾਬੀ"}
             </button>
@@ -1747,7 +1875,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                 if (selected)
                   sessionStorage.setItem("longliv-selected-service", selected);
                 W(provider ? "provider" : "client");
-                M(provider ? "register" : "login");
+                M(provider && verifiedMail ? "register" : "login");
                 setAuthOpen(true);
               }}
             />
@@ -1887,33 +2015,35 @@ export default function Portal({ management: m }: { management: boolean }) {
                   {mode === "login" && (
                     <form method="post" action="/auth/start">
                       {process.env.NEXT_PUBLIC_PILOT13_READY === "1" && (
-                      <button
-                        type="button"
-                        className="light"
-                        onClick={() => M("email_send")}
-                      >
-                        {t(
-                          "Sign in with an email code",
-                          "ਈਮੇਲ ਕੋਡ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ",
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          className="light"
+                          onClick={() => M("email_send")}
+                        >
+                          {t(
+                            "Sign in with an email code",
+                            "ਈਮੇਲ ਕੋਡ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ",
+                          )}
+                        </button>
                       )}
                       <input
                         type="hidden"
                         name="workspace"
                         value={m ? "management" : "public"}
                       />
-                      <button className="google-sign-in" disabled={busy}>
-                        <img
-                          src="/brand/google.svg"
-                          width={20}
-                          height={20}
-                          alt=""
-                        />
-                        <span>
-                          {t("Continue with Google", "ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")}
-                        </span>
-                      </button>
+                      {process.env.NEXT_PUBLIC_GOOGLE_TESTED === "1" && (
+                        <button className="google-sign-in" disabled={busy}>
+                          <img
+                            src="/brand/google.svg"
+                            width={20}
+                            height={20}
+                            alt=""
+                          />
+                          <span>
+                            {t("Continue with Google", "ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")}
+                          </span>
+                        </button>
+                      )}
                     </form>
                   )}
                   {!m && mode !== "password" && (
@@ -1923,19 +2053,21 @@ export default function Portal({ management: m }: { management: boolean }) {
                   )}
                   <div className="row">
                     {mode === "login" ? (
-                      <>
-                        {!m && (
-                          <button
-                            className="link"
-                            onClick={() => M("register")}
-                          >
-                            {action.register}
+                      verifiedMail && (
+                        <>
+                          {!m && (
+                            <button
+                              className="link"
+                              onClick={() => M("register")}
+                            >
+                              {action.register}
+                            </button>
+                          )}
+                          <button className="link" onClick={() => M("reset")}>
+                            {t("Forgot password?", "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?")}
                           </button>
-                        )}
-                        <button className="link" onClick={() => M("reset")}>
-                          {t("Forgot password?", "ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?")}
-                        </button>
-                      </>
+                        </>
+                      )
                     ) : (
                       <button
                         className="link"

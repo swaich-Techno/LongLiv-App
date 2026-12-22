@@ -375,7 +375,7 @@ export function PlaceWorkspace({
           <p>
             {data.coverage.localities.map((item: Row) => item.name).join(" · ")}
           </p>
-          <CoverageReference pa={pa} collapsible={manager} />
+          {!manager && <CoverageReference pa={pa} />}
           {manager && (
             <CoverageMap
               pa={pa}
