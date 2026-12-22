@@ -8,7 +8,7 @@ val pilotAssetsDir = layout.buildDirectory.dir("generated/pilotAssets").get().as
 android {
     namespace="in.longliv.v1"
     compileSdk=36
-    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/zone"))
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/zone").get().asFile)
     sourceSets.getByName("main").assets.srcDir("../../web/app/locale")
     defaultConfig {
         applicationId="in.longliv.v1"

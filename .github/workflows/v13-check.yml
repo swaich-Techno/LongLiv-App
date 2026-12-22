@@ -18,7 +18,7 @@ jobs:
           PYTHONPATH: .github/longliv
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
   native:
-    if: contains(github.event.head_commit.message, '[candidate]')
+    if: contains(github.event.head_commit.message, '[candidate]') || contains(github.event.head_commit.message, '[native only]')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
