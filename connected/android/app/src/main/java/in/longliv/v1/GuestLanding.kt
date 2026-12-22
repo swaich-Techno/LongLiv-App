@@ -98,21 +98,22 @@ fun GuestLanding(vm: Model, openSignIn: (String?, Boolean) -> Unit) {
                         style=MaterialTheme.typography.headlineLarge.copy(fontFamily=if(vm.pa)FontFamily.SansSerif else FontFamily.Serif),
                         color=MaterialTheme.colorScheme.primary,
                     )
-                    Copy(vm.t("Daytime help, physiotherapy and local drivers in Central Punjab.", "ਕੇਂਦਰੀ ਪੰਜਾਬ ਵਿੱਚ ਦਿਨ ਦੀ ਸਹਾਇਤਾ, ਫਿਜ਼ੀਓਥੈਰੇਪੀ ਅਤੇ ਸਥਾਨਕ ਡਰਾਈਵਰ।"))
                     Action(vm.t("Find a service", "ਸੇਵਾ ਲੱਭੋ")) { page = "Services" }
-                    TextButton(onClick={openSignIn(null, true)}) { Copy(vm.t("Work with LongLiv", "ਲੌਂਗਲਿਵ ਨਾਲ ਕੰਮ ਕਰੋ")) }
                 }
+                CoverageArtwork(vm)
                 }
+                val query=Field(vm.t("Ask LIVA · What do you need?", "ਲੀਵਾ ਨੂੰ ਪੁੱਛੋ · ਕੀ ਮਦਦ ਚਾਹੀਦੀ ਹੈ?"))
+                val matches=(0 until services.length()).map { services.getJSONObject(it) }.filter { item ->
+                    val phrases=item.getJSONArray("phrases")
+                    query.isBlank() || (0 until phrases.length()).any { query.contains(phrases.getString(it),true) }
+                }
+                if(matches.isEmpty()) Copy(vm.t("Try taxi, home help or physiotherapy. No booking made.","ਟੈਕਸੀ, ਦੇਖਭਾਲ ਜਾਂ ਫਿਜ਼ੀਓਥੈਰੇਪੀ ਲਿਖੋ। ਬੁਕਿੰਗ ਨਹੀਂ ਕੀਤੀ।"))
                 Title(vm.t("Choose a service", "ਸੇਵਾ ਚੁਣੋ"))
-                for (index in 0 until services.length()) {
-                    val item = services.getJSONObject(index)
+                for (item in matches) {
                     ServiceCard(vm, item, preview = item.getString("art") == "sample" && !BuildConfig.PILOT_13_READY,
                         details = page == "Services") { openSignIn(item.getString("name"), false) }
                 }
-                Tile {
-                    Title(vm.t("Central Punjab pilot area", "ਕੇਂਦਰੀ ਪੰਜਾਬ ਦਾ ਪਾਇਲਟ ਖੇਤਰ"))
-                    CoverageArtwork(vm)
-                }
+                TextButton(onClick={openSignIn(null, true)}) { Copy(vm.t("Provider sign in", "ਪ੍ਰਦਾਤਾ ਸਾਈਨ ਇਨ")) }
             }
             "LIVA" -> Tile {
                 Title(vm.t("LIVA and support", "ਲੀਵਾ ਅਤੇ ਸਹਾਇਤਾ"))

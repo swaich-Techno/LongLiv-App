@@ -6,7 +6,18 @@
     "descriptionPa": "ਘਰ ਵਿੱਚ ਘੰਟੇ ਜਾਂ ਦਿਨ ਅਨੁਸਾਰ ਸਾਥ ਅਤੇ ਰੋਜ਼ਮਰ੍ਹਾ ਦੀ ਮਦਦ। ਕੇਵਲ ਗੈਰ-ਡਾਕਟਰੀ ਦੇਖਭਾਲ।",
     "art": "care",
     "short": "Help at home by the hour or day",
-    "shortPa": "ਘੰਟੇ ਜਾਂ ਦਿਨ ਅਨੁਸਾਰ ਘਰ ਵਿੱਚ ਮਦਦ"
+    "shortPa": "ਘੰਟੇ ਜਾਂ ਦਿਨ ਅਨੁਸਾਰ ਘਰ ਵਿੱਚ ਮਦਦ",
+    "phrases": [
+      "day carer",
+      "caregiver",
+      "home help",
+      "care for",
+      "elderly",
+      "companionship",
+      "day care",
+      "ਦੇਖਭਾਲ",
+      "ਸਾਥ"
+    ]
   },
   {
     "name": "Physiotherapy",
@@ -15,7 +26,14 @@
     "descriptionPa": "ਯੋਗ ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ ਪ੍ਰਦਾਤਾ ਦੀ ਮੁਲਾਕਾਤ ਲਈ ਬੇਨਤੀ ਕਰੋ।",
     "art": "physio",
     "short": "A home visit with a qualified therapist",
-    "shortPa": "ਯੋਗ ਥੈਰੇਪਿਸਟ ਦੀ ਘਰ ਵਿੱਚ ਮੁਲਾਕਾਤ"
+    "shortPa": "ਯੋਗ ਥੈਰੇਪਿਸਟ ਦੀ ਘਰ ਵਿੱਚ ਮੁਲਾਕਾਤ",
+    "phrases": [
+      "physio",
+      "therapy",
+      "ਫਿਜ਼ੀਓ",
+      "ਫ਼ਿਜ਼ੀਓ",
+      "ਥੈਰੇਪੀ"
+    ]
   },
   {
     "name": "Driver with Taxi",
@@ -24,7 +42,14 @@
     "descriptionPa": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸਫ਼ਰ ਲਈ ਵਾਹਨ ਸਮੇਤ ਡਰਾਈਵਰ ਮੰਗੋ।",
     "art": "taxi",
     "short": "A driver and vehicle for your trip",
-    "shortPa": "ਸਫ਼ਰ ਲਈ ਡਰਾਈਵਰ ਅਤੇ ਗੱਡੀ"
+    "shortPa": "ਸਫ਼ਰ ਲਈ ਡਰਾਈਵਰ ਅਤੇ ਗੱਡੀ",
+    "phrases": [
+      "taxi",
+      "cab ",
+      "ride",
+      "ਟੈਕਸੀ",
+      "ਕੈਬ"
+    ]
   },
   {
     "name": "Driver Only",
@@ -33,7 +58,16 @@
     "descriptionPa": "ਆਪਣੇ ਵਾਹਨ ਲਈ ਡਰਾਈਵਰ ਮੰਗੋ।",
     "art": "driver",
     "short": "A driver for your own vehicle",
-    "shortPa": "ਤੁਹਾਡੀ ਗੱਡੀ ਲਈ ਡਰਾਈਵਰ"
+    "shortPa": "ਤੁਹਾਡੀ ਗੱਡੀ ਲਈ ਡਰਾਈਵਰ",
+    "phrases": [
+      "driver only",
+      "my car",
+      "our car",
+      "own vehicle",
+      "my vehicle",
+      "ਸਿਰਫ਼ ਡਰਾਈਵਰ",
+      "ਆਪਣੀ ਗੱਡੀ"
+    ]
   },
   {
     "name": "Blood Sample Collection",
@@ -42,6 +76,14 @@
     "descriptionPa": "ਘਰ ਦੀ ਮੁਲਾਕਾਤ ਅਤੇ ਲੈਬ ਨੂੰ ਸੌਂਪਣ ਦੀ ਪਰਖ। ਅਸਲ ਸੇਵਾ ਲਈ ਲੈਬ ਅਤੇ ਨਿਯਮਕ ਮਨਜ਼ੂਰੀ ਲਾਜ਼ਮੀ ਹੈ।",
     "art": "sample",
     "short": "Home visit and lab handover",
-    "shortPa": "ਘਰ ਤੋਂ ਨਮੂਨਾ ਲੈ ਕੇ ਲੈਬ ਤੱਕ"
+    "shortPa": "ਘਰ ਤੋਂ ਨਮੂਨਾ ਲੈ ਕੇ ਲੈਬ ਤੱਕ",
+    "phrases": [
+      "blood sample",
+      "blood test",
+      "lab test",
+      "ਖੂਨ",
+      "ਖ਼ੂਨ",
+      "ਨਮੂਨਾ"
+    ]
   }
 ]

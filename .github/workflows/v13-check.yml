@@ -37,11 +37,11 @@ jobs:
           test -f connected/android/app/build/generated/pilotAssets/services.json
           sdk="$ANDROID_HOME/build-tools/36.0.0"
           mkdir -p build-unsigned
-          cp connected/android/app/build/outputs/apk/assist/release/app-assist-release-unsigned.apk build-unsigned/LongLiv_Assist_v1.3.1-unsigned.apk
-          cp connected/android/app/build/outputs/apk/management/release/app-management-release-unsigned.apk build-unsigned/LL_Management_v1.3.1-unsigned.apk
+          cp connected/android/app/build/outputs/apk/assist/release/app-assist-release-unsigned.apk build-unsigned/LongLiv_Assist_v1.3.2-unsigned.apk
+          cp connected/android/app/build/outputs/apk/management/release/app-management-release-unsigned.apk build-unsigned/LL_Management_v1.3.2-unsigned.apk
           for name in LongLiv_Assist LL_Management; do
-            "$sdk/aapt" dump badging "build-unsigned/${name}_v1.3.1-unsigned.apk" > "build-unsigned/${name}-manifest.txt"
-            grep -F "versionCode='131' versionName='1.3.1'" "build-unsigned/${name}-manifest.txt"
+            "$sdk/aapt" dump badging "build-unsigned/${name}_v1.3.2-unsigned.apk" > "build-unsigned/${name}-manifest.txt"
+            grep -F "versionCode='132' versionName='1.3.2'" "build-unsigned/${name}-manifest.txt"
           done
           grep -F "in.longliv.v1.assist.stage12" build-unsigned/LongLiv_Assist-manifest.txt
           grep -F "application-label:'LongLiv Assist'" build-unsigned/LongLiv_Assist-manifest.txt
@@ -50,7 +50,7 @@ jobs:
           (cd build-unsigned && sha256sum *.apk > SHA256SUMS)
       - uses: actions/upload-artifact@v4
         with:
-          name: LongLiv-1.3.1-unsigned-candidates
+          name: LongLiv-1.3.2-unsigned-candidates
           path: build-unsigned/
           if-no-files-found: error
           retention-days: 14

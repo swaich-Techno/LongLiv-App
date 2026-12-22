@@ -25,7 +25,9 @@ def check(package, labels, absent=()):
     raise SystemExit('Expected public or protected sign-in screen did not appear')
 
 check('in.longliv.v1.assist.stage12',['Care. Comfort. Convenience.','Find a service'])
-if os.environ.get('LONGLIV_STEP_UP') == '1':
+if os.environ.get('LONGLIV_PASSWORD_ONLY') == '1':
+    check('in.longliv.v1.management.stage12',['LL Management','Partner access','Email','Password','Sign in'],['Authenticator code','Continue with Google','Use email code'])
+elif os.environ.get('LONGLIV_STEP_UP') == '1':
     check('in.longliv.v1.management.stage12',['LL Management','Continue with Google','Forgot password?'],['Authenticator code'])
 else:
     check('in.longliv.v1.management.stage12',['LL Management','Authenticator code'])

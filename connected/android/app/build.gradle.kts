@@ -8,13 +8,15 @@ val pilotAssetsDir = layout.buildDirectory.dir("generated/pilotAssets").get().as
 android {
     namespace="in.longliv.v1"
     compileSdk=36
+    sourceSets.getByName("main").assets.srcDir(layout.buildDirectory.dir("generated/zone"))
     sourceSets.getByName("main").assets.srcDir("../../web/app/locale")
     defaultConfig {
         applicationId="in.longliv.v1"
         minSdk=28
         targetSdk=36
-        versionCode=131
-        versionName="1.3.1"
+        versionCode=132
+        versionName="1.3.2"
+        buildConfigField("boolean","EXTERNAL_LOGIN_TESTED","false")
         buildConfigField("boolean","PILOT_13_READY","false")
         val api = providers.gradleProperty("longlivUrl").getOrElse("https://longliv-assist-v12.vercel.app")
         require(api.isEmpty() || api.matches(Regex("https://[a-z0-9.-]+")))
@@ -38,7 +40,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.9.5")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     "assistImplementation"("com.google.zxing:core:3.5.3")
-    "managementImplementation"("org.osmdroid:osmdroid-android:6.1.20")
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }
 
 // Copy public content only. Keep web components and server code outside the APK.
@@ -47,4 +49,8 @@ val copyPilotAssets by tasks.registering(Copy::class) {
     from("../../web/public/services") { include("*.webp") }
     into(pilotAssetsDir)
 }
-tasks.named("preBuild") { dependsOn(copyPilotAssets) }
+val copyZone by tasks.registering(Copy::class) {
+    from("../../web/app/pilot/zone.json")
+    into(layout.buildDirectory.dir("generated/zone"))
+}
+tasks.named("preBuild") { dependsOn(copyPilotAssets, copyZone) }

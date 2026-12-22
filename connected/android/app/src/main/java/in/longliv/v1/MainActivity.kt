@@ -253,8 +253,8 @@ class MainActivity:ComponentActivity(){
         setContent{
             MaterialTheme(
                 colorScheme=lightColorScheme(
-                    primary=Color(0xFF16483E),onPrimary=Color.White,
-                    background=Color(0xFFFAF9F5),surface=Color(0xFFFAF9F5),onSurface=Color(0xFF252D29),
+                    primary=if(management) Color(0xff152e3b) else Color(0xff123f36),onPrimary=Color.White,
+                    background=Color(0xfff7f5ef),surface=Color(0xfff7f5ef),onSurface=Color(0xFF252D29),
                     secondaryContainer=Color(0xFFE5EDE7),onSecondaryContainer=Color(0xFF16483E),
                     onBackground=Color(0xFF252D29),outline=Color(0xFF7A8A80),
                 ),
@@ -270,6 +270,21 @@ class MainActivity:ComponentActivity(){
 }
 
 @Composable fun VisitDetails(vm:Model,booking:JSONObject){
+    val state=booking.optString("status")
+    val op=vm.data?.rows("dispatch")?.firstOrNull {it.optString("booking")==booking.optString("id")}
+    val phase=when {
+        state in listOf("Rejected","Cancelled")->state
+        state=="Released"->vm.t("Historical release","ਪਿਛਲੀ ਰਿਹਾਈ")
+        op?.optString("stage")=="Provider Released"->vm.t("Provider released","ਪ੍ਰਦਾਤਾ ਨੂੰ ਛੁੱਟੀ")
+        state=="Confirmed"->vm.t("Awaiting release","ਰਿਹਾਈ ਦੀ ਉਡੀਕ")
+        state=="Review"->vm.t("Confirm completion","ਸੇਵਾ ਮੁਕੰਮਲ ਹੋਣ ਦੀ ਪੁਸ਼ਟੀ ਕਰੋ")
+        state=="Working"->vm.t("Visit in progress","ਸੇਵਾ ਜਾਰੀ ਹੈ")
+        state=="Accepted"->vm.t("Payment pending","ਭੁਗਤਾਨ ਬਾਕੀ")
+        else->op?.optString("stage")?.takeIf{it.isNotBlank()}?:state
+    }
+    Title(phase)
+    op?.let{Copy(vm.t("Payment","ਭੁਗਤਾਨ")+" · "+it.optString("payment"))}
+
     if(booking.isNull("kind"))return
     Copy(booking.getString("kind")+" · "+booking.getInt("minutes")+" "+vm.t("minutes","ਮਿੰਟ"))
     if(!booking.isNull("sample")){
@@ -288,7 +303,7 @@ class MainActivity:ComponentActivity(){
         modifier=Modifier.fillMaxWidth(),
         shape=RoundedCornerShape(22.dp),
         elevation=CardDefaults.cardElevation(defaultElevation=2.dp),
-        colors=CardDefaults.cardColors(containerColor=if(highlight)Color(0xffe1f3e9) else Color.White),
+        colors=CardDefaults.cardColors(containerColor=if(highlight)Color(0xffdce6dc) else Color.White),
     ){
         Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
             if(highlight) Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
@@ -301,8 +316,8 @@ class MainActivity:ComponentActivity(){
 }
 
 @Composable fun CountCard(label:String, count:Int, dark:Boolean=false){
-    Surface(shape=RoundedCornerShape(16.dp),color=if(dark) Color(0xff06483e) else Color.White,
-        contentColor=if(dark) Color.White else Color(0xff06483e)){
+    Surface(shape=RoundedCornerShape(16.dp),color=if(dark) MaterialTheme.colorScheme.primary else Color.White,
+        contentColor=if(dark) Color.White else Color(0xff123f36)){
         Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
             Copy(count.toString(),style=MaterialTheme.typography.headlineLarge)
             Copy(label,style=MaterialTheme.typography.titleSmall)
@@ -326,16 +341,6 @@ class MainActivity:ComponentActivity(){
     Column{items.forEach {item-> FilterChip(selected==item,{change(item)},{Copy(item)}) }}
 }
 @Composable
-fun CoverageArtwork(vm:Model){
-    Image(
-        painterResource(R.drawable.brand_coverage),
-        contentDescription=vm.t("Illustrated pilot area around Samrala, Khanna, Payal and Doraha","ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਦੇ ਪਾਇਲਟ ਖੇਤਰ ਦਾ ਚਿੱਤਰ"),
-        modifier=Modifier.fillMaxWidth().aspectRatio(4f/3f),
-    )
-    Copy(vm.t("We confirm service eligibility by address.","ਸੇਵਾ ਲਈ ਪਤੇ ਦੀ ਜਾਂਚ ਲਾਜ਼ਮੀ ਹੈ।"))
-}
-
-@Composable
 fun GoogleButton(enabled:Boolean,label:String,onClick:()->Unit){
     OutlinedButton(
         onClick=onClick,enabled=enabled,shape=MaterialTheme.shapes.small,
@@ -354,7 +359,10 @@ fun GoogleButton(enabled:Boolean,label:String,onClick:()->Unit){
     val context=androidx.compose.ui.platform.LocalContext.current
     fun openUrl(url:String){context.startActivity(Intent(Intent.ACTION_VIEW,Uri.parse(url)))}
     val state=vm.data
-    CompositionLocalProvider(LocalLanguage provides vm.pa){
+    var large by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val density=androidx.compose.ui.platform.LocalDensity.current
+    CompositionLocalProvider(LocalLanguage provides vm.pa, androidx.compose.ui.platform.LocalDensity provides
+        androidx.compose.ui.unit.Density(density.density,density.fontScale * if(large) 1.25f else 1f)){
     Surface(Modifier.fillMaxSize()){
         Column(Modifier.safeDrawingPadding().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){
             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){
@@ -365,6 +373,7 @@ fun GoogleButton(enabled:Boolean,label:String,onClick:()->Unit){
                     modifier=Modifier.weight(1f).height(48.dp).padding(horizontal=6.dp),
                     alignment=Alignment.CenterStart,
                 )
+                TextButton(onClick={large=!large}){Copy(if(large)"A−" else "A+")}
                 TextButton(onClick={vm.language()}){Copy(vm.t("ਪੰਜਾਬੀ","English"))}
             }
             if(management || state!=null) Copy(
@@ -414,10 +423,10 @@ fun GoogleButton(enabled:Boolean,label:String,onClick:()->Unit){
                         val password=Field(vm.t("Password","ਪਾਸਵਰਡ"),hide=true)
                         val credentials=json("email" to email.trim(),"password" to password)
                         Action(vm.t("Sign in","ਸਾਈਨ ਇਨ")){vm.call("login",credentials)}
-                        GoogleButton(!vm.busy,vm.t("Continue with Google","ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")){vm.beginGoogle(::openUrl)}
-                        if(!management)Registration(vm,credentials)
+                        if(BuildConfig.EXTERNAL_LOGIN_TESTED) GoogleButton(!vm.busy,vm.t("Continue with Google","ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")){vm.beginGoogle(::openUrl)}
+                        if(!management && BuildConfig.EXTERNAL_LOGIN_TESTED)Registration(vm,credentials)
                         }
-                        TextButton(onClick={openUrl(BuildConfig.ENDPOINT+(if(management)"/management" else "/")+"?auth=recover")}){
+                        if(BuildConfig.EXTERNAL_LOGIN_TESTED) TextButton(onClick={openUrl(BuildConfig.ENDPOINT+(if(management)"/management" else "/")+"?auth=recover")}){
                             Copy(vm.t("Forgot password?","ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?"))
                         }
                         if(!management) TextButton(onClick={vm.guestAuthOpen=false}){
