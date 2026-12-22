@@ -73,10 +73,14 @@ begin
  perform pg_temp.deny('book',context,'Verified service address required');
  if jsonb_array_length(public.ll120_read()->'bookings')<>0 then raise exception 'Ownership read failed';end if;
  perform pg_temp.as_user(2);
+ perform pg_temp.deny('offer',jsonb_build_object('id',service_id,'amount',200000),'Resolve current requests');
  perform public.ll120_action('accept',jsonb_build_object('id',one));
  perform pg_temp.deny('accept',jsonb_build_object('id',two),'unavailable');
  perform public.ll120_action('location',jsonb_build_object('id',hold,'lat',30.77,'lon',76.12,'accuracy',12));
  perform pg_temp.as_user(1);
+ update tracking_consents set share_assigned_client=false where shift=hold;
+ if jsonb_array_length(public.ll120_read()->'locations')<>0 then raise exception 'Old consent leaked location';end if;
+ update tracking_consents set share_assigned_client=true where shift=hold;
  if jsonb_array_length(public.ll120_read()->'locations')<>1 then raise exception 'Assigned location missing';end if;
  perform pg_temp.as_user(5);
  if jsonb_array_length(public.ll120_read()->'locations')<>0 then raise exception 'Location leaked';end if;
@@ -87,7 +91,13 @@ begin
  perform pg_temp.as_user(3);
  perform pg_temp.deny('release_provider',jsonb_build_object('id',one),'Completion');
  perform pg_temp.as_user(1);
+ perform pg_temp.deny('order',jsonb_build_object('id',one),'Real payments are disabled');
  perform public.ll120_action('pay',jsonb_build_object('id',one));
+ perform pg_temp.deny('pay',jsonb_build_object('id',one),'Unauthorised transition');
+ if (select count(*) from payments where booking=one and amount=120000)<>1
+   or (select count(*) from collections where booking=one and amount=120000 and mode='Simulation')<>1
+   or not exists(select from reconciliation_records where ref=one and expected=120000 and actual=120000)
+ then raise exception 'Payment or reconciliation mismatch';end if;
  perform pg_temp.as_user(2);
  perform public.ll120_action('start',jsonb_build_object('id',one));
  if 'FIXTURE_KIND'='Collection' then

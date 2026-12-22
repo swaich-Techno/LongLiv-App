@@ -39,6 +39,7 @@ try {
     await db.exec("begin;\n" + sql(name) + "\ncommit;");
     console.log("PASS migration", name);
   }
+  await test("IST rollover, 28 days per starting partner, pilot lock and RLS", sql("tests/finance13"));
   await test("password and recovery limits", sql("tests/auth-limits"));
   await test(
     "Google and partner separation",
