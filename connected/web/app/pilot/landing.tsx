@@ -26,18 +26,46 @@ export function CoverageMap({
   pa: boolean;
   locations?: { lat: number; lon: number; code: string; stale: boolean }[];
 }) {
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [focus, setFocus] = useState("");
   const [zoom, setZoom] = useState(1);
   const degrees = Math.PI / 180;
   const radius = zone.radiusMetres;
-  const project = (lat: number, lon: number) => {
-    const scale = 6371008.8 * Math.cos(zone.center.latitude * degrees);
-    const mercator = (latitude: number) =>
-      Math.asinh(Math.tan(latitude * degrees));
-    const east = (lon - zone.center.longitude) * degrees * scale;
-    const north = (mercator(lat) - mercator(zone.center.latitude)) * scale;
-    return { x: 50 + (39 * east) / radius, y: 50 - (39 * north) / radius };
-  };
+  // Project all markers and the basemap in Web Mercator. Only town-centred
+  // tiles are requested. User coordinates never enter a third-party URL.
+  const scale = 6371008.8 * Math.cos(zone.center.latitude * degrees);
+  const mercator = (latitude: number) =>
+    Math.asinh(Math.tan(latitude * degrees));
+  const tileCount = 2 ** 11;
+  const tileWidth = (2 * Math.PI * scale * 39) / (tileCount * radius);
+  const originX = (zone.center.longitude / 360 + 0.5) * tileCount;
+  const originY =
+    (0.5 - mercator(zone.center.latitude) / (2 * Math.PI)) * tileCount;
+  const project = (lat: number, lon: number) => ({
+    x: 50 + (39 * (lon - zone.center.longitude) * degrees * scale) / radius,
+    y:
+      50 -
+      (39 * (mercator(lat) - mercator(zone.center.latitude)) * scale) / radius,
+  });
+  const tiles = [];
+  for (
+    let x = Math.floor(originX - 50 / tileWidth);
+    x < originX + 50 / tileWidth;
+    x++
+  ) {
+    for (
+      let y = Math.floor(originY - 50 / tileWidth);
+      y < originY + 50 / tileWidth;
+      y++
+    ) {
+      tiles.push({
+        x,
+        y,
+        left: 50 + (x - originX) * tileWidth,
+        top: 50 + (y - originY) * tileWidth,
+      });
+    }
+  }
 
   const town = zone.localities.find((item) => item.id === focus);
   const center = town
@@ -86,6 +114,24 @@ export function CoverageMap({
           }}
           aria-label={pa ? "ਪਾਇਲਟ ਸੇਵਾ ਖੇਤਰ" : "Pilot service area"}
         >
+          {!mapUnavailable &&
+            tiles.map(({ x, y, left, top }) => (
+              <img
+                key={x + "-" + y}
+                alt=""
+                className="map-tile"
+                loading="lazy"
+                referrerPolicy="strict-origin"
+                src={`https://tile.openstreetmap.org/11/${x}/${y}.png`}
+                onError={() => setMapUnavailable(true)}
+                style={{
+                  left: left + "%",
+                  top: top + "%",
+                  width: tileWidth + "%",
+                  height: tileWidth + "%",
+                }}
+              />
+            ))}
           <div className="pilot-map-circle" />
           {zone.localities.map((town) => {
             const { x, y } = project(town.latitude, town.longitude);
@@ -123,20 +169,19 @@ export function CoverageMap({
       <figcaption>
         {pa ? "੧੫ ਕਿ.ਮੀ. ਦਾ ਪਾਇਲਟ ਘੇਰਾ।" : "15 km pilot radius."}{" "}
         <a
-          href="https://www.openstreetmap.org/#map=11/30.7700/76.1200"
+          href="https://www.openstreetmap.org/copyright"
           target="_blank"
           rel="noreferrer"
         >
-          © OpenStreetMap
+          © OpenStreetMap contributors
         </a>
-        {" · "}
-        <a
-          href="https://carto.com/attributions"
-          target="_blank"
-          rel="noreferrer"
-        >
-          © CARTO
-        </a>
+        {mapUnavailable && (
+          <p>
+            {pa
+              ? "ਸੜਕਾਂ ਦਾ ਨਕਸ਼ਾ ਨਹੀਂ ਮਿਲਿਆ। ਪਾਇਲਟ ਘੇਰਾ ਅਤੇ ਕਸਬੇ ਦਿਖਾਏ ਹਨ।"
+              : "Street map unavailable. Showing the pilot circle and town reference points."}
+          </p>
+        )}
       </figcaption>
     </figure>
   );

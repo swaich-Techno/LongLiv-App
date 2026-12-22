@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CoverageReference } from "./landing";
+import { CoverageMap, CoverageReference } from "./landing";
 import { Localized } from "../locale/translate";
 
 type Row = Record<string, any>;
@@ -352,62 +352,6 @@ export function PayoutWorkspace({
   );
 }
 
-function OperationsMap({ data }: { data: Row }) {
-  const zone = data.coverage;
-  const longitudeScale = 111195 * Math.cos((zone.latitude * Math.PI) / 180);
-  const points = [
-    ...zone.localities.map((row: Row) => ({
-      id: row.locality_id,
-      name: row.name,
-      lat: row.reference_latitude,
-      lon: row.reference_longitude,
-      stale: false,
-    })),
-    ...data.locations.map((row: Row) => ({
-      id: row.shift,
-      name:
-        data.providers.find((provider: Row) => provider.id === row.provider)
-          ?.code || "Provider",
-      lat: row.lat,
-      lon: row.lon,
-      stale: row.stale,
-    })),
-  ];
-  return (
-    <figure className="pilot-map" style={{ maxWidth: 420 }}>
-      <div className="pilot-map-plan" aria-label="Operations coverage map">
-        <div className="pilot-map-circle" />
-        {points.map((point) => {
-          const x =
-            50 +
-            (40 * (point.lon - zone.longitude) * longitudeScale) /
-              zone.radius_metres;
-          const y =
-            50 -
-            (40 * (point.lat - zone.latitude) * 111195) / zone.radius_metres;
-          if (x < 6 || x > 94 || y < 6 || y > 94) return null;
-          return (
-            <div
-              className="pilot-map-town"
-              key={point.id}
-              style={{ left: x + "%", top: y + "%" }}
-            >
-              <span
-                style={point.stale ? { background: "#675e57" } : undefined}
-              />
-              {point.name}
-              {point.stale ? " · Stale" : ""}
-            </div>
-          );
-        })}
-      </div>
-      <figcaption>
-        Only authorised shift locations. Schematic map with town reference
-        points.
-      </figcaption>
-    </figure>
-  );
-}
 export function PlaceWorkspace({
   data,
   manager,
@@ -432,7 +376,19 @@ export function PlaceWorkspace({
             {data.coverage.localities.map((item: Row) => item.name).join(" · ")}
           </p>
           <CoverageReference pa={pa} collapsible={manager} />
-          {manager && <OperationsMap data={data} />}
+          {manager && (
+            <CoverageMap
+              pa={pa}
+              locations={data.locations.map((location: Row) => ({
+                lat: location.lat,
+                lon: location.lon,
+                stale: location.stale,
+                code:
+                  data.providers.find((p: Row) => p.id === location.provider)
+                    ?.code ?? "Provider",
+              }))}
+            />
+          )}
         </article>
         {!manager && (
           <article>

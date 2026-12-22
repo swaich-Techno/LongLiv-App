@@ -11,7 +11,7 @@ export default {
           "Referrer-Policy": "no-referrer",
           "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
           "Content-Security-Policy":
-            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'",
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'self'; img-src 'self' data: https://tile.openstreetmap.org; base-uri 'self'; form-action 'self'",
         }).map(([key, value]) => ({ key, value })),
       },
     ];

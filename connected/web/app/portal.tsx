@@ -1755,7 +1755,7 @@ export default function Portal({ management: m }: { management: boolean }) {
               {hero}
               {unconfigured ? (
                 <article className="login">
-                  <small>PROTOTYPE 1.2</small>
+                  <small>PROTOTYPE 1.3</small>
                   <h2>{t("Staging is offline", "ਸਰਵਰ ਬੰਦ ਹੈ")}</h2>
                   <p>
                     {t(
@@ -1973,8 +1973,8 @@ export default function Portal({ management: m }: { management: boolean }) {
         )}
         <footer>
           {t(
-            "Staging 1.2 · All payments are simulated",
-            "ਪਰਖ 1.2 · ਸਾਰੇ ਭੁਗਤਾਨ ਸਿਰਫ਼ ਪਰਖ ਲਈ ਹਨ",
+            "Staging 1.3 · All payments are simulated",
+            "ਪਰਖ 1.3 · ਸਾਰੇ ਭੁਗਤਾਨ ਸਿਰਫ਼ ਪਰਖ ਲਈ ਹਨ",
           )}
         </footer>
       </main>

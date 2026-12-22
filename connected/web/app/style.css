@@ -693,7 +693,8 @@ button:disabled {
   aspect-ratio: 1;
   position: relative;
   margin-inline: auto;
-  background: var(--sage) url("/pilot-map.webp") center / cover no-repeat;
+  background: var(--sage);
+  overflow: hidden;
 }
 .pilot-map-circle {
   position: absolute;
@@ -1017,3 +1018,5 @@ button:disabled {
 .map-tools button { min-width: 46px; min-height: 46px; padding: 6px; font-size: 1.25rem; }
 .map-tools button:disabled { color: var(--green); background: white; }
 .pilot-map-plan { transform-origin: center; }
+
+.pilot-map-plan .map-tile { position: absolute; max-width: none; border-radius: 0; }
