@@ -50,9 +50,18 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
             Title(vm.t("Find support","ਸੇਵਾ ਲੱਭੋ"))
             val search=Field(vm.t("Search by service or name","ਸੇਵਾ ਜਾਂ ਨਾਮ"))
             var category by remember{mutableStateOf(vm.selectedService ?: "All")}
-            Choices(listOf("All")+data.rows("services").map{it.getString("title")},category){category=it}
+            val catalog = serviceCatalog()
+            val available = data.rows("services").map { serviceName(it.getString("title")) }
+            TextButton(onClick = { category = "All" }) { Copy(vm.t("All services","ਸਾਰੀਆਂ ਸੇਵਾਵਾਂ")) }
+            for(index in 0 until catalog.length()){
+                val item = catalog.getJSONObject(index)
+                val name = item.getString("name")
+                if (name in available) ServiceCard(vm, item, filter = category == name) {
+                    category = if (category == name) "All" else name
+                }
+            }
             if(providers.isEmpty())Copy("No test approvals yet · ਅਜੇ ਕੋਈ ਮਨਜ਼ੂਰੀ ਨਹੀਂ")
-            providers.filter{(category=="All"||it.getString("title")==category)&&
+            providers.filter{(category=="All"||serviceName(it.getString("title"))==category)&&
                 (it.getString("title")+Punjabi.show(it.getString("title"))+it.getString("name")).contains(search,true)}.forEach{p->
                 val id=p.getString("id")
                 key(id){Tile{
@@ -96,7 +105,8 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
             if(own==null)Copy("Complete your Day Care profile")
             else{
                 Tile{
-                    Title("Day Care · "+own.getString("state"))
+                    Title(serviceName(own.getString("title")))
+                    Copy(vm.t("Shift status","ਸ਼ਿਫ਼ਟ ਦੀ ਸਥਿਤੀ")+" · "+own.getString("state"))
                     if(own.getBoolean("verified"))ShiftControls(vm,own) else Copy("Pending agreement and verification")
                 }
                 Tile{

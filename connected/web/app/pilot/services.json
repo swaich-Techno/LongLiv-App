@@ -3,30 +3,45 @@
     "name": "Day Carer",
     "pa": "ਦੇਖਭਾਲ ਸਹਾਇਕ",
     "description": "Hourly or daily companionship and help with everyday routines at home. Non-clinical care only.",
-    "descriptionPa": "ਘਰ ਵਿੱਚ ਘੰਟੇ ਜਾਂ ਦਿਨ ਅਨੁਸਾਰ ਸਾਥ ਅਤੇ ਰੋਜ਼ਮਰ੍ਹਾ ਦੀ ਮਦਦ। ਕੇਵਲ ਗੈਰ-ਡਾਕਟਰੀ ਦੇਖਭਾਲ।"
+    "descriptionPa": "ਘਰ ਵਿੱਚ ਘੰਟੇ ਜਾਂ ਦਿਨ ਅਨੁਸਾਰ ਸਾਥ ਅਤੇ ਰੋਜ਼ਮਰ੍ਹਾ ਦੀ ਮਦਦ। ਕੇਵਲ ਗੈਰ-ਡਾਕਟਰੀ ਦੇਖਭਾਲ।",
+    "art": "care",
+    "short": "Help at home by the hour or day",
+    "shortPa": "ਘੰਟੇ ਜਾਂ ਦਿਨ ਅਨੁਸਾਰ ਘਰ ਵਿੱਚ ਮਦਦ"
   },
   {
     "name": "Physiotherapy",
     "pa": "ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ",
     "description": "Request a visit from a qualified physiotherapy provider.",
-    "descriptionPa": "ਯੋਗ ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ ਪ੍ਰਦਾਤਾ ਦੀ ਮੁਲਾਕਾਤ ਲਈ ਬੇਨਤੀ ਕਰੋ।"
+    "descriptionPa": "ਯੋਗ ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ ਪ੍ਰਦਾਤਾ ਦੀ ਮੁਲਾਕਾਤ ਲਈ ਬੇਨਤੀ ਕਰੋ।",
+    "art": "physio",
+    "short": "A home visit with a qualified therapist",
+    "shortPa": "ਯੋਗ ਥੈਰੇਪਿਸਟ ਦੀ ਘਰ ਵਿੱਚ ਮੁਲਾਕਾਤ"
   },
   {
     "name": "Driver with Taxi",
     "pa": "ਟੈਕਸੀ ਸਮੇਤ ਡਰਾਈਵਰ",
     "description": "Request a driver who provides a vehicle for an eligible journey.",
-    "descriptionPa": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸਫ਼ਰ ਲਈ ਵਾਹਨ ਸਮੇਤ ਡਰਾਈਵਰ ਮੰਗੋ।"
+    "descriptionPa": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸਫ਼ਰ ਲਈ ਵਾਹਨ ਸਮੇਤ ਡਰਾਈਵਰ ਮੰਗੋ।",
+    "art": "taxi",
+    "short": "A driver and vehicle for your trip",
+    "shortPa": "ਸਫ਼ਰ ਲਈ ਡਰਾਈਵਰ ਅਤੇ ਗੱਡੀ"
   },
   {
     "name": "Driver Only",
     "pa": "ਸਿਰਫ਼ ਡਰਾਈਵਰ",
     "description": "Request a driver for your own vehicle.",
-    "descriptionPa": "ਆਪਣੇ ਵਾਹਨ ਲਈ ਡਰਾਈਵਰ ਮੰਗੋ।"
+    "descriptionPa": "ਆਪਣੇ ਵਾਹਨ ਲਈ ਡਰਾਈਵਰ ਮੰਗੋ।",
+    "art": "driver",
+    "short": "A driver for your own vehicle",
+    "shortPa": "ਤੁਹਾਡੀ ਗੱਡੀ ਲਈ ਡਰਾਈਵਰ"
   },
   {
     "name": "Blood Sample Collection",
     "pa": "ਖ਼ੂਨ ਦਾ ਨਮੂਨਾ ਇਕੱਠਾ ਕਰਨਾ",
     "description": "Simulate a home visit and laboratory handover. Real collections require laboratory and compliance approval.",
-    "descriptionPa": "ਘਰ ਦੀ ਮੁਲਾਕਾਤ ਅਤੇ ਲੈਬ ਨੂੰ ਸੌਂਪਣ ਦੀ ਪਰਖ। ਅਸਲ ਸੇਵਾ ਲਈ ਲੈਬ ਅਤੇ ਨਿਯਮਕ ਮਨਜ਼ੂਰੀ ਲਾਜ਼ਮੀ ਹੈ।"
+    "descriptionPa": "ਘਰ ਦੀ ਮੁਲਾਕਾਤ ਅਤੇ ਲੈਬ ਨੂੰ ਸੌਂਪਣ ਦੀ ਪਰਖ। ਅਸਲ ਸੇਵਾ ਲਈ ਲੈਬ ਅਤੇ ਨਿਯਮਕ ਮਨਜ਼ੂਰੀ ਲਾਜ਼ਮੀ ਹੈ।",
+    "art": "sample",
+    "short": "Home visit and lab handover",
+    "shortPa": "ਘਰ ਤੋਂ ਨਮੂਨਾ ਲੈ ਕੇ ਲੈਬ ਤੱਕ"
   }
 ]

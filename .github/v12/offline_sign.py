@@ -21,6 +21,7 @@ signature_suffix = {
     '1.2.1': '.121-signature.json',
     '1.2.2': '.122-signature.json',
     '1.3': '.130-signature.json',
+    '1.3.1': '.131-signature.json',
 }[version]
 artifact=root/f'LongLiv-{version}-unsigned-candidates'
 kit=root/'LongLiv-Android-SDK-signature-verifier'/'apksigner.jar'

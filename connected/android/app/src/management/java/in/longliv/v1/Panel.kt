@@ -79,10 +79,21 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
     when(tab){
         "Home"->Tile(highlight=true){
             Title(vm.t("Operations centre","ਪ੍ਰਬੰਧ ਕੇਂਦਰ"))
-            Copy(providers.count{it.getString("state")=="Available"}.toString()+" available")
-            Copy(providers.count{!it.getBoolean("verified")}.toString()+" pending verification")
-            Copy(bookings.size.toString()+" bookings")
-            Copy(requests.count{it.isNull("checker")}.toString()+" pending joint requests")
+            val counts = listOf(
+                vm.t("Available providers","ਉਪਲਬਧ ਪ੍ਰਦਾਤਾ") to providers.count { it.getString("state")=="Available" },
+                vm.t("Bookings","ਬੁਕਿੰਗਾਂ") to bookings.size,
+                vm.t("Pending verification","ਤਸਦੀਕ ਬਾਕੀ") to providers.count { !it.getBoolean("verified") },
+                vm.t("Joint approvals","ਸਾਂਝੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ") to requests.count { it.isNull("checker") },
+            )
+            counts.chunked(2).forEachIndexed { index, pair ->
+                androidx.compose.foundation.layout.Row(horizontalArrangement=androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)){
+                    pair.forEach { (label, count) ->
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.weight(1f)){
+                            CountCard(label, count, dark = index == 0)
+                        }
+                    }
+                }
+            }
             Copy(data.rows("complaints").count{!it.getBoolean("resolved")}.toString()+" open complaints")
             if(pilot){
                 val dispatch=data.rows("dispatch")

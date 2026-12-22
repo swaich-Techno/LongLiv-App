@@ -13,8 +13,9 @@ android {
         applicationId="in.longliv.v1"
         minSdk=28
         targetSdk=36
-        versionCode=130
-        versionName="1.3"
+        versionCode=131
+        versionName="1.3.1"
+        buildConfigField("boolean","PILOT_13_READY","false")
         val api = providers.gradleProperty("longlivUrl").getOrElse("https://longliv-assist-v12.vercel.app")
         require(api.isEmpty() || api.matches(Regex("https://[a-z0-9.-]+")))
         buildConfigField("String","ENDPOINT","\"$api\"")
@@ -43,6 +44,7 @@ dependencies {
 // Copy public content only. Keep web components and server code outside the APK.
 val copyPilotAssets by tasks.registering(Copy::class) {
     from("../../web/app/pilot/services.json")
+    from("../../web/public/services") { include("*.webp") }
     into(pilotAssetsDir)
 }
 tasks.named("preBuild") { dependsOn(copyPilotAssets) }

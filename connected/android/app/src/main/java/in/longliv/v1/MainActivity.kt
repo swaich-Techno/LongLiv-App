@@ -284,14 +284,29 @@ class MainActivity:ComponentActivity(){
     Copy(text,style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.primary)
 }
 @Composable fun Tile(highlight:Boolean=false,content:@Composable ColumnScope.()->Unit){
-    val colors=MaterialTheme.colorScheme
-    OutlinedCard(
+    Card(
         modifier=Modifier.fillMaxWidth(),
-        shape=MaterialTheme.shapes.medium,
-        colors=CardDefaults.outlinedCardColors(containerColor=if(highlight)colors.secondaryContainer else Color.White),
-        border=BorderStroke(1.dp,Color(0xFFD4DDD5)),
+        shape=RoundedCornerShape(22.dp),
+        elevation=CardDefaults.cardElevation(defaultElevation=2.dp),
+        colors=CardDefaults.cardColors(containerColor=if(highlight)Color(0xffe1f3e9) else Color.White),
     ){
-        Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
+        Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+            if(highlight) Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+                Spacer(Modifier.size(35.dp,5.dp).background(Color(0xff087f68),RoundedCornerShape(4.dp)))
+                Spacer(Modifier.size(10.dp,5.dp).background(Color(0xffd9a441),RoundedCornerShape(4.dp)))
+            }
+            content()
+        }
+    }
+}
+
+@Composable fun CountCard(label:String, count:Int, dark:Boolean=false){
+    Surface(shape=RoundedCornerShape(16.dp),color=if(dark) Color(0xff06483e) else Color.White,
+        contentColor=if(dark) Color.White else Color(0xff06483e)){
+        Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(3.dp)){
+            Copy(count.toString(),style=MaterialTheme.typography.headlineLarge)
+            Copy(label,style=MaterialTheme.typography.titleSmall)
+        }
     }
 }
 @Composable fun Field(label:String,initial:String="",hide:Boolean=false):String{
@@ -382,7 +397,7 @@ fun GoogleButton(enabled:Boolean,label:String,onClick:()->Unit){
                         vm.selectedService?.let { Copy(vm.t("Selected service", "ਚੁਣੀ ਹੋਈ ਸੇਵਾ")+" · "+it) }
                         val email=Field(vm.t("Email","ਈਮੇਲ"))
                         var useCode by remember { mutableStateOf(false) }
-                        TextButton(onClick={useCode=!useCode}){
+                        if(BuildConfig.PILOT_13_READY) TextButton(onClick={useCode=!useCode}){
                             Copy(if(useCode)vm.t("Use password","ਪਾਸਵਰਡ ਵਰਤੋ") else vm.t("Use email code","ਈਮੇਲ ਕੋਡ ਵਰਤੋ"))
                         }
                         if(useCode){
