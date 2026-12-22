@@ -118,7 +118,9 @@ export async function POST(req: NextRequest) {
         );
       const challenge = newMfaGrant(method, role, jwt, managed);
       const response = NextResponse.json(
-        native ? { mfaRequired: true, challenge } : { mfaRequired: true },
+        native
+          ? { mfaRequired: true, challenge }
+          : { mfaRequired: true, setupRequired: !!managed?.enroll },
         {
           headers: { "Cache-Control": "no-store" },
         },
@@ -161,13 +163,9 @@ export async function POST(req: NextRequest) {
         req.cookies.get(mfaCookie)?.value,
         mfaCookie,
       );
-      if (
-        !grant?.managed?.enroll ||
-        grant.managed.factorId ||
-        grant.method !== "google"
-      )
+      if (!grant?.managed?.enroll || grant.managed.factorId)
         return fail(
-          "Start verified Google sign-in again to set up your authenticator.",
+          "Sign in again with a verified invitation to set up your authenticator.",
           403,
         );
       const wait = await authLimit(req, "factor", grant.managed.subject);
@@ -403,7 +401,13 @@ export async function POST(req: NextRequest) {
       return res;
     }
     let jwt = token;
-    if (["login", "register", "reset"].includes(op)) {
+    const sendEmailCode = isPilot && op === "email_send";
+    const verifyEmailCode = isPilot && op === "email_verify";
+    if (
+      sendEmailCode ||
+      verifyEmailCode ||
+      ["login", "register", "reset"].includes(op)
+    ) {
       const email = String(d.email).trim().toLowerCase(),
         password = String(d.password);
       const ip = process.env.VERCEL
@@ -424,8 +428,15 @@ export async function POST(req: NextRequest) {
           },
           { headers: { "Cache-Control": "no-store" } },
         );
-      const operation =
-        op === "login" ? "password" : op === "register" ? "signup" : "recovery";
+      const operation = sendEmailCode
+        ? "email_send"
+        : verifyEmailCode
+          ? "email_verify"
+          : op === "login"
+            ? "password"
+            : op === "register"
+              ? "signup"
+              : "recovery";
       const limitLogin = async (successful = false) => {
         if (isPilot) return authLimit(req, operation, email, successful);
         const { data, error } = await admin.rpc(`${scope}_gateway_limit`, {
@@ -450,6 +461,28 @@ export async function POST(req: NextRequest) {
       if (wait > 0) {
         authEvent(operation, "gateway_throttled");
         return op === "reset" ? recoveryNotice() : throttled(wait);
+      }
+      if (sendEmailCode) {
+        const invited =
+          management === true
+            ? await admin.rpc("ll130_invited", {
+                proof: gateway,
+                address: email,
+              })
+            : null;
+        if (invited?.error)
+          return fail("Email codes are temporarily unavailable.", 503);
+        if (!management || invited?.data === true) {
+          const { error } = await auth.signInWithOtp({
+            email,
+            options: { shouldCreateUser: invited?.data === true },
+          });
+          if (error) authEvent("email_send", error.code);
+        }
+        return NextResponse.json(
+          { codeSent: true },
+          { headers: { "Cache-Control": "no-store" } },
+        );
       }
       if (op === "register") {
         if (
@@ -484,12 +517,19 @@ export async function POST(req: NextRequest) {
         else await auth.resetPasswordForEmail(email, { redirectTo: redirect });
         return res;
       }
-      const { data, error: bad } = await auth.signInWithPassword({
-        email,
-        password,
-      });
+      if (verifyEmailCode && !/^[0-9]{6}$/.test(String(d.emailCode ?? "")))
+        return fail("Enter the six-digit email code.");
+      const { data, error: bad } = verifyEmailCode
+        ? await auth.verifyOtp({
+            email,
+            token: String(d.emailCode),
+            type: "email",
+          })
+        : await auth.signInWithPassword({ email, password });
       if (bad || !data.session) {
-        authEvent("password", bad?.code);
+        authEvent(operation, bad?.code);
+        if (verifyEmailCode)
+          return fail("Check the email code or request a new one.", 401);
         return fail("Check email, verification and password", 401);
       }
       jwt = data.session.access_token;
@@ -501,20 +541,26 @@ export async function POST(req: NextRequest) {
             : null;
         if (member?.status === "approved") {
           const factorId = await verifiedFactor(jwt);
-          if (!factorId)
+          if (!factorId && !verifyEmailCode)
             return fail(
-              "Set up your authenticator using Google sign-in on LL Management.",
+              "Use an email code or Google on the website to set up your authenticator.",
               403,
             );
           return requiresMfa("password", member.role, jwt, {
             subject: member.subject,
             factorId,
+            enroll: !factorId,
           });
         }
         if (member) return fail(managedMessage(member.status), 403);
         const seat = data.user.app_metadata?.prototype_v11;
         const partner = isManagementRole(seat);
-        if (isPilot && management === true && partner && d.otp === undefined) {
+        if (
+          isPilot &&
+          management === true &&
+          partner &&
+          (verifyEmailCode || d.otp === undefined)
+        ) {
           if (!managementSeed(seat)) await auth.signOut({ scope: "local" });
 
           return requiresMfa("password", seat, jwt);
@@ -581,7 +627,7 @@ export async function POST(req: NextRequest) {
     if (error || !data) return fail("Session unavailable. Sign in again.", 403);
     if (Boolean(management) !== ["admin", "super"].includes(data.me.role))
       return fail("Wrong workspace", 403);
-    if (op === "login") return session(jwt, data);
+    if (op === "login" || verifyEmailCode) return session(jwt, data);
     if (isPilot && op === "admin_identities") {
       if (data.me.role !== "super") return fail("Super Admin only", 403);
       const result = await db.rpc("ll120_admin_identities");
@@ -627,7 +673,7 @@ export async function POST(req: NextRequest) {
               schema: "public",
               table: `${scope}_notifications`,
               event: "INSERT",
-              filter: "recipient=eq." + user.id,
+              filter: "recipient=eq." + data.me.id,
             },
             () => {
               clearTimeout(timer);

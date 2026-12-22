@@ -208,6 +208,7 @@ class Model(private val app:Application):AndroidViewModel(app){
                     session.clear()
                     throw Rejected(401,"Lock failed. Sign in again.")
                 }
+                if(op in listOf("finish","release_help"))stopSharing(app)
                 if(op=="revoke")clear()
                 if(result.has("identityAdmin"))adminIdentities=result.optJSONObject("identityAdmin")
                 if(result.has("me")){
@@ -268,6 +269,17 @@ class MainActivity:ComponentActivity(){
     }
 }
 
+@Composable fun VisitDetails(vm:Model,booking:JSONObject){
+    if(booking.isNull("kind"))return
+    Copy(booking.getString("kind")+" · "+booking.getInt("minutes")+" "+vm.t("minutes","ਮਿੰਟ"))
+    if(!booking.isNull("sample")){
+        Copy(booking.getString("laboratory")+" · "+vm.t("Simulation only","ਸਿਰਫ਼ ਪਰਖ"))
+        Copy(booking.getString("sample"))
+        booking.rows("custody").forEach { event ->
+            Copy(event.getString("stage")+" · "+local(event.getString("recorded")))
+        }
+    }
+}
 @Composable fun Title(text:String){
     Copy(text,style=MaterialTheme.typography.titleLarge,color=MaterialTheme.colorScheme.primary)
 }
@@ -369,11 +381,27 @@ fun GoogleButton(enabled:Boolean,label:String,onClick:()->Unit){
                         Title(if(management)vm.t("Partner access","ਭਾਈਵਾਲਾਂ ਲਈ") else vm.t("Everyday support.","ਹਰ ਰੋਜ਼ ਸਹਾਇਤਾ।"))
                         vm.selectedService?.let { Copy(vm.t("Selected service", "ਚੁਣੀ ਹੋਈ ਸੇਵਾ")+" · "+it) }
                         val email=Field(vm.t("Email","ਈਮੇਲ"))
+                        var useCode by remember { mutableStateOf(false) }
+                        TextButton(onClick={useCode=!useCode}){
+                            Copy(if(useCode)vm.t("Use password","ਪਾਸਵਰਡ ਵਰਤੋ") else vm.t("Use email code","ਈਮੇਲ ਕੋਡ ਵਰਤੋ"))
+                        }
+                        if(useCode){
+                            Action(vm.t("Send email code","ਈਮੇਲ ਕੋਡ ਭੇਜੋ")){
+                                vm.call("email_send",json("email" to email.trim())){
+                                    vm.note=vm.t("If eligible, check your inbox for a six-digit code.","ਜੇ ਖਾਤਾ ਯੋਗ ਹੈ ਤਾਂ ਈਮੇਲ ਵਿੱਚ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ ਦੇਖੋ।")
+                                }
+                            }
+                            val emailCode=Field(vm.t("Email code","ਈਮੇਲ ਕੋਡ"),hide=true)
+                            Action(vm.t("Verify email code","ਈਮੇਲ ਕੋਡ ਤਸਦੀਕ ਕਰੋ")){
+                                vm.call("email_verify",json("email" to email.trim(),"emailCode" to emailCode.trim()))
+                            }
+                        }else{
                         val password=Field(vm.t("Password","ਪਾਸਵਰਡ"),hide=true)
                         val credentials=json("email" to email.trim(),"password" to password)
                         Action(vm.t("Sign in","ਸਾਈਨ ਇਨ")){vm.call("login",credentials)}
                         GoogleButton(!vm.busy,vm.t("Continue with Google","ਗੂਗਲ ਨਾਲ ਜਾਰੀ ਰੱਖੋ")){vm.beginGoogle(::openUrl)}
                         if(!management)Registration(vm,credentials)
+                        }
                         TextButton(onClick={openUrl(BuildConfig.ENDPOINT+(if(management)"/management" else "/")+"?auth=recover")}){
                             Copy(vm.t("Forgot password?","ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?"))
                         }

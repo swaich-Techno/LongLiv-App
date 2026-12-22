@@ -38,6 +38,12 @@ fun GuestLanding(vm: Model, openSignIn: (String?, Boolean) -> Unit) {
                     Action(vm.t("Find a service", "ਸੇਵਾ ਲੱਭੋ")) { page = "Services" }
                     TextButton(onClick={openSignIn(null, true)}) { Copy(vm.t("Work with LongLiv", "ਲੌਂਗਲਿਵ ਨਾਲ ਕੰਮ ਕਰੋ")) }
                 }
+                for (index in 0 until services.length()) {
+                    val entry = services.getJSONObject(index)
+                    TextButton(onClick = { page = "Services" }) {
+                        Copy(entry.getString(if (vm.pa) "pa" else "name"))
+                    }
+                }
                 Tile {
                     Title(vm.t("Central Punjab pilot area", "ਕੇਂਦਰੀ ਪੰਜਾਬ ਦਾ ਪਾਇਲਟ ਖੇਤਰ"))
                     CoverageArtwork(vm)

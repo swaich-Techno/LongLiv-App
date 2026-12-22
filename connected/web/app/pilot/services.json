@@ -1,9 +1,9 @@
 [
   {
-    "name": "Day Care Helper",
-    "pa": "ਦਿਨ ਵੇਲੇ ਦੇਖਭਾਲ ਲਈ ਸਹਾਇਕ",
-    "description": "Help with daily routines and companionship at home.",
-    "descriptionPa": "ਘਰ ਵਿੱਚ ਰੋਜ਼ਾਨਾ ਦੇ ਕੰਮਾਂ ਅਤੇ ਸਾਥ ਲਈ ਮਦਦ।"
+    "name": "Day Carer",
+    "pa": "ਦੇਖਭਾਲ ਸਹਾਇਕ",
+    "description": "Hourly or daily companionship and help with everyday routines at home. Non-clinical care only.",
+    "descriptionPa": "ਘਰ ਵਿੱਚ ਘੰਟੇ ਜਾਂ ਦਿਨ ਅਨੁਸਾਰ ਸਾਥ ਅਤੇ ਰੋਜ਼ਮਰ੍ਹਾ ਦੀ ਮਦਦ। ਕੇਵਲ ਗੈਰ-ਡਾਕਟਰੀ ਦੇਖਭਾਲ।"
   },
   {
     "name": "Physiotherapy",
@@ -12,15 +12,21 @@
     "descriptionPa": "ਯੋਗ ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ ਪ੍ਰਦਾਤਾ ਦੀ ਮੁਲਾਕਾਤ ਲਈ ਬੇਨਤੀ ਕਰੋ।"
   },
   {
-    "name": "Driver with taxi",
+    "name": "Driver with Taxi",
     "pa": "ਟੈਕਸੀ ਸਮੇਤ ਡਰਾਈਵਰ",
     "description": "Request a driver who provides a vehicle for an eligible journey.",
     "descriptionPa": "ਮਨਜ਼ੂਰਸ਼ੁਦਾ ਸਫ਼ਰ ਲਈ ਵਾਹਨ ਸਮੇਤ ਡਰਾਈਵਰ ਮੰਗੋ।"
   },
   {
-    "name": "Driver only",
+    "name": "Driver Only",
     "pa": "ਸਿਰਫ਼ ਡਰਾਈਵਰ",
     "description": "Request a driver for your own vehicle.",
     "descriptionPa": "ਆਪਣੇ ਵਾਹਨ ਲਈ ਡਰਾਈਵਰ ਮੰਗੋ।"
+  },
+  {
+    "name": "Blood Sample Collection",
+    "pa": "ਖ਼ੂਨ ਦਾ ਨਮੂਨਾ ਇਕੱਠਾ ਕਰਨਾ",
+    "description": "Simulate a home visit and laboratory handover. Real collections require laboratory and compliance approval.",
+    "descriptionPa": "ਘਰ ਦੀ ਮੁਲਾਕਾਤ ਅਤੇ ਲੈਬ ਨੂੰ ਸੌਂਪਣ ਦੀ ਪਰਖ। ਅਸਲ ਸੇਵਾ ਲਈ ਲੈਬ ਅਤੇ ਨਿਯਮਕ ਮਨਜ਼ੂਰੀ ਲਾਜ਼ਮੀ ਹੈ।"
   }
 ]

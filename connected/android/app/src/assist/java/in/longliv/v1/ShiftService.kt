@@ -26,7 +26,7 @@ private fun permitted(ctx:Context)=ctx.checkSelfPermission(Manifest.permission.A
     val ctx=LocalContext.current
     val permission=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){
         if(permitted(ctx)){
-            vm.call("shift",json("value" to "consent")){result->
+            vm.call("shift",json("value" to "consent","shareAssignedClient" to "yes")){result->
                 val shift=result.rows("providers").first().getString("shift")
                 runCatching{ctx.startForegroundService(Intent(ctx,ShiftService::class.java).putExtra("shift",shift))}
                     .onFailure{vm.note="Tracking unavailable. End shift and retry."}
@@ -38,8 +38,8 @@ private fun permitted(ctx:Context)=ctx.checkSelfPermission(Manifest.permission.A
     }
     if(profile.isNull("shift")){
         Action(vm.t("Start without location","ਬਿਨਾਂ ਟਿਕਾਣੇ ਸ਼ੁਰੂ ਕਰੋ")){vm.call("shift")}
-        Copy(vm.t("Optional GPS shares your latest position and accuracy with LongLiv operations throughout this shift, including when this screen is closed. Stop from the notification or end your shift. No route history. Maximum 12 hours.",
-            "ਇਜਾਜ਼ਤ ਨਾਲ ਸ਼ਿਫ਼ਟ ਦੌਰਾਨ ਐਪ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਟਿਕਾਣਾ ਪ੍ਰਬੰਧਕਾਂ ਨਾਲ ਸਾਂਝਾ ਹੁੰਦਾ ਹੈ। ਸੂਚਨਾ ਤੋਂ ਰੋਕੋ ਜਾਂ ਸ਼ਿਫ਼ਟ ਖਤਮ ਕਰੋ। ਵੱਧ ਤੋਂ ਵੱਧ 12 ਘੰਟੇ।"))
+        Copy(vm.t("Optional GPS shares your location with operations during your shift and with the assigned client during service. Sharing continues with the screen closed. Stop from the notification or end your shift. Sharing stops at completion or after 12 hours.",
+            "ਇਜਾਜ਼ਤ ਨਾਲ ਟਿਕਾਣਾ ਸ਼ਿਫ਼ਟ ਦੌਰਾਨ ਪ੍ਰਬੰਧਕਾਂ ਅਤੇ ਕੰਮ ਦੌਰਾਨ ਸੰਬੰਧਿਤ ਗਾਹਕ ਨਾਲ ਸਾਂਝਾ ਹੁੰਦਾ ਹੈ। ਸਕਰੀਨ ਬੰਦ ਹੋਣ ਤੇ ਵੀ ਜਾਰੀ ਰਹਿੰਦਾ ਹੈ। ਸੂਚਨਾ ਤੋਂ ਰੋਕੋ ਜਾਂ ਸ਼ਿਫ਼ਟ ਖਤਮ ਕਰੋ। ਵੱਧ ਤੋਂ ਵੱਧ 12 ਘੰਟੇ।"))
         Action(vm.t("I consent · start with GPS","ਸਹਿਮਤ ਹਾਂ · ਟਿਕਾਣਾ ਸਾਂਝਾ ਕਰੋ"),true){
             permission.launch(buildList{
                 add(Manifest.permission.ACCESS_COARSE_LOCATION);add(Manifest.permission.ACCESS_FINE_LOCATION)

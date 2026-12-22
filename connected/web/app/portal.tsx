@@ -1,4 +1,5 @@
 "use client";
+import catalog from "./pilot/services.json";
 import { Localized, punjabi } from "./locale/translate";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -7,6 +8,7 @@ import {
   Stethoscope,
   Car,
   KeyRound,
+  TestTubeDiagonal,
   CalendarDays,
   Sparkles,
   ShieldCheck,
@@ -38,12 +40,39 @@ const when = (s: string) =>
   });
 const sum = (rows: Row[], key = "amount") =>
   rows.reduce((n, row) => n + row[key], 0);
-const list = [
-  "Day Care Helper",
-  "Physiotherapy",
-  "Driver with taxi",
-  "Driver only",
-];
+const list = catalog.map((entry) => entry.name);
+function visitKinds(title: string, minutes: number) {
+  switch (title) {
+    case "Day Carer":
+      return [minutes === 480 ? "Daily care" : "Hourly"];
+    case "Physiotherapy":
+      return ["Consultation", "Follow-up"];
+    case "Driver with Taxi":
+      return ["One-way", "Round trip"];
+    case "Driver Only":
+      return minutes === 480
+        ? ["Daily hire", "Journey"]
+        : ["Hourly", "Journey"];
+    case "Blood Sample Collection":
+      return ["Collection"];
+    default:
+      return [];
+  }
+}
+function reviewRequirement(title: string) {
+  switch (title) {
+    case "Driver with Taxi":
+      return "Driving licence, registration, insurance, permit and passenger capacity";
+    case "Driver Only":
+      return "Driving licence for the customer's vehicle";
+    case "Physiotherapy":
+      return "Professional qualification and registration";
+    case "Blood Sample Collection":
+      return "Collection qualification and laboratory approval";
+    default:
+      return "Non-clinical care and experience";
+  }
+}
 const checks = [
   "Aadhaar Card",
   "PAN Card",
@@ -52,7 +81,7 @@ const checks = [
   "Experience letter",
   "Applicable professional qualifications / licence",
 ];
-const icons = [HeartHandshake, Stethoscope, Car, KeyRound];
+const icons = [HeartHandshake, Stethoscope, Car, KeyRound, TestTubeDiagonal];
 const field = (
   name: string,
   label: string,
@@ -108,9 +137,7 @@ export default function Portal({ management: m }: { management: boolean }) {
       return formatter.format(-Math.floor(minutes / 60), "hour");
     return formatter.format(-Math.floor(minutes / 1440), "day");
   };
-  const titles = pa
-    ? ["ਦਿਨ ਦੀ ਦੇਖਭਾਲ", "ਫਿਜ਼ੀਓਥੈਰੇਪੀ", "ਟੈਕਸੀ ਸਮੇਤ ਡਰਾਈਵਰ", "ਸਿਰਫ਼ ਡਰਾਈਵਰ"]
-    : list;
+  const titles = catalog.map((entry) => (pa ? entry.pa : entry.name));
   async function api(op: string, d: Row = {}, quiet = false) {
     if (pending.current) return;
     const id = ++sequence.current;
@@ -182,6 +209,16 @@ export default function Portal({ management: m }: { management: boolean }) {
               "ਤਸਦੀਕ ਦੀ ਮਿਆਦ ਮੁੱਕ ਗਈ ਹੈ। ਦੁਬਾਰਾ ਸਾਈਨ ਇਨ ਕਰੋ।",
             ),
           );
+        return;
+      }
+      if (payload.codeSent) {
+        M("email_verify");
+        E(
+          t(
+            "If eligible, check your inbox for a six-digit code.",
+            "ਜੇ ਖਾਤਾ ਯੋਗ ਹੈ ਤਾਂ ਈਮੇਲ ਵਿੱਚ ਛੇ ਅੰਕਾਂ ਦਾ ਕੋਡ ਦੇਖੋ।",
+          ),
+        );
         return;
       }
       if (payload.notice) {
@@ -338,6 +375,15 @@ export default function Portal({ management: m }: { management: boolean }) {
           !window.confirm((pa ? punjabi(title) : title) + "?")
         )
           return;
+        if (op === "book") {
+          const form = e.currentTarget;
+          const snapshot = JSON.stringify(d);
+          if (form.dataset.snapshot !== snapshot) {
+            form.dataset.snapshot = snapshot;
+            form.dataset.requestId = crypto.randomUUID();
+          }
+          d.requestId = form.dataset.requestId;
+        }
         void api(op, d);
       }}
     >
@@ -528,7 +574,7 @@ export default function Portal({ management: m }: { management: boolean }) {
           <div>
             <small>
               {provider
-                ? t("Day Care", "ਡੇਅ ਕੇਅਰ")
+                ? t("Service provider", "ਸੇਵਾ ਪ੍ਰਦਾਤਾ")
                 : superuser
                   ? t("Super Admin", "ਮੁੱਖ ਪ੍ਰਬੰਧਕ")
                   : m
@@ -643,7 +689,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                   <p>
                     Fee {money(a.fee)} + 20% {money(a.fee / 5)}
                   </p>
-                  <h2>{money(a.fee * 1.2)} / hour</h2>
+                  <h2>{money(a.fee + a.fee / 5)}</h2>
                   {info.hours
                     .filter((h: Row) => h.provider === a.id)
                     .map((h: Row) => (
@@ -656,6 +702,29 @@ export default function Portal({ management: m }: { management: boolean }) {
                     form(
                       "book",
                       <>
+                        {info.pilot13 && (
+                          <>
+                            <label>
+                              {t("Visit type", "ਮੁਲਾਕਾਤ ਦੀ ਕਿਸਮ")} · {a.minutes}{" "}
+                              {t("minutes", "ਮਿੰਟ")}
+                              <select name="kind" required>
+                                {visitKinds(a.title, a.minutes).map((kind) => (
+                                  <option key={kind} value={kind}>
+                                    {kind}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            {a.title === "Blood Sample Collection" && (
+                              <p>
+                                {t(
+                                  "Benipal Laboratory · Simulation only. No tests or reports are processed.",
+                                  "ਬੈਨੀਪਾਲ ਲੈਬ · ਕੇਵਲ ਪਰਖ। ਅਸਲ ਟੈਸਟ ਜਾਂ ਰਿਪੋਰਟਾਂ ਨਹੀਂ।",
+                                )}
+                              </p>
+                            )}
+                          </>
+                        )}
                         {field(
                           "starts",
                           t("Appointment", "ਮੁਲਾਕਾਤ"),
@@ -664,7 +733,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                         {info.pilot12 &&
                           [
                             "pickup",
-                            ...(["Driver only", "Driver with taxi"].includes(
+                            ...(["Driver Only", "Driver with Taxi"].includes(
                               a.title,
                             )
                               ? ["destination"]
@@ -698,8 +767,14 @@ export default function Portal({ management: m }: { management: boolean }) {
                       </>,
                       t("Confirm booking", "ਬੁਕਿੰਗ ਪੱਕੀ ਕਰੋ") +
                         " · " +
-                        money(a.fee * 1.2),
-                      { id: a.id, amount: a.fee, confirm: "yes" },
+                        money(a.fee + a.fee / 5),
+                      {
+                        id: a.id,
+                        amount: a.fee,
+                        confirm: "yes",
+                        service: a.service,
+                        minutes: a.minutes,
+                      },
                     )}
                 </article>
               ))}
@@ -722,7 +797,24 @@ export default function Portal({ management: m }: { management: boolean }) {
             {provider && (
               <>
                 <article>
-                  <h2>Day Care</h2>
+                  <h2>{t("Service offers", "ਸੇਵਾ ਪੇਸ਼ਕਸ਼ਾਂ")}</h2>
+                  {info.savedOffers?.map((entry: Row) => (
+                    <p key={entry.service}>
+                      {
+                        info.services.find(
+                          (service: Row) => service.id === entry.service,
+                        )?.title
+                      }{" "}
+                      · {entry.minutes} minutes · {money(entry.fee)} ·{" "}
+                      {entry.reviewed ? "Approved" : "Pending"}
+                    </p>
+                  ))}
+                  <p>
+                    {t(
+                      "Save one offer at a time. The latest selection is active for your next shift.",
+                      "ਇੱਕ ਵਾਰ ਇੱਕ ਪੇਸ਼ਕਸ਼ ਸੰਭਾਲੋ। ਆਖਰੀ ਚੋਣ ਅਗਲੀ ਸ਼ਿਫ਼ਟ ਲਈ ਹੈ।",
+                    )}
+                  </p>
                   {form(
                     "offer",
                     <>
@@ -744,9 +836,27 @@ export default function Portal({ management: m }: { management: boolean }) {
                       )}
                       {field(
                         "amount",
-                        "Hourly fee ₹",
+                        t("Total visit fee ₹", "ਮੁਲਾਕਾਤ ਦੀ ਕੁੱਲ ਫ਼ੀਸ ₹"),
                         "number",
                         p && p.fee / 100,
+                      )}
+                      {info.pilot13 && (
+                        <label>
+                          {t(
+                            "Visit duration in minutes · 60 for therapy or collection",
+                            "ਮਿੰਟਾਂ ਵਿੱਚ ਸਮਾਂ · ਥੈਰੇਪੀ ਜਾਂ ਨਮੂਨੇ ਲਈ ੬੦",
+                          )}
+                          <select
+                            name="minutes"
+                            defaultValue={p?.minutes ?? 60}
+                          >
+                            {[60, 120, 240, 480].map((minutes) => (
+                              <option value={minutes} key={minutes}>
+                                {minutes}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                       )}
                       {field("radius", "Radius km", "number", p?.radius)}
                       <label>
@@ -798,7 +908,7 @@ export default function Portal({ management: m }: { management: boolean }) {
         {page === "Home" && provider && (
           <div className="grid">
             <article>
-              <small>Day Care</small>
+              <small>{t("Service provider", "ਸੇਵਾ ਪ੍ਰਦਾਤਾ")}</small>
               <h2>{p?.state || "Set up your profile"}</h2>
               {!p?.verified ? (
                 <button onClick={() => G("Profile")}>
@@ -1017,6 +1127,11 @@ export default function Portal({ management: m }: { management: boolean }) {
                   {b.title} · {money(b.total)}
                 </h2>
                 <p>
+                  {b.kind && (
+                    <>
+                      {b.kind} · {b.minutes} minutes ·{" "}
+                    </>
+                  )}
                   {when(b.starts)} · {b.client_code} / {b.provider_code}
                 </p>
                 <p>
@@ -1034,6 +1149,59 @@ export default function Portal({ management: m }: { management: boolean }) {
                   />
                 )}
                 <div className="row">
+                  {b.sample && (
+                    <div>
+                      <p>
+                        {b.laboratory} · {t("Simulation only", "ਸਿਰਫ਼ ਪਰਖ")} ·{" "}
+                        {b.sample}
+                      </p>
+                      {b.custody.map((item: Row) => (
+                        <p key={item.stage}>
+                          {item.stage} · {when(item.recorded)}
+                        </p>
+                      ))}
+                      {provider &&
+                        b.status === "Working" &&
+                        !b.custody.length &&
+                        act(
+                          "collect_sample",
+                          t("Record collection", "ਨਮੂਨਾ ਦਰਜ ਕਰੋ"),
+                          b.id,
+                        )}
+                      {provider &&
+                        b.status === "Working" &&
+                        b.custody.length === 1 &&
+                        act(
+                          "handover_sample",
+                          t("Record handover", "ਲੈਬ ਨੂੰ ਸੌਂਪਣਾ ਦਰਜ ਕਰੋ"),
+                          b.id,
+                        )}
+                    </div>
+                  )}
+                  {client &&
+                    info.locations
+                      ?.filter((point: Row) => point.booking === b.id)
+                      .map((point: Row) => (
+                        <div key={b.id}>
+                          <p>
+                            {point.stale
+                              ? t("Stale position", "ਪੁਰਾਣਾ ਟਿਕਾਣਾ")
+                              : t("Provider location", "ਪ੍ਰਦਾਤਾ ਦਾ ਟਿਕਾਣਾ")}{" "}
+                            · {when(point.recorded)} ±{point.accuracy} m
+                          </p>
+                          <CoverageMap
+                            pa={pa}
+                            locations={[
+                              {
+                                lat: point.lat,
+                                lon: point.lon,
+                                code: b.provider_code,
+                                stale: point.stale,
+                              },
+                            ]}
+                          />
+                        </div>
+                      ))}
                   {client && b.status === "Accepted" && (
                     <Checkout data={info} send={api} pa={pa} b={b} />
                   )}
@@ -1064,6 +1232,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                     act("start", "Start service", b.id)}
                   {provider &&
                     b.status === "Working" &&
+                    (!b.sample || b.custody.length === 2) &&
                     act("finish", "Finish service", b.id)}
                   {!m && ["Requested", "Accepted"].includes(b.status) && (
                     <>
@@ -1218,13 +1387,19 @@ export default function Portal({ management: m }: { management: boolean }) {
                             "verify",
                             <>
                               <label>
-                                <input required type="checkbox" /> Prototype
+                                <input
+                                  required
+                                  type="checkbox"
+                                  name="review"
+                                  value="category_checked"
+                                />{" "}
+                                {reviewRequirement(a.title)} · Prototype
                                 approval only. No real documents or professional
                                 credentials are verified.
                               </label>
                             </>,
                             "Approve for testing",
-                            { id: a.id },
+                            { id: a.id, service: a.service },
                           )}
                   </article>
                 );
@@ -1427,7 +1602,7 @@ export default function Portal({ management: m }: { management: boolean }) {
             <article>
               <h2>Management access</h2>
               <button className="light" onClick={() => api("admin_identities")}>
-                Review Google identities
+                Review management invitations
               </button>
               {identityAdmin?.seat && (
                 <button
@@ -1508,6 +1683,8 @@ export default function Portal({ management: m }: { management: boolean }) {
   const action: Row = {
     mfa_verify: t("Verify authenticator", "ਪ੍ਰਮਾਣਕ ਕੋਡ ਤਸਦੀਕ ਕਰੋ"),
     mfa_enroll: t("Set up your authenticator", "ਆਪਣਾ ਪ੍ਰਮਾਣਕ ਸੈੱਟ ਕਰੋ"),
+    email_send: t("Send email code", "ਈਮੇਲ ਕੋਡ ਭੇਜੋ"),
+    email_verify: t("Verify email code", "ਈਮੇਲ ਕੋਡ ਤਸਦੀਕ ਕਰੋ"),
     login: t("Sign in", "ਸਾਈਨ ਇਨ"),
     register: t("Create account", "ਖਾਤਾ ਬਣਾਓ"),
     reset: t("Send reset link", "ਲਿੰਕ ਭੇਜੋ"),
@@ -1615,7 +1792,7 @@ export default function Portal({ management: m }: { management: boolean }) {
                         >
                           {x === "client"
                             ? t("Client", "ਗਾਹਕ")
-                            : t("Day Care", "ਡੇਅ ਕੇਅਰ")}
+                            : t("Service provider", "ਸੇਵਾ ਪ੍ਰਦਾਤਾ")}
                         </button>
                       ))}
                     </div>
@@ -1679,7 +1856,22 @@ export default function Portal({ management: m }: { management: boolean }) {
                           />
                         </label>
                       )}
-                      {mode !== "reset" &&
+                      {mode === "email_verify" && (
+                        <label>
+                          {t("Email code", "ਈਮੇਲ ਕੋਡ")}
+                          <input
+                            name="emailCode"
+                            required
+                            autoComplete="one-time-code"
+                            inputMode="numeric"
+                            maxLength={6}
+                            pattern="[0-9]{6}"
+                          />
+                        </label>
+                      )}
+                      {mode !== "email_send" &&
+                        mode !== "email_verify" &&
+                        mode !== "reset" &&
                         mode !== "mfa_verify" &&
                         mode !== "mfa_enroll" &&
                         field(
@@ -1693,6 +1885,16 @@ export default function Portal({ management: m }: { management: boolean }) {
                   )}
                   {mode === "login" && (
                     <form method="post" action="/auth/start">
+                      <button
+                        type="button"
+                        className="light"
+                        onClick={() => M("email_send")}
+                      >
+                        {t(
+                          "Sign in with an email code",
+                          "ਈਮੇਲ ਕੋਡ ਨਾਲ ਸਾਈਨ ਇਨ ਕਰੋ",
+                        )}
+                      </button>
                       <input
                         type="hidden"
                         name="workspace"

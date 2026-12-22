@@ -26,9 +26,9 @@ export function managedMessage(
   status: Exclude<ManagedContext["status"], "approved">,
 ) {
   if (status === "pending")
-    return "Your verified Google identity is awaiting Super Admin approval.";
+    return "Your verified identity is awaiting Super Admin approval.";
   if (status === "activation")
-    return "Activate this account with Continue with Google in LL Management first.";
+    return "Use an emailed sign-in code or Google to activate this invitation in LL Management.";
   return "This account cannot access LL Management.";
 }
 

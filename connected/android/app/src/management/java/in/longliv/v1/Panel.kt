@@ -117,7 +117,14 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
                     else if(!p.getBoolean("agreed"))Copy("Awaiting agreement")
                     else{
                         Copy(vm.t("Simulation only. No documents or qualifications verified.","ਸਿਰਫ਼ ਟੈਸਟ। ਕੋਈ ਅਸਲੀ ਤਸਦੀਕ ਨਹੀਂ।"))
-                        Action(vm.t("Approve for testing","ਟੈਸਟ ਮਨਜ਼ੂਰ ਕਰੋ"),true){vm.call("verify",json("id" to id,"scope" to "simulation"))}
+                        Copy(when(p.getString("title")){
+                            "Driver with Taxi" -> "Driving licence, registration, insurance, permit and passenger capacity"
+                            "Driver Only" -> "Driving licence for the customer's vehicle"
+                            "Physiotherapy" -> "Professional qualification and registration"
+                            "Blood Sample Collection" -> "Collection qualification and laboratory approval"
+                            else -> "Non-clinical care and experience"
+                        })
+                        Action(vm.t("Approve for testing","ਟੈਸਟ ਮਨਜ਼ੂਰ ਕਰੋ"),true){vm.call("verify",json("id" to id,"scope" to "simulation","service" to p.getString("service"),"review" to "category_checked"))}
                     }
                 }}
             }
@@ -149,6 +156,7 @@ private val checks=listOf("Aadhaar Card","PAN Card","Blank cheque · unsigned on
             key(id){Tile{
                 Title(b.getString("status")+" · "+rupees(b.getLong("total")))
                 Copy(b.getString("title")+" · "+local(b.getString("starts")))
+                VisitDetails(vm,b)
                 Copy(b.getString("provider_code")+" / "+b.getString("client_code"))
                 if(data.getJSONArray("signals").toString().contains(id)) Copy("Provider requested payout")
                 if(pilot)data.rows("dispatch").firstOrNull{it.getString("booking")==id}?.let{ManagerDispatch(vm,it,b)}

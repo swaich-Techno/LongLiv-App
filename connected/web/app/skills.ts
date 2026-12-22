@@ -196,7 +196,10 @@ export function answer(data: any, name: string) {
   )
     throw Error("Restricted skill");
   const { providers: p, bookings: b, requests: q, ledger: l } = data,
-    available = p.filter((x: any) => x.verified && x.state === "Available"),
+    available = p.filter(
+      (x: any) =>
+        x.verified && x.state === "Available" && x.dispatchReady !== false,
+    ),
     pending = q.filter((x: any) => !x.checker);
   const sum = (arr: any[], field = "amount") =>
     "₹" + (arr.reduce((n, t) => n + Number(t[field]), 0) / 100).toFixed(2);
@@ -261,7 +264,24 @@ export function answer(data: any, name: string) {
         .filter((s: any) => !names.includes(s.title))
         .map((s: any) => s.title)
         .join(", ") || "All staffed",
-    categories: names.join(", ") || "No available services",
+    categories: data.services
+      .map((service: any) => {
+        const visits = b.filter(
+          (booking: any) => booking.service === service.id,
+        );
+        const ready = available.filter(
+          (provider: any) => provider.service === service.id,
+        );
+        return (
+          service.title +
+          " · " +
+          visits.length +
+          " bookings · " +
+          ready.length +
+          " available"
+        );
+      })
+      .join(" / "),
     audit: data.audit.filter((x: any) => x.op === "disclose").length,
     report:
       "Collected " +

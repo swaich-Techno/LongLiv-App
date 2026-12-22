@@ -1010,3 +1010,10 @@ button:disabled {
   background: #f6f8fc;
   filter: none;
 }
+
+.map-viewport { overflow: hidden; }
+.map-tools { display: flex; gap: 8px; align-items: center; padding: 12px; }
+.map-tools select { flex: 1; min-width: 0; }
+.map-tools button { min-width: 46px; min-height: 46px; padding: 6px; font-size: 1.25rem; }
+.map-tools button:disabled { color: var(--green); background: white; }
+.pilot-map-plan { transform-origin: center; }

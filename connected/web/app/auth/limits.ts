@@ -3,6 +3,8 @@ import type { NextRequest } from "next/server";
 import { settings, withToken } from "./flow";
 
 type AuthOperation =
+  | "email_send"
+  | "email_verify"
   | "password"
   | "signup"
   | "recovery"

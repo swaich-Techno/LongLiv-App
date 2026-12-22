@@ -10,6 +10,7 @@ signature_suffix = {
     '1.2': '.public-signature.json',
     '1.2.1': '.121-signature.json',
     '1.2.2': '.122-signature.json',
+    '1.3': '.130-signature.json',
 }[version]
 for title in ('LongLiv_Assist','LL_Management'):
  meta=json.loads(Path('.github/v12',title+signature_suffix).read_text())

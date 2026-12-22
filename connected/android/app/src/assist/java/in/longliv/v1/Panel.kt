@@ -12,7 +12,7 @@ const val management=false
 fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁਕਿੰਗਾਂ","Profile" to "ਪ੍ਰੋਫ਼ਾਈਲ","LIVA" to "ਲੀਵਾ","Support" to "ਸਹਾਇਤਾ","Alerts" to "ਸੂਚਨਾਵਾਂ")+if(role=="provider") listOf("Payouts" to "ਅਦਾਇਗੀਆਂ") else listOf("Coverage" to "ਸੇਵਾ ਖੇਤਰ")
 @Composable fun Registration(vm:Model,credentials:JSONObject){
     Copy("New account · Verify by email · 12+ characters")
-    Choices(listOf("Client","Day Care"),if(vm.workspace=="client")"Client" else "Day Care"){
+    Choices(listOf("Client","Service provider"),if(vm.workspace=="client")"Client" else "Service provider"){
         vm.workspace=if(it=="Client")"client" else "provider"
     }
     if(vm.workspace=="provider"){
@@ -60,17 +60,34 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                     Copy("✓ Test approved · "+p.getString("title")+" · "+p.getString("state"))
                     Copy(p.optInt("experience").toString()+" years · "+p.optInt("radius")+" km")
                     val fee=p.getLong("fee")
-                    Copy(rupees(fee)+" + 20% "+rupees(fee/5)+" / hour")
+                    Copy(rupees(fee)+" + 20% "+rupees(fee/5))
                     data.rows("hours").filter{it.getString("provider")==id}.forEach{Copy(local(it.getString("starts"))+" – "+local(it.getString("ends")))}
                     if(p.getString("state")=="Available"&&data.getJSONObject("config").getBoolean("bookings_open")){
                         val time=Field("Local time YYYY-MM-DD HH:mm")
                         val pickup=if(pilot)AddressChoice(data,"Verified pickup") else null
-                        val needsDestination=pilot&&p.getString("title") in listOf("Driver only","Driver with taxi")
+                        val title=p.getString("title")
+                        val minutes=p.optInt("minutes",60)
+                        val options=when(title){
+                            "Day Carer" -> listOf(if(minutes==480)"Daily care" else "Hourly")
+                            "Physiotherapy" -> listOf("Consultation","Follow-up")
+                            "Driver with Taxi" -> listOf("One-way","Round trip")
+                            "Driver Only" -> listOf(if(minutes==480)"Daily hire" else "Hourly","Journey")
+                            "Blood Sample Collection" -> listOf("Collection")
+                            else -> emptyList()
+                        }
+                        var kind by remember(title,minutes){mutableStateOf(options.firstOrNull().orEmpty())}
+                        if(data.optBoolean("pilot13")){
+                            Copy("$minutes "+vm.t("minutes","ਮਿੰਟ"))
+                            Choices(options,kind){kind=it}
+                            if(kind=="Collection")Copy("Benipal Laboratory · Simulation only")
+                        }
+                        val needsDestination=pilot&&title.lowercase() in listOf("driver only","driver with taxi")
                         val destination=if(needsDestination)AddressChoice(data,"Verified destination") else null
+                        val requestId=remember(time,kind,pickup,destination,fee,minutes){java.util.UUID.randomUUID().toString()}
                         Action(vm.t("Book for ","ਬੁੱਕ ਕਰੋ ")+rupees(fee+fee/5),true){
                             if(instant(time)==null)vm.note="Check the date and time"
                             else if(pilot&&(pickup==null||needsDestination&&destination==null))vm.note="Verified service address required"
-                            else vm.call("book",json("id" to id,"amount" to fee,"confirm" to "yes","starts" to instant(time),"pickup" to pickup,"destination" to destination))
+                            else vm.call("book",json("id" to id,"kind" to kind,"requestId" to requestId,"service" to p.getString("service"),"minutes" to minutes,"amount" to fee,"confirm" to "yes","starts" to instant(time),"pickup" to pickup,"destination" to destination))
                         }
                     }
                 }}
@@ -109,11 +126,20 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                     Choices(services.map{it.getString("title")},title){title=it}
                     val years=Field("Years of experience",own?.optString("experience").orEmpty())
                     val radius=Field("Radius km",own?.optString("radius").orEmpty())
-                    val fee=Field("Hourly fee ₹",own?.let{rupees(it.getLong("fee")).drop(1)}.orEmpty())
+                    data.rows("savedOffers").forEach { offer ->
+                        val saved=services.firstOrNull{it.optString("id")==offer.optString("service")}
+                        Copy(saved?.optString("title").orEmpty()+" · "+offer.optInt("minutes")+" minutes · "+rupees(offer.getLong("fee")))
+                    }
+                    var minutes by remember(title){mutableStateOf("60")}
+                    if(data.optBoolean("pilot13")&&title !in listOf("Physiotherapy","Blood Sample Collection")){
+                        Copy(vm.t("Visit duration in minutes","ਮੁਲਾਕਾਤ ਦੇ ਮਿੰਟ"))
+                        Choices(listOf("60","120","240","480"),minutes){minutes=it}
+                    }
+                    val fee=Field(vm.t("Total visit fee ₹","ਮੁਲਾਕਾਤ ਦੀ ਕੁੱਲ ਫ਼ੀਸ ₹"),own?.let{rupees(it.getLong("fee")).drop(1)}.orEmpty())
                     var daily by remember{mutableStateOf(own?.optBoolean("daily")?:false)}
                     FilterChip(daily,{daily=!daily},{Copy("Daily payouts")})
                     Action("Save offer"){vm.call("offer",json("id" to services.first{it.getString("title")==title}.getString("id"),
-                        "years" to years,"amount" to paise(fee),"radius" to radius,"daily" to daily))}
+                        "minutes" to minutes,"years" to years,"amount" to paise(fee),"radius" to radius,"daily" to daily))}
                 }
                 Tile{
                     Title("Physical verification")
@@ -146,6 +172,12 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                 key(id){Tile{
                     Title(b.getString("title")+" · "+status)
                     Copy(local(b.getString("starts"))+" · "+rupees(b.getLong("total")))
+                    VisitDetails(vm,b)
+                    if(client)data.rows("locations").firstOrNull{it.optString("booking")==id}?.let{pos->
+                        Copy(if(pos.optBoolean("stale"))vm.t("Stale position","ਪੁਰਾਣਾ ਟਿਕਾਣਾ") else vm.t("Provider location","ਪ੍ਰਦਾਤਾ ਦਾ ਟਿਕਾਣਾ"))
+                        Copy(local(pos.getString("recorded"))+" ±"+pos.optDouble("accuracy")+" m")
+                        Copy(pos.getDouble("lat").toString()+", "+pos.getDouble("lon"))
+                    }
                     if(client&&status=="Accepted")PaymentPanel(vm,data,b)
                     val dispatch=if(pilot)data.rows("dispatch").firstOrNull{it.getString("booking")==id} else null
                     if(dispatch!=null){
@@ -161,7 +193,13 @@ fun sections(role:String)=listOf("Home" to "ਮੁੱਖ","Bookings" to "ਬੁ�
                         Action("Reject",true){run("reject")}
                     }
                     if(!client&&status=="Paid"&&(!pilot||dispatch?.optString("stage")=="Arrived"))Action("Start service"){run("start")}
-                    if(!client&&status=="Working")Action("Finish service",true){run("finish")}
+                    if(!client&&status=="Working"){
+                        when {
+                            b.isNull("sample")||b.rows("custody").size==2 -> Action("Finish service",true){run("finish")}
+                            b.rows("custody").isEmpty() -> Action(vm.t("Record collection","ਨਮੂਨਾ ਦਰਜ ਕਰੋ"),true){run("collect_sample")}
+                            else -> Action(vm.t("Record handover","ਲੈਬ ਨੂੰ ਸੌਂਪਣਾ ਦਰਜ ਕਰੋ"),true){run("handover_sample")}
+                        }
+                    }
                     if(status in listOf("Requested","Accepted")){
                         Action("Cancel",true){run("cancel")}
                         if(client){

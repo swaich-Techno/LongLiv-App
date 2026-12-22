@@ -3,13 +3,21 @@ import {
   Car,
   HeartHandshake,
   KeyRound,
+  TestTubeDiagonal,
   MapPin,
   Stethoscope,
 } from "lucide-react";
+import { useState } from "react";
 import zone from "./zone.json";
 import services from "./services.json";
 
-const serviceIcons = [HeartHandshake, Stethoscope, Car, KeyRound];
+const serviceIcons = [
+  HeartHandshake,
+  Stethoscope,
+  Car,
+  KeyRound,
+  TestTubeDiagonal,
+];
 
 export function CoverageMap({
   pa,
@@ -18,6 +26,8 @@ export function CoverageMap({
   pa: boolean;
   locations?: { lat: number; lon: number; code: string; stale: boolean }[];
 }) {
+  const [focus, setFocus] = useState("");
+  const [zoom, setZoom] = useState(1);
   const degrees = Math.PI / 180;
   const radius = zone.radiusMetres;
   const project = (lat: number, lon: number) => {
@@ -29,44 +39,86 @@ export function CoverageMap({
     return { x: 50 + (39 * east) / radius, y: 50 - (39 * north) / radius };
   };
 
+  const town = zone.localities.find((item) => item.id === focus);
+  const center = town
+    ? project(town.latitude, town.longitude)
+    : { x: 50, y: 50 };
   return (
     <figure className="pilot-map">
-      <div
-        className="pilot-map-plan"
-        aria-label={pa ? "ਪਾਇਲਟ ਸੇਵਾ ਖੇਤਰ" : "Pilot service area"}
-      >
-        <div className="pilot-map-circle" />
-        {zone.localities.map((town) => {
-          const { x, y } = project(town.latitude, town.longitude);
-          return (
-            <div
-              key={town.id}
-              className="pilot-map-town"
-              style={{ left: x + "%", top: y + "%" }}
-            >
-              <span />
-              {pa ? town.pa : town.name}
-            </div>
-          );
-        })}
-        {locations.map((location) => {
-          const { x, y } = project(location.lat, location.lon);
-          if (x < 2 || x > 98 || y < 2 || y > 98) return null;
-          return (
-            <div
-              key={location.code}
-              className="pilot-map-position"
-              role="img"
-              data-stale={location.stale}
-              aria-label={
-                location.code +
-                (location.stale ? (pa ? " · ਪੁਰਾਣਾ ਟਿਕਾਣਾ" : " · stale") : "")
-              }
-              title={location.code}
-              style={{ left: x + "%", top: y + "%" }}
-            />
-          );
-        })}
+      <div className="map-tools">
+        <select
+          aria-label={pa ? "ਕਸਬਾ ਚੁਣੋ" : "Focus on a town"}
+          value={focus}
+          onChange={(event) => {
+            setFocus(event.target.value);
+            setZoom(event.target.value ? 1.6 : 1);
+          }}
+        >
+          <option value="">{pa ? "ਪੂਰਾ ਖੇਤਰ" : "Whole pilot area"}</option>
+          {zone.localities.map((item) => (
+            <option key={item.id} value={item.id}>
+              {pa ? item.pa : item.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          aria-label={pa ? "ਛੋਟਾ ਕਰੋ" : "Zoom out"}
+          disabled={zoom <= 1}
+          onClick={() => setZoom(Math.max(1, zoom - 0.3))}
+        >
+          −
+        </button>
+        <button
+          type="button"
+          aria-label={pa ? "ਵੱਡਾ ਕਰੋ" : "Zoom in"}
+          disabled={zoom >= 2.5}
+          onClick={() => setZoom(Math.min(2.5, zoom + 0.3))}
+        >
+          +
+        </button>
+      </div>
+      <div className="map-viewport">
+        <div
+          className="pilot-map-plan"
+          style={{
+            transform: `translate(${(50 - center.x) * zoom}% ,${(50 - center.y) * zoom}%) scale(${zoom})`,
+          }}
+          aria-label={pa ? "ਪਾਇਲਟ ਸੇਵਾ ਖੇਤਰ" : "Pilot service area"}
+        >
+          <div className="pilot-map-circle" />
+          {zone.localities.map((town) => {
+            const { x, y } = project(town.latitude, town.longitude);
+            return (
+              <div
+                key={town.id}
+                className="pilot-map-town"
+                style={{ left: x + "%", top: y + "%" }}
+              >
+                <span />
+                {pa ? town.pa : town.name}
+              </div>
+            );
+          })}
+          {locations.map((location) => {
+            const { x, y } = project(location.lat, location.lon);
+            if (x < 2 || x > 98 || y < 2 || y > 98) return null;
+            return (
+              <div
+                key={location.code}
+                className="pilot-map-position"
+                role="img"
+                data-stale={location.stale}
+                aria-label={
+                  location.code +
+                  (location.stale ? (pa ? " · ਪੁਰਾਣਾ ਟਿਕਾਣਾ" : " · stale") : "")
+                }
+                title={location.code}
+                style={{ left: x + "%", top: y + "%" }}
+              />
+            );
+          })}
+        </div>
       </div>
       <figcaption>
         {pa ? "੧੫ ਕਿ.ਮੀ. ਦਾ ਪਾਇਲਟ ਘੇਰਾ।" : "15 km pilot radius."}{" "}
@@ -160,8 +212,8 @@ export function PilotLanding({
           </h1>
           <p>
             {t(
-              "Arrange daytime help, physiotherapy or a local driver in Samrala, Khanna, Payal and Doraha.",
-              "ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਵਿੱਚ ਦਿਨ ਦੀ ਸਹਾਇਤਾ, ਫਿਜ਼ੀਓਥੈਰੇਪੀ ਜਾਂ ਸਥਾਨਕ ਡਰਾਈਵਰ ਲਈ ਬੇਨਤੀ ਕਰੋ।",
+              "Explore home care, physiotherapy, local travel and pilot sample collection in Samrala, Khanna, Payal and Doraha.",
+              "ਸਮਰਾਲਾ, ਖੰਨਾ, ਪਾਇਲ ਅਤੇ ਦੋਰਾਹਾ ਵਿੱਚ ਘਰੇਲੂ ਦੇਖਭਾਲ, ਫ਼ਿਜ਼ੀਓਥੈਰੇਪੀ, ਸਫ਼ਰ ਅਤੇ ਨਮੂਨਾ ਇਕੱਠਾ ਕਰਨ ਦੀ ਪਰਖ ਬਾਰੇ ਜਾਣੋ।",
             )}
           </p>
           <div className="row">
@@ -264,7 +316,10 @@ export function PilotLanding({
             )}
           </p>
         </div>
-        <CoverageReference pa={pa} />
+        <div>
+          <CoverageMap pa={pa} />
+          <CoverageReference pa={pa} collapsible />
+        </div>
       </section>
       <section
         id="pilot-provider"
